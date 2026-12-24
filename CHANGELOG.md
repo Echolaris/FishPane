@@ -11,6 +11,9 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Long TXT files open faster: decoding and chapter parsing now run in a Web Worker, the first
+  240 blocks render before the rest is parsed, and further blocks load on demand; TXT files over
+  5000 lines default to scrolled mode (still switchable to paginated).
 - Bookshelf: "Remove from Bookshelf" is available for every book (including books found in
   scanned library folders) and hides the book from the shelf while clearing its progress and
   per-book settings; adding the book again restores it. The command palette entry now shows a

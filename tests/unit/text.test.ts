@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EngineError } from '../../webview/src/engines/errors'
-import { buildTextDocument, parseTextDocument } from '../../webview/src/engines/text'
+import { buildTextDocument, compileChapterMatcher, parseTextDocument, parseTextLinesChunk } from '../../webview/src/engines/text'
 
 describe('TXT parsing', () => {
   it('splits Chinese chapters and keeps preface and tail content', () => {
@@ -45,6 +45,23 @@ describe('TXT parsing', () => {
     const { blocks } = parseTextDocument('<script>alert(1)</script>\r\n第二行')
     expect(blocks[0]?.html).toBe('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>')
     expect(blocks[1]?.text).toBe('第二行')
+  })
+
+  it('parses the same content in chunks as in one pass', () => {
+    const text = ['前言', '第一章 开始', '正文一', '', '正文二', '第二章 继续', '正文三'].join('\n')
+    const full = parseTextDocument(text)
+    const lines = text.split('\n')
+    const matcher = compileChapterMatcher()
+    const first = parseTextLinesChunk(lines, { chapterMatcher: matcher, startLine: 0, endLine: 3, startIndex: 0 })
+    const second = parseTextLinesChunk(lines, {
+      chapterMatcher: matcher,
+      startLine: 3,
+      endLine: lines.length,
+      startIndex: first.nextIndex,
+      currentChapter: first.currentChapter,
+    })
+    expect([...first.blocks, ...second.blocks]).toEqual(full.blocks)
+    expect([...first.toc, ...second.toc]).toEqual(full.toc)
   })
 
   it('throws BOOK_EMPTY for blank input', () => {

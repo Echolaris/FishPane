@@ -28,7 +28,7 @@ export function getWebviewHtml(webview: vscode.Webview, extensionUri: vscode.Uri
     `frame-src blob: data:`,
     `script-src 'nonce-${nonce}' ${webview.cspSource}`,
     `connect-src ${webview.cspSource} blob: data:`,
-    `worker-src ${webview.cspSource} blob:`,
+    `worker-src ${webview.cspSource} blob: data:`,
   ].join('; ')
 
   return rewritten

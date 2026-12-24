@@ -9,7 +9,7 @@ FishPane 是一个在 VS Code 侧边栏阅读 **EPUB、TXT 和 Markdown** 书籍
 主要功能：
 
 - **书架**：扫描书库目录、手动添加书籍、显示阅读进度、检测并重新定位缺失文件。
-- **TXT**：UTF-8/UTF-16/GB18030/Big5/Shift_JIS 编码自动识别与手动切换，内置或自定义章节正则，长文本分块加载。
+- **TXT**：UTF-8/UTF-16/GB18030/Big5/Shift_JIS 编码自动识别与手动切换，内置或自定义章节正则；解析在 Web Worker 中后台进行，首屏优先显示，长文本按需分块加载，超长文本默认使用滚动阅读。
 - **Markdown**：GFM 渲染并做安全净化，标题生成目录，支持表格、任务列表、代码块、本地图片和灯箱。
 - **EPUB**：foliate-js 渲染，CFI 位置恢复，目录、内部链接、图片灯箱、外观覆盖和 DRM/加密错误提示。
 - **阅读体验**：分页/滚动布局、目录抽屉（搜索过滤和当前章节高亮）、可拖动进度条、前进后退历史、图片灯箱、潜水模式、快捷键帮助。
@@ -26,7 +26,7 @@ It scans local library folders, manages your books, remembers reading progress a
 Key features:
 
 - **Bookshelf**: scan library folders, add individual books, show reading progress, and detect/relocate missing files.
-- **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex, progressive chunked mounting for long texts.
+- **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex; decoding and parsing run in a Web Worker, the first page appears immediately, and long texts load in chunks on demand with a scrolled default for very large files.
 - **Markdown**: GFM rendering with sanitization, heading table of contents, tables, task lists, code blocks, local images and lightbox.
 - **EPUB**: foliate-js rendering, CFI position restore, table of contents, internal links, image lightbox, appearance overrides and explicit DRM/encrypted-book errors.
 - **Reading UX**: paginated/scrolled layout, TOC drawer with filtering and current-chapter highlight, draggable progress bar, back/forward history, image lightbox, dive mode and shortcut help.
@@ -56,7 +56,7 @@ Key features:
 
 - 自动识别 UTF-8（含 BOM）、UTF-16 LE/BE、GB18030，解码失败时回退；可在菜单里手动切换 UTF-8、GB18030、UTF-16、Big5、Shift_JIS。
 - 内置中英文章节标题规则（第X章/回/节等、Chapter/Part 等），可用 `fishpane.txtChapterPattern` 覆盖。
-- 长文本按 240 个块分批挂载，靠近末尾时自动加载后续块。
+- 解码和章节解析在 Web Worker 中执行，首屏优先返回前 240 个块，后续块在翻页或滚动接近末尾时按需加载；超过 5000 行的 TXT 默认使用滚动模式（仍可手动切回分页）。
 
 **Markdown**
 
@@ -151,7 +151,7 @@ Key features:
 
 - Auto-detects UTF-8 (with BOM), UTF-16 LE/BE and GB18030 with fallback; manual switch to UTF-8, GB18030, UTF-16, Big5 or Shift_JIS.
 - Built-in Chinese/English chapter-heading rules; override with `fishpane.txtChapterPattern`.
-- Long texts mount in chunks of 240 blocks and load more as you approach the end.
+- Decoding and chapter parsing run in a Web Worker; the first 240 blocks render immediately and further blocks load on demand as you approach the end. TXT files over 5000 lines default to scrolled mode (paginated remains available from the toolbar or appearance panel).
 
 **Markdown**
 

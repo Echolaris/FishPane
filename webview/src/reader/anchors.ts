@@ -6,39 +6,50 @@ export function clampFraction(value: number): number {
   return Math.min(1, Math.max(0, value))
 }
 
-export function fractionFromAnchor(anchor: BookLocation, blocks: FlowBlock[]): number {
-  if (anchor.type !== 'text' || blocks.length === 0) return 0
-  const index = Math.min(blocks.length - 1, Math.max(0, Math.floor(anchor.block)))
+export function fractionFromAnchor(
+  anchor: BookLocation,
+  blocks: FlowBlock[],
+  totalBlocks: number = blocks.length,
+): number {
+  const total = Math.max(blocks.length, totalBlocks)
+  if (anchor.type !== 'text' || total === 0) return 0
+  const index = Math.min(total - 1, Math.max(0, Math.floor(anchor.block)))
   const block = blocks[index]
-  if (!block) return 0
-  const length = block.text.length
+  const length = block?.text.length ?? 0
   const ratio = length > 0 ? clampFraction(anchor.offset / length) : 0
-  return clampFraction((index + ratio) / blocks.length)
+  return clampFraction((index + ratio) / total)
 }
 
-export function anchorFromFraction(fraction: number, blocks: FlowBlock[]): BookLocation {
-  if (blocks.length === 0) return { type: 'text', block: 0, offset: 0, fraction: 0 }
+export function anchorFromFraction(
+  fraction: number,
+  blocks: FlowBlock[],
+  totalBlocks: number = blocks.length,
+): BookLocation {
+  const total = Math.max(blocks.length, totalBlocks)
+  if (total === 0) return { type: 'text', block: 0, offset: 0, fraction: 0 }
   const clamped = clampFraction(fraction)
-  const position = clamped * blocks.length
-  const blockIndex = Math.min(blocks.length - 1, Math.max(0, Math.floor(position)))
+  const position = clamped * total
+  const blockIndex = Math.min(total - 1, Math.max(0, Math.floor(position)))
   const block = blocks[blockIndex]
   const within = clampFraction(position - blockIndex)
   const offset = block ? Math.round(within * block.text.length) : 0
   const anchor: BookLocation = { type: 'text', block: blockIndex, offset, fraction: clamped }
-  return { ...anchor, fraction: fractionFromAnchor(anchor, blocks) }
+  return { ...anchor, fraction: fractionFromAnchor(anchor, blocks, total) }
 }
 
 export function normalizeTextAnchor(
   anchor: BookLocation,
   blocks: FlowBlock[],
+  totalBlocks: number = blocks.length,
 ): BookLocation | undefined {
-  if (anchor.type !== 'text' || blocks.length === 0) return undefined
-  const blockIndex = Math.min(blocks.length - 1, Math.max(0, Math.floor(anchor.block)))
+  const total = Math.max(blocks.length, totalBlocks)
+  if (anchor.type !== 'text' || total === 0) return undefined
+  const blockIndex = Math.min(total - 1, Math.max(0, Math.floor(anchor.block)))
   const block = blocks[blockIndex]
   if (!block) return undefined
   const offset = Math.min(block.text.length, Math.max(0, Math.round(anchor.offset)))
   const normalized: BookLocation = { type: 'text', block: blockIndex, offset, fraction: 0 }
-  return { ...normalized, fraction: fractionFromAnchor(normalized, blocks) }
+  return { ...normalized, fraction: fractionFromAnchor(normalized, blocks, total) }
 }
 
 export function findTextRange(blockElement: Element, offset: number, normalizedLength: number): Range {

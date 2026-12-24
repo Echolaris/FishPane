@@ -20,8 +20,8 @@ import ReaderToolbar from './components/ReaderToolbar.vue'
 import ShortcutHelp from './components/ShortcutHelp.vue'
 import TocDrawer from './components/TocDrawer.vue'
 import { EngineError } from './engines/errors'
-import { loadFlowDocument } from './engines/loader'
-import type { FlowDocument, FlowStatus } from './engines/types'
+import { loadFlowDocument, openFlowDocument } from './engines/loader'
+import type { FlowBlock, FlowDocument, FlowDocumentSession, FlowStatus } from './engines/types'
 import { createTranslator, translateError } from './i18n'
 import EpubReader from './reader/EpubReader.vue'
 import FlowReader from './reader/FlowReader.vue'
@@ -48,6 +48,7 @@ const initialLocation = ref<BookLocation | undefined>(undefined)
 const encoding = ref('auto')
 const chapterPattern = ref('')
 const flow = ref<FlowMode>('paginated')
+const LONG_TEXT_BLOCKS = 5000
 const documentModel = ref<FlowDocument | undefined>(undefined)
 const documentKey = ref(0)
 const engineKey = ref(0)
@@ -76,6 +77,8 @@ const flowRef = ref<FlowReaderHandle>()
 
 let disposeMessageListener: (() => void) | undefined
 let loadToken = 0
+let flowSession: FlowDocumentSession | undefined
+let flowExplicit = false
 let progressSaveTimer: number | undefined
 let pendingProgressSave: { bookId: string; location: BookLocation } | undefined
 let appearanceSaveTimer: number | undefined
@@ -142,6 +145,18 @@ function applyAppearance(): void {
 }
 
 watch(appearance, applyAppearance, { deep: true, immediate: true })
+
+function disposeFlowSession(): void {
+  const session = flowSession
+  flowSession = undefined
+  session?.dispose()
+}
+
+function loadMoreBlocks(upToCount: number): Promise<void> {
+  const session = flowSession
+  if (!session) return Promise.resolve()
+  return session.loadBlocks(upToCount)
+}
 
 function clearTimers(): void {
   if (progressSaveTimer !== undefined) {
@@ -244,6 +259,7 @@ function toggleFlow(): void {
 function setFlow(next: FlowMode): void {
   const currentBook = book.value
   if (!currentBook) return
+  flowExplicit = true
   flow.value = next
   postToHost({ type: 'set-flow', bookId: currentBook.id, flow: next })
 }
@@ -322,11 +338,51 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
     return
   }
   const token = ++loadToken
+  disposeFlowSession()
   loading.value = true
   error.value = undefined
   documentModel.value = undefined
   dive.value = false
   try {
+    if (currentBook.format === 'txt') {
+      const initialBlock = target?.type === 'text' ? target.block : 0
+      const session = await openFlowDocument(
+        {
+          format: 'txt',
+          title: currentBook.title,
+          resourceUri: resourceUri.value,
+          encoding: encoding.value === 'auto' ? undefined : encoding.value,
+          chapterPattern: chapterPattern.value,
+        },
+        {
+          initialBlock,
+          onBlocks: (blocks: FlowBlock[], totalBlocks: number) => {
+            if (token !== loadToken) return
+            const doc = documentModel.value
+            if (!doc) return
+            doc.blocks.push(...blocks)
+            doc.totalBlocks = totalBlocks
+          },
+          onToc: (nextToc: TocItem[]) => {
+            if (token !== loadToken) return
+            const doc = documentModel.value
+            if (doc) doc.toc = nextToc
+          },
+        },
+      )
+      if (token !== loadToken) {
+        session.dispose()
+        return
+      }
+      flowSession = session
+      const loaded = session.document
+      const totalBlocks = loaded.totalBlocks ?? loaded.blocks.length
+      if (!flowExplicit && totalBlocks > LONG_TEXT_BLOCKS) flow.value = 'scrolled'
+      documentModel.value = loaded
+      documentKey.value += 1
+      loading.value = false
+      return
+    }
     const loaded = await loadFlowDocument({
       format: currentBook.format,
       title: currentBook.title,
@@ -363,6 +419,8 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   encoding.value = message.encoding ?? 'auto'
   chapterPattern.value = message.chapterPattern ?? ''
   flow.value = message.flow ?? 'paginated'
+  flowExplicit = message.flowStored === true
+  disposeFlowSession()
   documentModel.value = undefined
   engineToc.value = []
   error.value = undefined
@@ -385,6 +443,8 @@ function handleCloseBook(): void {
   flushAppearanceSave()
   clearTimers()
   loadToken += 1
+  disposeFlowSession()
+  flowExplicit = false
   book.value = undefined
   resourceUri.value = ''
   documentModel.value = undefined
@@ -592,6 +652,7 @@ onBeforeUnmount(() => {
   flushProgressSave()
   flushAppearanceSave()
   clearTimers()
+  disposeFlowSession()
 })
 </script>
 
@@ -689,6 +750,7 @@ onBeforeUnmount(() => {
         :initial-location="initialLocation"
         :dive="dive"
         :blocked="interactionBlocked"
+        :load-blocks="loadMoreBlocks"
         @status="onStatus"
         @history="onHistory"
         @image="onImage"

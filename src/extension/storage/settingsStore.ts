@@ -133,6 +133,11 @@ export class SettingsStore {
     return map?.[bookId] === 'scrolled' ? 'scrolled' : 'paginated'
   }
 
+  hasFlow(bookId: string): boolean {
+    const map = this.context.globalState.get<FlowMap>(KEY_FLOWS, {})
+    return map?.[bookId] !== undefined
+  }
+
   async setFlow(bookId: string, flow: FlowMode): Promise<void> {
     const map = { ...this.context.globalState.get<FlowMap>(KEY_FLOWS, {}) }
     map[bookId] = flow === 'scrolled' ? 'scrolled' : 'paginated'

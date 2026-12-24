@@ -24,6 +24,7 @@ const props = defineProps<{
   initialLocation?: BookLocation
   dive: boolean
   blocked: boolean
+  loadBlocks?: (upToCount: number) => Promise<void>
 }>()
 
 const emit = defineEmits<{
@@ -73,17 +74,23 @@ const flowStyle = computed(() => {
 
 const CHUNK_SIZE = 240
 const allBlocks = computed(() => props.document.blocks)
+const totalBlocks = computed(() => {
+  const total = props.document.totalBlocks
+  return typeof total === 'number' && total > 0 ? Math.max(total, allBlocks.value.length) : allBlocks.value.length
+})
 function initialMountedCount(): number {
-  const total = allBlocks.value.length
+  const total = totalBlocks.value
   if (total <= CHUNK_SIZE) return total
   const initial =
-    props.initialLocation?.type === 'text' ? normalizeTextAnchor(props.initialLocation, allBlocks.value) : undefined
+    props.initialLocation?.type === 'text'
+      ? normalizeTextAnchor(props.initialLocation, allBlocks.value, total)
+      : undefined
   const block = initial?.block ?? 0
   return Math.min(total, Math.max(CHUNK_SIZE, Math.ceil((block + 1) / CHUNK_SIZE) * CHUNK_SIZE))
 }
 const mountedCount = ref(initialMountedCount())
 const blocks = computed(() => allBlocks.value.slice(0, mountedCount.value))
-const hasMoreBlocks = computed(() => mountedCount.value < allBlocks.value.length)
+const hasMoreBlocks = computed(() => mountedCount.value < totalBlocks.value)
 
 let resizeObserver: ResizeObserver | undefined
 let resizeRaf = 0
@@ -189,7 +196,7 @@ function anchorFromViewPoint(): BookLocation | undefined {
       const block = allBlocks.value[blockIndex]
       if (block) {
         const raw = anchorFromRange(range, blockElement, blockIndex, block.text.length)
-        const normalized = normalizeTextAnchor(raw, allBlocks.value)
+        const normalized = normalizeTextAnchor(raw, allBlocks.value, totalBlocks.value)
         if (normalized) return normalized
       }
     }
@@ -198,7 +205,7 @@ function anchorFromViewPoint(): BookLocation | undefined {
     props.flow === 'paginated'
       ? currentPage.value / Math.max(1, pageCount.value)
       : viewport.scrollTop / Math.max(1, viewport.scrollHeight - viewport.clientHeight)
-  return anchorFromFraction(fraction, allBlocks.value)
+  return anchorFromFraction(fraction, allBlocks.value, totalBlocks.value)
 }
 
 function currentChapter(anchor: BookLocation): string | undefined {
@@ -207,7 +214,7 @@ function currentChapter(anchor: BookLocation): string | undefined {
 }
 
 function emitStatus(anchor: BookLocation): void {
-  const location = normalizeTextAnchor(anchor, allBlocks.value) ?? anchor
+  const location = normalizeTextAnchor(anchor, allBlocks.value, totalBlocks.value) ?? anchor
   const viewport = viewportRef.value
   const atStart =
     props.flow === 'paginated'
@@ -215,11 +222,11 @@ function emitStatus(anchor: BookLocation): void {
       : !viewport || viewport.scrollTop <= 1
   const atEnd =
     props.flow === 'paginated'
-      ? currentPage.value >= pageCount.value - 1
-      : !viewport || viewport.scrollTop >= viewport.scrollHeight - viewport.clientHeight - 1
+      ? currentPage.value >= pageCount.value - 1 && !hasMoreBlocks.value
+      : !viewport || (viewport.scrollTop >= viewport.scrollHeight - viewport.clientHeight - 1 && !hasMoreBlocks.value)
   const status: FlowStatus = {
     location,
-    fraction: fractionFromAnchor(location, allBlocks.value),
+    fraction: fractionFromAnchor(location, allBlocks.value, totalBlocks.value),
     chapter: currentChapter(location),
     atStart,
     atEnd,
@@ -266,12 +273,33 @@ function syncLocationFromView(): void {
 
 let appendPromise: Promise<boolean> | undefined
 
+async function ensureLoaded(upToBlock: number): Promise<void> {
+  const desired = Math.min(totalBlocks.value, Math.max(0, Math.floor(upToBlock)) + 1)
+  if (allBlocks.value.length >= desired) return
+  if (!props.loadBlocks) return
+  try {
+    await props.loadBlocks(desired)
+  } catch (error) {
+    console.error('FishPane: failed to load more text blocks', error)
+  }
+}
+
 async function appendMoreBlocks(): Promise<boolean> {
   if (appendPromise) return appendPromise
   if (disposed || !hasMoreBlocks.value) return false
   appendPromise = (async () => {
     const anchor = lastLocation.value
-    mountedCount.value = Math.min(allBlocks.value.length, mountedCount.value + CHUNK_SIZE)
+    const loadedBefore = allBlocks.value.length
+    const desired = Math.min(totalBlocks.value, mountedCount.value + CHUNK_SIZE)
+    if (desired > loadedBefore) {
+      if (!props.loadBlocks) return false
+      await ensureLoaded(desired - 1)
+      if (disposed) return false
+    }
+    const loaded = allBlocks.value.length
+    const nextMounted = Math.min(totalBlocks.value, mountedCount.value + CHUNK_SIZE, loaded)
+    if (nextMounted <= mountedCount.value) return false
+    mountedCount.value = nextMounted
     await nextTick()
     if (disposed) return false
     bindImages()
@@ -286,7 +314,7 @@ async function appendMoreBlocks(): Promise<boolean> {
 function maybePreloadBlocks(): void {
   if (disposed || appendPromise || !hasMoreBlocks.value) return
   if (props.flow === 'paginated') {
-    if (pageCount.value > 1 && currentPage.value >= pageCount.value - 2) void appendMoreBlocks()
+    if (currentPage.value >= pageCount.value - 2) void appendMoreBlocks()
     return
   }
   const viewport = viewportRef.value
@@ -302,10 +330,10 @@ async function relayout(target?: BookLocation): Promise<void> {
   const flow = flowRef.value
   if (!viewport || !flow) return
   const desired =
-    target && target.type === 'text' ? normalizeTextAnchor(target, allBlocks.value) : lastLocation.value
+    target && target.type === 'text' ? normalizeTextAnchor(target, allBlocks.value, totalBlocks.value) : lastLocation.value
   if (desired && desired.block >= mountedCount.value && hasMoreBlocks.value) {
     mountedCount.value = Math.min(
-      allBlocks.value.length,
+      totalBlocks.value,
       Math.max(CHUNK_SIZE, Math.ceil((desired.block + 1) / CHUNK_SIZE) * CHUNK_SIZE),
     )
   }
@@ -407,7 +435,10 @@ async function prevPage(): Promise<void> {
 }
 
 async function jumpToAnchor(raw: BookLocation, addHistory: boolean): Promise<void> {
-  const normalized = normalizeTextAnchor(raw, allBlocks.value)
+  if (raw.type !== 'text') return
+  await ensureLoaded(raw.block)
+  if (disposed) return
+  const normalized = normalizeTextAnchor(raw, allBlocks.value, totalBlocks.value)
   if (!normalized) return
   if (addHistory) pushHistoryPoint(lastLocation.value)
   lastLocation.value = normalized
@@ -419,14 +450,12 @@ async function goToHref(href: string): Promise<void> {
   const match = /^#block-(\d+)$/.exec(href)
   if (!match) return
   const index = Number(match[1])
-  const block = allBlocks.value[index]
-  if (!block) return
-  const target = normalizeTextAnchor({ type: 'text', block: index, offset: 0, fraction: 0 }, allBlocks.value)
-  if (target) await jumpToAnchor(target, true)
+  if (!Number.isFinite(index)) return
+  await jumpToAnchor({ type: 'text', block: index, offset: 0, fraction: 0 }, true)
 }
 
 async function seekFraction(fraction: number): Promise<void> {
-  const target = anchorFromFraction(fraction, allBlocks.value)
+  const target = anchorFromFraction(fraction, allBlocks.value, totalBlocks.value)
   await jumpToAnchor(target, true)
 }
 
@@ -576,7 +605,7 @@ onMounted(async () => {
   }
   const initial =
     props.initialLocation && props.initialLocation.type === 'text'
-      ? normalizeTextAnchor(props.initialLocation, allBlocks.value)
+      ? normalizeTextAnchor(props.initialLocation, allBlocks.value, totalBlocks.value)
       : undefined
   lastLocation.value = initial
   await nextTick()

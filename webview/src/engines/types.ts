@@ -20,6 +20,7 @@ export interface FlowDocument {
   toc: TocItem[]
   encoding?: string
   warnings?: string[]
+  totalBlocks?: number
 }
 
 export interface FlowLoadInput {
@@ -28,6 +29,19 @@ export interface FlowLoadInput {
   title?: string
   encoding?: string
   chapterPattern?: string
+}
+
+export interface FlowLoadOptions {
+  initialBlock?: number
+  onBlocks?: (blocks: FlowBlock[], totalBlocks: number) => void
+  onToc?: (toc: TocItem[]) => void
+}
+
+export interface FlowDocumentSession {
+  document: FlowDocument
+  loadedBlocks(): number
+  loadBlocks(upToCount: number): Promise<void>
+  dispose(): void
 }
 
 export interface FlowStatus {

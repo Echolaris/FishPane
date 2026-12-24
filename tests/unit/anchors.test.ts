@@ -46,6 +46,21 @@ describe('anchors', () => {
     })
   })
 
+  it('uses the total block count for progressively loaded documents', () => {
+    const partial = blocks.slice(0, 2)
+    expect(fractionFromAnchor({ type: 'text', block: 1, offset: 0, fraction: 0 }, partial, 100)).toBeCloseTo(0.01)
+    const target = anchorFromFraction(0.5, partial, 100)
+    expect(target.type).toBe('text')
+    if (target.type === 'text') {
+      expect(target.block).toBe(50)
+      expect(target.offset).toBe(0)
+      expect(target.fraction).toBeCloseTo(0.5)
+    }
+    const normalized = normalizeTextAnchor({ type: 'text', block: 1, offset: 0, fraction: 0 }, partial, 100)
+    expect(normalized?.fraction).toBeCloseTo(0.01)
+    expect(normalizeTextAnchor({ type: 'text', block: 99, offset: 0, fraction: 0 }, partial, 100)).toBeUndefined()
+  })
+
   it('locates text ranges and recovers anchors from ranges', () => {
     const element = document.createElement('div')
     element.innerHTML = '<p>hello <strong>world</strong></p>'

@@ -269,6 +269,7 @@ export class SessionManager {
       encoding: this.settings.getEncoding(book.id),
       chapterPattern: this.settings.getChapterPattern(),
       flow: this.settings.getFlow(book.id),
+      flowStored: this.settings.hasFlow(book.id),
     })
     this.sendAppearance(session)
   }
