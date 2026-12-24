@@ -10,7 +10,7 @@
   "command.nextPage": "FishPane: Next Page",
   "command.previousPage": "FishPane: Previous Page",
   "command.toggleFlow": "FishPane: Toggle Paginated / Scrolled",
-  "command.toggleDive": "FishPane: Toggle Dive",
+  "command.toggleDive": "FishPane: Boss Key",
   "command.openInSidebar": "FishPane: Open in Sidebar",
   "command.focusReader": "FishPane: Focus Reader",
   "command.goBack": "FishPane: Go Back",

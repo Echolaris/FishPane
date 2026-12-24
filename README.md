@@ -12,7 +12,7 @@ FishPane 是一个在 VS Code 侧边栏阅读 **EPUB、TXT 和 Markdown** 书籍
 - **TXT**：UTF-8/UTF-16/GB18030/Big5/Shift_JIS 编码自动识别与手动切换，内置或自定义章节正则；解析在 Web Worker 中后台进行，首屏优先显示，长文本按需分块加载，超长文本默认使用滚动阅读。
 - **Markdown**：GFM 渲染并做安全净化，标题生成目录，支持表格、任务列表、代码块、本地图片和灯箱。
 - **EPUB**：foliate-js 渲染，CFI 位置恢复，目录、内部链接、图片灯箱、外观覆盖和 DRM/加密错误提示。
-- **阅读体验**：分页/滚动布局、目录抽屉（搜索过滤和当前章节高亮）、可拖动进度条、前进后退历史、图片灯箱、潜水模式、快捷键帮助。
+- **阅读体验**：分页/滚动布局、目录抽屉（搜索过滤和当前章节高亮）、可拖动进度条、前进后退历史、图片灯箱、老板键（收起阅读界面并切换到资源管理器）、快捷键帮助。
 - **外观**：6 种主题，内置默认、宋体、黑体、楷体、仿宋、等宽等字体预设，也可从本机已安装字体中选择；字号、行高、字距、段距、阅读宽度、页边距和对齐方式，支持按书字段级覆盖。
 - **导航**：可配置滚轮翻页、左右点击分区翻页、键盘翻页，以及可在 VS Code 键位设置中绑定的宿主命令。
 - **本地化与隐私**：中英文界面，跟随 VS Code 或手动切换；全部离线，Webview 启用 CSP 和内容净化。
@@ -29,7 +29,7 @@ Key features:
 - **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex; decoding and parsing run in a Web Worker, the first page appears immediately, and long texts load in chunks on demand with a scrolled default for very large files.
 - **Markdown**: GFM rendering with sanitization, heading table of contents, tables, task lists, code blocks, local images and lightbox.
 - **EPUB**: foliate-js rendering, CFI position restore, table of contents, internal links, image lightbox, appearance overrides and explicit DRM/encrypted-book errors.
-- **Reading UX**: paginated/scrolled layout, TOC drawer with filtering and current-chapter highlight, draggable progress bar, back/forward history, image lightbox, dive mode and shortcut help.
+- **Reading UX**: paginated/scrolled layout, TOC drawer with filtering and current-chapter highlight, draggable progress bar, back/forward history, image lightbox, boss key (switches the sidebar to Explorer) and shortcut help.
 - **Appearance**: 6 themes, built-in font presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus a picker for fonts installed on your computer, size, line height, letter spacing, paragraph spacing, reading width, page margin and alignment, with per-book field overrides.
 - **Navigation**: configurable wheel paging, click-zone paging, keyboard shortcuts and host commands that can be bound in VS Code Keyboard Shortcuts.
 - **Localization & privacy**: English and Simplified Chinese UI following VS Code or a manual setting; fully offline with CSP and content sanitization in the webview.
@@ -77,7 +77,7 @@ Key features:
 - 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。
 - 底部进度条显示当前章节、百分比、页码（分页模式下），可拖动跨章节跳转。
 - 跳转历史支持后退/前进；图片灯箱支持点击遮罩或 `Esc` 关闭。
-- 潜水模式用空白遮罩隐藏正文，不改变阅读位置；快捷键帮助展示全部按键。
+- 老板键把整个侧边栏切换到资源管理器，阅读窗口隐藏但保留状态；再按一次 `Alt+Shift+H` 或点击活动栏 FishPane 图标即可回到阅读，位置不变。快捷键帮助展示全部按键。
 
 **外观**
 
@@ -98,7 +98,7 @@ Key features:
 | --- | --- |
 | 下一页 / 上一页 | `→` `↓` `Space` `PageDown` / `←` `↑` `Shift+Space` `PageUp` |
 | 历史后退 / 前进 | `Backspace` / `Shift+Backspace` |
-| 切换潜水 | `Esc`（无浮层时）或 `Alt+Shift+H` |
+| 老板键（切换到资源管理器） | `Esc`（无浮层时）或 `Alt+Shift+H` |
 | 快捷键帮助 | `?` |
 | 滚轮翻页 | 分页模式下滚轮（方向、阈值、冷却、开关可调） |
 | 点击翻页 | 阅读区左右三分之一（可关闭） |
@@ -110,7 +110,7 @@ Key features:
 
 - `Open File...`、`Add Book...`、`Add Library Folder...`、`Refresh Bookshelf`、`Remove from Bookshelf`、`Relocate Book`
 - `Open in Sidebar`、`Focus Reader`
-- `Next Page`、`Previous Page`、`Toggle Paginated / Scrolled`、`Toggle Dive`、`Go Back`、`Go Forward`
+- `Next Page`、`Previous Page`、`Toggle Paginated / Scrolled`、`Boss Key`、`Go Back`、`Go Forward`
 
 翻页和历史命令不占用冲突的默认键位，可在“键盘快捷方式”里自行绑定。
 
@@ -180,7 +180,7 @@ Key features:
 - TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click.
 - Bottom progress bar shows chapter, percentage and page number (paginated mode); draggable for cross-chapter seeking.
 - Jump history back/forward; image lightbox closes via backdrop or `Esc`.
-- Dive mode hides content behind a blank overlay without changing position; shortcut help lists all keys.
+- The boss key switches the whole sidebar to Explorer while keeping the reader state alive; press `Alt+Shift+H` again or click the FishPane activity-bar icon to return to the same position. Shortcut help lists all keys.
 
 **Appearance**
 
@@ -198,7 +198,7 @@ Key features:
 **Navigation & keyboard**
 
 - Arrow keys / `Space` / `PageUp` / `PageDown` page in paginated mode; `Backspace` / `Shift+Backspace` navigate history.
-- `Esc` toggles dive when no overlay is open; `Alt+Shift+H` is the default dive keybinding; `?` opens shortcut help.
+- `Esc` activates the boss key when no overlay is open; `Alt+Shift+H` toggles the sidebar between the reader and Explorer; `?` opens shortcut help.
 - Wheel paging in paginated mode with configurable direction, threshold, cooldown and on/off switch.
 - Click the left/right third of the reading area to flip pages (configurable).
 - Paging keys are ignored in inputs, when text is selected, while an overlay is open, or with `Ctrl`/`Meta`/`Alt`.
@@ -207,7 +207,7 @@ Key features:
 
 - `Open File...`, `Add Book...`, `Add Library Folder...`, `Refresh Bookshelf`, `Remove from Bookshelf`, `Relocate Book`
 - `Open in Sidebar`, `Focus Reader`
-- `Next Page`, `Previous Page`, `Toggle Paginated / Scrolled`, `Toggle Dive`, `Go Back`, `Go Forward`
+- `Next Page`, `Previous Page`, `Toggle Paginated / Scrolled`, `Boss Key`, `Go Back`, `Go Forward`
 
 **Settings**
 

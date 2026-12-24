@@ -213,7 +213,7 @@ export class CommandController {
       register('fishpane.nextPage', () => this.manager.handleCommand('next')),
       register('fishpane.previousPage', () => this.manager.handleCommand('prev')),
       register('fishpane.toggleFlow', () => this.manager.handleCommand('toggle-flow')),
-      register('fishpane.toggleDive', () => this.manager.handleCommand('toggle-dive')),
+      register('fishpane.toggleDive', () => this.manager.toggleBossKey()),
       register('fishpane.goBack', () => this.manager.handleCommand('go-back')),
       register('fishpane.goForward', () => this.manager.handleCommand('go-forward')),
     ]

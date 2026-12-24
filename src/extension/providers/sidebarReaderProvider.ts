@@ -20,13 +20,16 @@ export class SidebarReaderProvider implements vscode.WebviewViewProvider {
     const messageSubscription = webview.onDidReceiveMessage((message: unknown) => {
       void this.manager.handleWebviewMessage(session, message)
     })
+    this.manager.setReaderVisible(webviewView.visible)
     if (webviewView.visible) this.manager.setActive(session)
 
     webviewView.onDidChangeVisibility(() => {
+      this.manager.setReaderVisible(webviewView.visible)
       if (webviewView.visible) this.manager.setActive(session)
     })
     webviewView.onDidDispose(() => {
       messageSubscription.dispose()
+      this.manager.setReaderVisible(false)
       this.manager.unregisterSession(session)
     })
   }

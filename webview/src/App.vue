@@ -74,7 +74,6 @@ const moreOpen = ref(false)
 const shortcutsOpen = ref(false)
 const aboutOpen = ref(false)
 const lightbox = ref<{ src: string; alt: string } | null>(null)
-const dive = ref(false)
 const canBack = ref(false)
 const canForward = ref(false)
 const flowRef = ref<FlowReaderHandle>()
@@ -277,13 +276,12 @@ function toggleMore(open: boolean): void {
   moreOpen.value = open
 }
 
-function toggleDive(): void {
+function onBossKey(): void {
   if (overlayOpen.value) {
     closeAllPanels()
     return
   }
-  if (!book.value) return
-  dive.value = !dive.value
+  postToHost({ type: 'boss-key' })
 }
 
 function toggleFlow(): void {
@@ -359,7 +357,6 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
     error.value = undefined
     documentModel.value = undefined
     engineToc.value = []
-    dive.value = false
     engineKey.value += 1
     return
   }
@@ -377,7 +374,6 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
   loading.value = true
   error.value = undefined
   documentModel.value = undefined
-  dive.value = false
   try {
     if (currentBook.format === 'txt') {
       const initialBlock = target?.type === 'text' ? target.block : 0
@@ -460,7 +456,6 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   engineToc.value = []
   error.value = undefined
   loading.value = false
-  dive.value = false
   status.fraction = 0
   status.chapter = undefined
   status.tocHref = undefined
@@ -488,7 +483,6 @@ function handleCloseBook(): void {
   currentLocation.value = undefined
   error.value = undefined
   loading.value = false
-  dive.value = false
   canBack.value = false
   canForward.value = false
   status.fraction = 0
@@ -508,9 +502,6 @@ function handleHostCommand(command: HostCommand): void {
       return
     case 'toggle-flow':
       toggleFlow()
-      return
-    case 'toggle-dive':
-      toggleDive()
       return
     case 'go-back':
       void flowRef.value?.goBack()
@@ -627,7 +618,7 @@ function onKeyDown(event: KeyboardEvent): void {
       return
     }
     if (editable) return
-    toggleDive()
+    onBossKey()
     event.preventDefault()
     return
   }
@@ -641,7 +632,6 @@ function onKeyDown(event: KeyboardEvent): void {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (key === ' ' && isInteractiveTarget(event.target)) return
   if (hasSelection()) return
-  if (dive.value) return
   switch (key) {
     case 'ArrowRight':
     case 'ArrowDown':
@@ -706,7 +696,6 @@ onBeforeUnmount(() => {
       :title="book.title"
       :language="language"
       :flow="flow"
-      :dive="dive"
       :toc-open="tocOpen"
       :appearance-open="appearanceOpen"
       :more-open="moreOpen"
@@ -719,7 +708,7 @@ onBeforeUnmount(() => {
       @toggle-toc="toggleToc"
       @toggle-appearance="toggleAppearance"
       @toggle-flow="toggleFlow"
-      @toggle-dive="toggleDive"
+      @boss-key="onBossKey"
       @update:more-open="toggleMore"
       @back="flowRef?.goBack()"
       @forward="flowRef?.goForward()"
@@ -774,14 +763,12 @@ onBeforeUnmount(() => {
         :navigation="navigation"
         :language="language"
         :initial-location="initialLocation"
-        :dive="dive"
-        :blocked="interactionBlocked"
+          :blocked="interactionBlocked"
         :key-handler="onKeyDown"
         @status="onStatus"
         @history="onHistory"
         @image="onImage"
         @external="onExternal"
-        @exit-dive="dive = false"
         @toc="onEngineToc"
         @error="onEngineError"
       />
@@ -796,20 +783,17 @@ onBeforeUnmount(() => {
         :navigation="navigation"
         :language="language"
         :initial-location="initialLocation"
-        :dive="dive"
-        :blocked="interactionBlocked"
+          :blocked="interactionBlocked"
         :load-blocks="loadMoreBlocks"
         @status="onStatus"
         @history="onHistory"
         @image="onImage"
         @external="onExternal"
-        @exit-dive="dive = false"
       />
     </main>
 
     <ProgressBar
       v-if="book && hasReader && !loading && !error"
-      :class="{ 'is-hidden': dive }"
       :fraction="status.fraction"
       :chapter="status.chapter"
       :page="status.page"

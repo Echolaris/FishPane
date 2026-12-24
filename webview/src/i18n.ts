@@ -18,8 +18,7 @@ const en: Messages = {
   'toolbar.paginated': 'Paginated',
   'toolbar.scrolled': 'Scroll',
   'toolbar.toggleFlow': 'Switch layout',
-  'toolbar.dive': 'Dive mode',
-  'toolbar.restore': 'Exit dive mode',
+  'toolbar.bossKey': 'Boss key (show Explorer)',
   'toolbar.more': 'More',
   'toolbar.back': 'Back',
   'toolbar.forward': 'Forward',
@@ -101,7 +100,7 @@ const en: Messages = {
   'shortcuts.forward': 'Forward in history',
   'shortcuts.forwardKeys': 'Shift+Backspace',
   'shortcuts.view': 'View',
-  'shortcuts.dive': 'Toggle dive mode',
+  'shortcuts.dive': 'Boss key: show Explorer (Alt+Shift+H returns)',
   'shortcuts.diveKeys': 'Esc',
   'shortcuts.help': 'Show this help',
   'shortcuts.helpKeys': '?',
@@ -121,7 +120,6 @@ const en: Messages = {
   'about.license': 'MIT License',
   'encoding.auto': 'Auto detect',
   'encoding.reloadHint': 'Reloads the current book and keeps your reading position.',
-  'dive.label': 'Dive mode. Click or press Esc to return.',
   'update.ready': 'Extension updated',
 }
 
@@ -139,8 +137,7 @@ const zhCN: Messages = {
   'toolbar.paginated': '分页',
   'toolbar.scrolled': '滚动',
   'toolbar.toggleFlow': '切换分页 / 滚动',
-  'toolbar.dive': '潜水',
-  'toolbar.restore': '退出潜水',
+  'toolbar.bossKey': '老板键（切换到资源管理器）',
   'toolbar.more': '更多',
   'toolbar.back': '后退',
   'toolbar.forward': '前进',
@@ -222,7 +219,7 @@ const zhCN: Messages = {
   'shortcuts.forward': '前进',
   'shortcuts.forwardKeys': 'Shift+Backspace',
   'shortcuts.view': '视图',
-  'shortcuts.dive': '切换潜水模式',
+  'shortcuts.dive': '老板键：切换到资源管理器（Alt+Shift+H 恢复）',
   'shortcuts.diveKeys': 'Esc',
   'shortcuts.help': '显示本帮助',
   'shortcuts.helpKeys': '?',
@@ -242,7 +239,6 @@ const zhCN: Messages = {
   'about.license': 'MIT 许可',
   'encoding.auto': '自动检测',
   'encoding.reloadHint': '会重新加载当前书籍并保留阅读位置。',
-  'dive.label': '潜水模式。点击空白处或按 Esc 恢复。',
   'update.ready': '扩展已更新',
 }
 

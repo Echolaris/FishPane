@@ -549,14 +549,6 @@
   background: var(--fp-bg);
 }
 
-.fp-dive-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  background: var(--fp-bg);
-  cursor: default;
-}
-
 /* Progress */
 
 .fp-progress {
@@ -635,11 +627,6 @@
   margin: 0;
   opacity: 0;
   cursor: pointer;
-}
-
-.fp-progress.is-hidden .fp-progress-info,
-.fp-progress.is-hidden .fp-progress-track {
-  visibility: hidden;
 }
 
 /* Backdrops and popovers */

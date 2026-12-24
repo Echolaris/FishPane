@@ -22,7 +22,6 @@ const props = defineProps<{
   navigation: NavigationSettings
   language: UiLanguage
   initialLocation?: BookLocation
-  dive: boolean
   blocked: boolean
   loadBlocks?: (upToCount: number) => Promise<void>
 }>()
@@ -32,7 +31,6 @@ const emit = defineEmits<{
   (event: 'history', state: { canBack: boolean; canForward: boolean }): void
   (event: 'image', payload: { src: string; alt: string }): void
   (event: 'external', url: string): void
-  (event: 'exit-dive'): void
 }>()
 
 const viewportRef = ref<HTMLElement>()
@@ -485,7 +483,7 @@ function hasSelection(): boolean {
 }
 
 function onContentClick(event: MouseEvent): void {
-  if (props.blocked || props.dive) return
+  if (props.blocked) return
   const target = event.target as HTMLElement | null
   const anchor = target?.closest('a')
   if (anchor) {
@@ -527,7 +525,7 @@ function onScroll(): void {
 }
 
 function onWheel(event: WheelEvent): void {
-  if (props.blocked || props.dive || props.flow !== 'paginated') return
+  if (props.blocked || props.flow !== 'paginated') return
   if (event.ctrlKey || event.metaKey) return
   if (!props.navigation.wheel) return
   event.preventDefault()
@@ -639,7 +637,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="fp-reader" :class="[`fp-reader--${flow}`, `fp-reader--${document.format}`, { 'is-dive': dive }]">
+  <div class="fp-reader" :class="[`fp-reader--${flow}`, `fp-reader--${document.format}`]">
     <div
       ref="viewportRef"
       class="fp-viewport"
@@ -661,14 +659,5 @@ defineExpose({
         />
       </div>
     </div>
-    <div
-      v-if="dive"
-      class="fp-dive-overlay"
-      role="button"
-      tabindex="-1"
-      :aria-label="t('dive.label')"
-      :title="t('dive.label')"
-      @click="$emit('exit-dive')"
-    />
   </div>
 </template>

@@ -9,7 +9,6 @@ const props = defineProps<{
   title: string
   language: UiLanguage
   flow: FlowMode
-  dive: boolean
   tocOpen: boolean
   appearanceOpen: boolean
   moreOpen: boolean
@@ -25,7 +24,7 @@ const emit = defineEmits<{
   (event: 'toggle-bookshelf'): void
   (event: 'toggle-appearance'): void
   (event: 'toggle-flow'): void
-  (event: 'toggle-dive'): void
+  (event: 'boss-key'): void
   (event: 'update:moreOpen', open: boolean): void
   (event: 'back'): void
   (event: 'forward'): void
@@ -129,17 +128,14 @@ function onEncodingChange(event: Event): void {
       </button>
       <button
         class="fp-toolbar-btn"
-        :class="{ 'is-active': dive }"
         type="button"
-        :title="dive ? t('toolbar.restore') : t('toolbar.dive')"
-        :aria-label="dive ? t('toolbar.restore') : t('toolbar.dive')"
-        :aria-pressed="dive"
-        @click="$emit('toggle-dive')"
+        :title="t('toolbar.bossKey')"
+        :aria-label="t('toolbar.bossKey')"
+        @click="$emit('boss-key')"
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" />
           <circle cx="8" cy="8" r="1.6" />
-          <path v-if="dive" d="m3 3 10 10" />
         </svg>
       </button>
       <button

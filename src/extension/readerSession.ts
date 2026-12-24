@@ -42,6 +42,7 @@ export class SessionManager {
   private activeSessionId: string | undefined
   private pendingSidebarBook: BookDescriptor | undefined
   private nextSessionId = 1
+  private readerVisible = false
 
 
   constructor(
@@ -89,6 +90,18 @@ export class SessionManager {
     this.sessions.clear()
     this.pendingSidebarBook = undefined
     this.activeSessionId = undefined
+  }
+
+  setReaderVisible(visible: boolean): void {
+    this.readerVisible = visible
+  }
+
+  async toggleBossKey(): Promise<void> {
+    if (this.readerVisible) {
+      await vscode.commands.executeCommand('workbench.view.explorer')
+    } else {
+      await this.focusSidebarReader()
+    }
   }
 
   setActive(session: ReaderSession): void {
@@ -183,6 +196,10 @@ export class SessionManager {
             await vscode.commands.executeCommand(command)
             await this.sendBooks(managed)
           }
+          return
+        }
+        case 'boss-key': {
+          await this.toggleBossKey()
           return
         }
         case 'list-books': {

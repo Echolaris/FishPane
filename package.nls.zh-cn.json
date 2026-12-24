@@ -10,7 +10,7 @@
   "command.nextPage": "FishPane: 下一页",
   "command.previousPage": "FishPane: 上一页",
   "command.toggleFlow": "FishPane: 切换分页 / 滚动",
-  "command.toggleDive": "FishPane: 切换潜水",
+  "command.toggleDive": "FishPane: 老板键",
   "command.openInSidebar": "FishPane: 在侧边栏打开",
   "command.focusReader": "FishPane: 聚焦阅读区",
   "command.goBack": "FishPane: 后退",

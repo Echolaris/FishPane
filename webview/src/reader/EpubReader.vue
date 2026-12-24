@@ -62,7 +62,6 @@ const props = defineProps<{
   navigation: NavigationSettings
   language: UiLanguage
   initialLocation?: BookLocation
-  dive: boolean
   blocked: boolean
   keyHandler?: (event: KeyboardEvent) => void
 }>()
@@ -72,7 +71,6 @@ const emit = defineEmits<{
   (event: 'history', state: { canBack: boolean; canForward: boolean }): void
   (event: 'image', payload: { src: string; alt: string }): void
   (event: 'external', url: string): void
-  (event: 'exit-dive'): void
   (event: 'toc', items: TocItem[]): void
   (event: 'error', payload: { code?: FishPaneErrorCode; message?: string }): void
 }>()
@@ -172,7 +170,7 @@ function attachDocumentListeners(doc: Document): void {
   })
 
   doc.addEventListener('wheel', (event) => {
-    if (props.blocked || props.dive || props.flow !== 'paginated') return
+    if (props.blocked || props.flow !== 'paginated') return
     if (event.ctrlKey || event.metaKey) return
     if (!props.navigation.wheel) return
     event.preventDefault()
@@ -196,7 +194,7 @@ function attachDocumentListeners(doc: Document): void {
   }, { passive: false })
 
   doc.addEventListener('click', (event) => {
-    if (props.blocked || props.dive) return
+    if (props.blocked) return
     const target = event.target as Element | null
     if (!target?.closest) return
     if (target.closest('a')) return
@@ -377,20 +375,11 @@ defineExpose({
 </script>
 
 <template>
-  <div class="fp-reader fp-reader--epub" :class="[`fp-reader--${flow}`, { 'is-dive': dive }]">
+  <div class="fp-reader fp-reader--epub" :class="[`fp-reader--${flow}`]">
     <div ref="hostRef" class="fp-epub-host"></div>
     <div v-if="loading" class="fp-state fp-epub-loading">
       <div class="fp-spinner" aria-hidden="true"></div>
       <p>{{ t('loading') }}</p>
     </div>
-    <div
-      v-if="dive"
-      class="fp-dive-overlay"
-      role="button"
-      tabindex="-1"
-      :aria-label="t('dive.label')"
-      :title="t('dive.label')"
-      @click="$emit('exit-dive')"
-    />
   </div>
 </template>

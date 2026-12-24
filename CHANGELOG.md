@@ -11,6 +11,9 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Boss key: `Esc` / the toolbar eye button / `Alt+Shift+H` now switch the sidebar to
+  Explorer instead of showing a blank overlay; `Alt+Shift+H` or the FishPane activity-bar icon
+  returns to the reader at the same position. The old dive overlay was removed.
 - Appearance: added a "Set as global default" button that saves the current appearance to
   `fishpane.appearance` and clears the current book's overrides.
 - Sidebar: the Reader view now fills the sidebar; the Bookshelf moved from a permanent

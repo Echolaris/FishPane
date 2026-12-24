@@ -9,7 +9,6 @@ export type HostCommand =
   | 'next'
   | 'prev'
   | 'toggle-flow'
-  | 'toggle-dive'
   | 'go-back'
   | 'go-forward'
   | 'show-shortcuts'
@@ -58,6 +57,7 @@ export type WebviewToHost =
   | { type: 'open-external'; url: string }
   | { type: 'list-local-fonts' }
   | { type: 'set-global-appearance'; appearance: AppearanceSettings }
+  | { type: 'boss-key' }
   | { type: 'list-books' }
   | { type: 'refresh-books' }
   | { type: 'open-book-request'; bookId: string }
