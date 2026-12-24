@@ -139,8 +139,6 @@ const en: Messages = {
   'about.version': 'Version 0.1.0',
   'about.license': 'MIT License',
   'encoding.auto': 'Auto detect',
-  'encoding.reloadHint': 'Reloads the current book and keeps your reading position.',
-  'update.ready': 'Extension updated',
 }
 
 const zhCN: Messages = {
@@ -278,8 +276,6 @@ const zhCN: Messages = {
   'about.version': '版本 0.1.0',
   'about.license': 'MIT 许可',
   'encoding.auto': '自动检测',
-  'encoding.reloadHint': '会重新加载当前书籍并保留阅读位置。',
-  'update.ready': '扩展已更新',
 }
 
 const MESSAGES: Record<UiLanguage, Messages> = {

@@ -8,7 +8,7 @@ FishPane 是一个在 VS Code 侧边栏阅读 **EPUB、TXT 和 Markdown** 书籍
 
 主要功能：
 
-- **书架**：阅读工具栏里的书架抽屉，可扫描书库目录、手动添加书籍、查看进度、移除书籍，以及检测并重新定位缺失文件。
+- **书架**：页脚工具栏里的书架抽屉，可扫描书库目录、手动添加书籍、查看进度、移除书籍，以及检测并重新定位缺失文件。
 - **TXT**：UTF-8/UTF-16/GB18030/Big5/Shift_JIS 编码自动识别与手动切换，内置或自定义章节正则；解析在 Web Worker 中后台进行，首屏优先显示，长文本按需分块加载；默认使用分页模式，可手动切换为滚动。
 - **Markdown**：GFM 渲染并做安全净化，标题生成目录，支持表格、任务列表、代码块、本地图片和灯箱。
 - **EPUB**：foliate-js 渲染，CFI 位置恢复，目录、内部链接、图片灯箱、外观覆盖和 DRM/加密错误提示。
@@ -25,7 +25,7 @@ It scans local library folders, manages your books, remembers reading progress a
 
 Key features:
 
-- **Bookshelf**: a drawer in the reader toolbar for scanning library folders, adding books, viewing progress, removing books, and detecting/relocating missing files.
+- **Bookshelf**: a drawer in the footer bar for scanning library folders, adding books, viewing progress, removing books, and detecting/relocating missing files.
 - **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex; decoding and parsing run in a Web Worker, the first page appears immediately, and long texts load in chunks on demand with a scrolled default for very large files.
 - **Markdown**: GFM rendering with sanitization, heading table of contents, tables, task lists, code blocks, local images and lightbox.
 - **EPUB**: foliate-js rendering, CFI position restore, table of contents, internal links, image lightbox, appearance overrides and explicit DRM/encrypted-book errors.
@@ -40,7 +40,7 @@ Key features:
 
 **入口与进度**
 
-- 活动栏的 FishPane 容器只有“阅读”一个视图，占满侧边栏高度；书架不再作为常驻视图，而是从阅读工具栏的书架按钮（或空状态里的“书架”按钮）打开抽屉，选中书籍后自动关闭。
+- 活动栏的 FishPane 容器只有“阅读”一个视图，占满侧边栏高度；书架不再作为常驻视图，而是从页脚的书架按钮（或空状态里的“书架”按钮）打开抽屉，选中书籍后自动关闭。
 - 打开书籍：在书架抽屉中点击条目、在资源管理器右键支持的文件选择“在侧边栏打开”，或使用命令 `FishPane: Open in Sidebar` / `Open File...`。
 - 每本书的阅读位置、外观覆盖、TXT 编码和分页/滚动模式保存在 VS Code `globalState`，重新打开自动恢复。
 - 支持 EPUB、TXT 和 Markdown 三种格式；文件仍可照常在 VS Code 编辑器中打开和编辑。
@@ -57,7 +57,7 @@ Key features:
 
 - 自动识别 UTF-8（含 BOM）、UTF-16 LE/BE、GB18030，解码失败时回退；可在菜单里手动切换 UTF-8、GB18030、UTF-16、Big5、Shift_JIS。
 - 内置中英文章节标题规则（第X章/回/节等、Chapter/Part 等），可用 `fishpane.txtChapterPattern` 覆盖。
-- 解码和章节解析在 Web Worker 中执行，首屏优先返回前 240 个块，后续块在翻页或滚动接近末尾时按需加载；所有 TXT 默认使用分页模式，可在工具栏或外观面板切换为滚动。
+- 解码和章节解析在 Web Worker 中执行，首屏优先返回前 240 个块，后续块在翻页或滚动接近末尾时按需加载；所有 TXT 默认使用分页模式，可在“外观 → 布局”标签页切换为滚动。
 
 **Markdown**
 
@@ -75,7 +75,7 @@ Key features:
 
 - 分页模式（CSS 多列 + 平移）和滚动模式在“外观 → 布局”标签页中切换，按书记住选择；工具栏不提供该开关。
 - 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。
-- 正文搜索：`Ctrl+F` 或工具栏搜索按钮打开搜索面板，支持 TXT/MD/EPUB 全文搜索（最多返回 200 条）、结果摘要高亮、↑/↓ 或 Enter/Shift+Enter 切换并自动跳转到对应位置；关闭后清除 EPUB 搜索高亮。
+- 正文搜索：`Ctrl+F` 或页眉搜索按钮打开搜索面板，支持 TXT/MD/EPUB 全文搜索（最多返回 200 条）、结果摘要高亮、↑/↓ 或 Enter/Shift+Enter 切换并自动跳转到对应位置；关闭后清除 EPUB 搜索高亮。
 - 底部进度条显示当前章节、全局百分比和本章百分比；全局百分比和本章百分比可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
 - 书签：书签抽屉可添加当前位置、按章节/百分比显示书签、点击跳转和删除；书签随书保存在 VS Code 全局状态中，重新定位书籍时自动迁移。
 - 跳转历史支持后退/前进；图片灯箱支持点击遮罩或 `Esc` 关闭。
@@ -148,7 +148,7 @@ Key features:
 
 **Entry points & progress**
 
-- The FishPane container in the Activity Bar contains only the "Reader" view and uses the full sidebar height. The bookshelf is a drawer opened from the reader toolbar (or the "Bookshelf" button in the empty state) and closes after a book is picked.
+- The FishPane container in the Activity Bar contains only the "Reader" view and uses the full sidebar height. The bookshelf is a drawer opened from the footer bar (or the "Bookshelf" button in the empty state) and closes after a book is picked.
 - Open a book from the bookshelf drawer, by right-clicking a supported file in Explorer and choosing "Open in Sidebar", or via `FishPane: Open in Sidebar` / `Open File...`.
 - Reading position, appearance overrides, TXT encoding and flow mode are stored per book in VS Code `globalState` and restored on reopen.
 - Supports EPUB, TXT and Markdown; files remain available to open and edit in VS Code's normal editors.
@@ -165,7 +165,7 @@ Key features:
 
 - Auto-detects UTF-8 (with BOM), UTF-16 LE/BE and GB18030 with fallback; manual switch to UTF-8, GB18030, UTF-16, Big5 or Shift_JIS.
 - Built-in Chinese/English chapter-heading rules; override with `fishpane.txtChapterPattern`.
-- Decoding and chapter parsing run in a Web Worker; the first 240 blocks render immediately and further blocks load on demand as you approach the end. All TXT files default to paginated mode and can be switched to scrolled from the toolbar or appearance panel.
+- Decoding and chapter parsing run in a Web Worker; the first 240 blocks render immediately and further blocks load on demand as you approach the end. All TXT files default to paginated mode and can be switched to scrolled under Appearance → Layout.
 
 **Markdown**
 
@@ -183,7 +183,7 @@ Key features:
 
 - Paginated (CSS columns + transform) and scrolled layouts, switchable under Appearance → Layout and remembered per book; the header no longer carries a layout toggle.
 - TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click.
-- Full-text search: `Ctrl+F` or the toolbar search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match; EPUB search marks are cleared on close.
+- Full-text search: `Ctrl+F` or the header search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match; EPUB search marks are cleared on close.
 - The bottom progress bar shows the current chapter, overall percentage and chapter percentage; the two percentages can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
 - Bookmarks: a bookmarks drawer adds the current position, shows chapter/percentage labels, jumps to and deletes bookmarks; bookmarks are stored per book in VS Code global state and migrate when a book is relocated.
 - Jump history back/forward; image lightbox closes via backdrop or `Esc`.
