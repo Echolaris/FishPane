@@ -43,6 +43,7 @@ export type HostToWebview =
     }
   | { type: 'navigation-updated'; navigation: NavigationSettings }
   | { type: 'locale-updated'; language: UiLanguage }
+  | { type: 'local-fonts'; fonts: string[] }
   | { type: 'command'; command: HostCommand }
 
 export type WebviewToHost =
@@ -54,6 +55,7 @@ export type WebviewToHost =
   | { type: 'set-flow'; bookId: string; flow: FlowMode }
   | { type: 'invoke-command'; command: 'openFile' | 'addFile' | 'addLibraryFolder' }
   | { type: 'open-external'; url: string }
+  | { type: 'list-local-fonts' }
 
 export interface OpenBookData {
   book: BookDescriptor

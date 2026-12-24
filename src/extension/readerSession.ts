@@ -5,6 +5,7 @@ import { isValidLocation } from '../shared/bookTypes'
 import type { HostCommand, HostToWebview, Surface } from '../shared/protocol'
 import { PROTOCOL_VERSION } from '../shared/protocol'
 import { describeBook } from './books/scan'
+import { listInstalledFonts } from './fonts'
 import { ProgressStore } from './storage/progressStore'
 import { SettingsStore } from './storage/settingsStore'
 import { normalizeProgress } from '../shared/progress'
@@ -172,6 +173,11 @@ export class SessionManager {
           if (typeof message.command !== 'string') return
           const command = INVOKABLE_COMMANDS[message.command]
           if (command) await vscode.commands.executeCommand(command)
+          return
+        }
+        case 'list-local-fonts': {
+          const fonts = await listInstalledFonts()
+          this.post(managed, { type: 'local-fonts', fonts })
           return
         }
         case 'open-external': {

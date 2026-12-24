@@ -151,6 +151,12 @@ export function installMockHost(): void {
       case 'invoke-command':
         console.info('[FishPane dev host]', raw)
         return
+      case 'list-local-fonts':
+        postToWebview({
+          type: 'local-fonts',
+          fonts: ['LXGW WenKai', 'Microsoft YaHei', 'Noto Sans CJK SC', 'SimSun'],
+        })
+        return
       case 'open-external':
         console.info('[FishPane dev host] opening external URL', raw.url)
         return

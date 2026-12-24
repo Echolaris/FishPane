@@ -1,5 +1,5 @@
 export type ThemeId = 'vscode' | 'paper' | 'sepia' | 'eye' | 'night' | 'custom'
-export type FontFamilyId = 'system' | 'serif' | 'sans' | 'mono' | 'custom'
+export type FontFamilyId = 'system' | 'serif' | 'sans' | 'kai' | 'fangsong' | 'mono' | 'custom'
 export type TextAlign = 'start' | 'justify' | 'center' | 'left' | 'right'
 export type FlowMode = 'paginated' | 'scrolled'
 export type WheelDirection = 'down' | 'up'
@@ -66,15 +66,17 @@ export const APPEARANCE_FIELDS: (keyof AppearanceSettings)[] = [
 ]
 
 const THEMES: ThemeId[] = ['vscode', 'paper', 'sepia', 'eye', 'night', 'custom']
-const FONT_FAMILIES: FontFamilyId[] = ['system', 'serif', 'sans', 'mono', 'custom']
+const FONT_FAMILIES: FontFamilyId[] = ['system', 'serif', 'sans', 'kai', 'fangsong', 'mono', 'custom']
 const ALIGNS: TextAlign[] = ['start', 'justify', 'center', 'left', 'right']
 
 export const FONT_STACKS: Record<Exclude<FontFamilyId, 'custom'>, string> = {
   system:
     'var(--vscode-font-family), -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif',
   serif:
-    'Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif',
-  sans: '"Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif',
+    '"Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, STSong, Georgia, serif',
+  sans: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif',
+  kai: '"Kaiti SC", STKaiti, KaiTi, "LXGW WenKai", "AR PL UKai CN", "Noto Serif CJK SC", serif',
+  fangsong: '"STFangsong", FangSong, "FangSong_GB2312", "Songti SC", SimSun, serif',
   mono: 'var(--vscode-editor-font-family), "Cascadia Mono", Consolas, "PingFang SC", "Microsoft YaHei", monospace',
 }
 
@@ -156,7 +158,7 @@ export function resolveTheme(settings: AppearanceSettings): ThemeColors {
 
 export function fontFamilyValue(settings: AppearanceSettings): string {
   if (settings.fontFamily === 'custom' && settings.customFontFamily.trim()) {
-    return `"${settings.customFontFamily.replace(/["\\]/g, '')}", var(--vscode-font-family), "Microsoft YaHei", sans-serif`
+    return `"${settings.customFontFamily.replace(/["\\]/g, '')}", var(--vscode-font-family, system-ui), "Microsoft YaHei", sans-serif`
   }
   return FONT_STACKS[settings.fontFamily === 'custom' ? 'system' : settings.fontFamily]
 }

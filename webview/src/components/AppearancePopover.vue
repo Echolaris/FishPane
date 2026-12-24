@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { AppearanceSettings, FlowMode } from '../../../src/shared/configuration'
 import {
   APPEARANCE_FIELDS,
@@ -8,6 +8,7 @@ import {
 } from '../../../src/shared/configuration'
 import type { UiLanguage } from '../../../src/shared/protocol'
 import { createTranslator } from '../i18n'
+import { onHostMessage, postToHost } from '../state/vscodeBridge'
 
 const props = defineProps<{
   open: boolean
@@ -26,7 +27,7 @@ const emit = defineEmits<{
 const t = computed(() => createTranslator(props.language))
 
 const themes = ['vscode', 'paper', 'sepia', 'eye', 'night', 'custom'] as const
-const fonts = ['system', 'serif', 'sans', 'mono', 'custom'] as const
+const fonts = ['system', 'serif', 'sans', 'kai', 'fangsong', 'mono', 'custom'] as const
 const aligns = ['start', 'justify', 'center', 'left', 'right'] as const
 
 function isOverridden(key: keyof AppearanceSettings): boolean {
@@ -59,6 +60,104 @@ function onNumberInput(key: keyof AppearanceSettings, event: Event): void {
 
 function onColorInput(key: 'customBackground' | 'customForeground', event: Event): void {
   setField(key, (event.target as HTMLInputElement).value)
+}
+
+const MAX_LOCAL_FONT_OPTIONS = 200
+let cachedLocalFonts: string[] | undefined
+const localFonts = ref<string[]>(cachedLocalFonts ?? [])
+const localFontsState = ref<'idle' | 'loading' | 'ready' | 'unavailable'>(cachedLocalFonts ? 'ready' : 'idle')
+const localFontFilter = ref('')
+let hostFontTimer: number | undefined
+let disposeFontListener: (() => void) | undefined
+let fontRequestSeq = 0
+
+const filteredLocalFonts = computed(() => {
+  const keyword = localFontFilter.value.trim().toLowerCase()
+  const source = localFonts.value
+  const matched = keyword ? source.filter((family) => family.toLowerCase().includes(keyword)) : source
+  return matched.slice(0, MAX_LOCAL_FONT_OPTIONS)
+})
+
+function previewFontFamily(family: string): string {
+  return `"${family.replace(/["'\\]/g, '')}", sans-serif`
+}
+
+function normalizeLocalFonts(values: unknown[]): string[] {
+  const seen = new Set<string>()
+  const families: string[] = []
+  for (const value of values) {
+    if (typeof value !== 'string') continue
+    const trimmed = value.trim()
+    if (!trimmed) continue
+    const key = trimmed.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    families.push(trimmed)
+  }
+  return families.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).slice(0, 5000)
+}
+
+function clearHostFontTimer(): void {
+  if (hostFontTimer !== undefined) {
+    window.clearTimeout(hostFontTimer)
+    hostFontTimer = undefined
+  }
+}
+
+function applyLocalFonts(values: unknown[]): boolean {
+  const families = normalizeLocalFonts(values)
+  if (families.length === 0) return false
+  clearHostFontTimer()
+  cachedLocalFonts = families
+  localFonts.value = families
+  localFontsState.value = 'ready'
+  return true
+}
+
+function loadLocalFonts(): void {
+  if (cachedLocalFonts) {
+    localFonts.value = cachedLocalFonts
+    localFontsState.value = 'ready'
+    return
+  }
+  const seq = ++fontRequestSeq
+  localFontsState.value = 'loading'
+  clearHostFontTimer()
+  postToHost({ type: 'list-local-fonts' })
+
+  const query = (window as unknown as { queryLocalFonts?: () => Promise<{ family?: unknown }[]> }).queryLocalFonts
+  if (typeof query === 'function') {
+    try {
+      const request = query.call(window)
+      request
+        .then((list) => {
+          if (seq === fontRequestSeq) applyLocalFonts(list.map((item) => item?.family))
+        })
+        .catch(() => {})
+    } catch {
+      // 浏览器不支持时等待宿主返回
+    }
+  }
+
+  hostFontTimer = window.setTimeout(() => {
+    hostFontTimer = undefined
+    if (seq === fontRequestSeq && localFontsState.value === 'loading') localFontsState.value = 'unavailable'
+  }, 2500)
+}
+
+onMounted(() => {
+  disposeFontListener = onHostMessage((message) => {
+    if (message.type === 'local-fonts') applyLocalFonts(message.fonts)
+  })
+})
+
+onBeforeUnmount(() => {
+  disposeFontListener?.()
+  clearHostFontTimer()
+})
+
+function selectInstalledFont(family: string): void {
+  emit('update-overrides', { ...props.overrides, fontFamily: 'custom', customFontFamily: family })
 }
 
 function themeSwatch(theme: (typeof themes)[number]): Record<string, string> {
@@ -173,6 +272,49 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           :aria-label="t('appearance.customFont')"
           @input="setField('customFontFamily', ($event.target as HTMLInputElement).value)"
         />
+        <template v-if="appearance.fontFamily === 'custom'">
+          <button
+            v-if="localFontsState === 'idle'"
+            class="fp-local-font-load"
+            type="button"
+            @click="loadLocalFonts"
+          >
+            {{ t('appearance.loadLocalFonts') }}
+          </button>
+          <p v-else-if="localFontsState === 'loading'" class="fp-font-hint">
+            {{ t('appearance.localFontsLoading') }}
+          </p>
+          <p v-else-if="localFontsState === 'unavailable'" class="fp-font-hint">
+            {{ t('appearance.localFontUnavailable') }}
+          </p>
+          <template v-else>
+            <input
+              v-model="localFontFilter"
+              class="fp-input fp-font-search"
+              type="search"
+              :placeholder="t('appearance.localFontSearch')"
+              :aria-label="t('appearance.localFontSearch')"
+            />
+            <p v-if="filteredLocalFonts.length === 0" class="fp-font-hint">
+              {{ t('appearance.localFontEmpty') }}
+            </p>
+            <div v-else class="fp-font-list" role="listbox" :aria-label="t('appearance.loadLocalFonts')">
+              <button
+                v-for="family in filteredLocalFonts"
+                :key="family"
+                class="fp-font-item"
+                :class="{ 'is-active': appearance.customFontFamily === family }"
+                type="button"
+                role="option"
+                :aria-selected="appearance.customFontFamily === family"
+                :style="{ fontFamily: previewFontFamily(family) }"
+                @click="selectInstalledFont(family)"
+              >
+                {{ family }}
+              </button>
+            </div>
+          </template>
+        </template>
       </section>
 
       <section class="fp-field">

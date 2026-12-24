@@ -13,7 +13,7 @@ FishPane 是一个在 VS Code 侧边栏阅读 **EPUB、TXT 和 Markdown** 书籍
 - **Markdown**：GFM 渲染并做安全净化，标题生成目录，支持表格、任务列表、代码块、本地图片和灯箱。
 - **EPUB**：foliate-js 渲染，CFI 位置恢复，目录、内部链接、图片灯箱、外观覆盖和 DRM/加密错误提示。
 - **阅读体验**：分页/滚动布局、目录抽屉（搜索过滤和当前章节高亮）、可拖动进度条、前进后退历史、图片灯箱、潜水模式、快捷键帮助。
-- **外观**：6 种主题、字体族、字号、行高、字距、段距、阅读宽度、页边距和对齐方式，支持按书字段级覆盖。
+- **外观**：6 种主题，内置默认、宋体、黑体、楷体、仿宋、等宽等字体预设，也可从本机已安装字体中选择；字号、行高、字距、段距、阅读宽度、页边距和对齐方式，支持按书字段级覆盖。
 - **导航**：可配置滚轮翻页、左右点击分区翻页、键盘翻页，以及可在 VS Code 键位设置中绑定的宿主命令。
 - **本地化与隐私**：中英文界面，跟随 VS Code 或手动切换；全部离线，Webview 启用 CSP 和内容净化。
 
@@ -30,7 +30,7 @@ Key features:
 - **Markdown**: GFM rendering with sanitization, heading table of contents, tables, task lists, code blocks, local images and lightbox.
 - **EPUB**: foliate-js rendering, CFI position restore, table of contents, internal links, image lightbox, appearance overrides and explicit DRM/encrypted-book errors.
 - **Reading UX**: paginated/scrolled layout, TOC drawer with filtering and current-chapter highlight, draggable progress bar, back/forward history, image lightbox, dive mode and shortcut help.
-- **Appearance**: 6 themes, font family, size, line height, letter spacing, paragraph spacing, reading width, page margin and alignment, with per-book field overrides.
+- **Appearance**: 6 themes, built-in font presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus a picker for fonts installed on your computer, size, line height, letter spacing, paragraph spacing, reading width, page margin and alignment, with per-book field overrides.
 - **Navigation**: configurable wheel paging, click-zone paging, keyboard shortcuts and host commands that can be bound in VS Code Keyboard Shortcuts.
 - **Localization & privacy**: English and Simplified Chinese UI following VS Code or a manual setting; fully offline with CSP and content sanitization in the webview.
 
@@ -81,7 +81,7 @@ Key features:
 **外观**
 
 - 主题：跟随 VS Code、纸色、米黄、护眼绿、夜间、自定义前景/背景色。
-- 排版：系统/衬线/无衬线/等宽/自定义字体，字号 10–48，行高 1.2–2.6，字距 -0.05–0.3em，段距 0–3em，阅读宽度 320–1400，页边距 0–120，对齐方式 start/justify/center/left/right。
+- 排版：内置默认、宋体（衬线）、黑体（无衬线）、楷体、仿宋、等宽六种字体预设，另有“本机已安装字体”选项：点击“读取本机字体”后可按名称筛选并选择当前电脑已安装的字体，也支持直接输入字体名；字号 10–48，行高 1.2–2.6，字距 -0.05–0.3em，段距 0–3em，阅读宽度 320–1400，页边距 0–120，对齐方式 start/justify/center/left/right。
 - 每项可设为按书覆盖或跟随全局；覆盖值防抖写入并跨重开保留；提供恢复默认。
 
 **导航与快捷键**
@@ -176,7 +176,7 @@ Key features:
 **Appearance**
 
 - Themes: follow VS Code, Paper, Sepia, Eye-care, Night, or custom foreground/background.
-- Typography: system/serif/sans/mono/custom font, size 10–48, line height 1.2–2.6, letter spacing -0.05–0.3em, paragraph spacing 0–3em, reading width 320–1400, page margin 0–120, alignment start/justify/center/left/right.
+- Typography: six built-in presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus an "Installed font" option that loads fonts installed on your computer for search and selection (or type a family name directly); size 10–48, line height 1.2–2.6, letter spacing -0.05–0.3em, paragraph spacing 0–3em, reading width 320–1400, page margin 0–120, alignment start/justify/center/left/right.
 - Each field can follow the global setting or override per book; overrides are debounced, persisted and survive restarts; reset-to-default is available.
 
 **Navigation & keyboard**

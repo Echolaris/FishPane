@@ -11,6 +11,9 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Appearance: added built-in Kai (楷体) and FangSong (仿宋) font presets, relabeled the serif/sans
+  presets as Song/Hei, and added an installed-font picker that lists fonts available on the
+  user's computer (with search and manual family-name fallback).
 - Long TXT files open faster: decoding and chapter parsing now run in a Web Worker, the first
   240 blocks render before the rest is parsed, and further blocks load on demand; TXT files over
   5000 lines default to scrolled mode (still switchable to paginated).
