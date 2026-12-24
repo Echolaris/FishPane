@@ -76,7 +76,7 @@ Key features:
 - 分页模式（CSS 多列 + 平移）和滚动模式可随时切换，按书记住选择。
 - 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。
 - 正文搜索：`Ctrl+F` 或工具栏搜索按钮打开搜索面板，支持 TXT/MD/EPUB 全文搜索（最多返回 200 条）、结果摘要高亮、↑/↓ 或 Enter/Shift+Enter 切换并自动跳转到对应位置；关闭后清除 EPUB 搜索高亮。
-- 底部进度条显示当前章节，以及全局百分比、本章百分比、页码三项信息；三项可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。
+- 底部进度条显示当前章节，以及全局百分比、本章百分比、页码三项信息；三项可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。滚动模式下的页码按可视高度和已加载/总块数估算；EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
 - 书签：书签抽屉可添加当前位置、按章节/百分比显示书签、点击跳转和删除；书签随书保存在 VS Code 全局状态中，重新定位书籍时自动迁移。
 - 跳转历史支持后退/前进；图片灯箱支持点击遮罩或 `Esc` 关闭。
 - 空状态显示最近阅读列表，可一键继续上次阅读位置。
@@ -184,7 +184,7 @@ Key features:
 - Paginated (CSS columns + transform) and scrolled layouts, switchable at any time and remembered per book.
 - TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click.
 - Full-text search: `Ctrl+F` or the toolbar search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match; EPUB search marks are cleared on close.
-- The bottom progress bar shows the current chapter plus overall percentage, chapter percentage and page number; each of the three can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters.
+- The bottom progress bar shows the current chapter plus overall percentage, chapter percentage and page number; each of the three can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. In scrolled mode the page number is estimated from viewport height and loaded/total blocks; EPUB chapter percentage is calculated from the chapter's TOC position in the book.
 - Bookmarks: a bookmarks drawer adds the current position, shows chapter/percentage labels, jumps to and deletes bookmarks; bookmarks are stored per book in VS Code global state and migrate when a book is relocated.
 - Jump history back/forward; image lightbox closes via backdrop or `Esc`.
 - The empty state shows a recent-reading list to resume the last position in one click.

@@ -115,6 +115,85 @@ function emitHistory(): void {
   })
 }
 
+interface ChapterRange {
+  start: number
+  end: number
+}
+
+const chapterRanges = ref<ChapterRange[]>([])
+
+interface EpubSectionLike {
+  id?: unknown
+  size?: unknown
+  linear?: unknown
+}
+
+interface EpubTocLike {
+  href?: unknown
+  subitems?: EpubTocLike[]
+}
+
+interface EpubBookLike {
+  sections?: EpubSectionLike[]
+  toc?: EpubTocLike[]
+  splitTOCHref?: (href: string) => unknown
+}
+
+function buildChapterRanges(book: EpubBookLike | undefined): ChapterRange[] {
+  if (!book || !Array.isArray(book.sections)) return []
+  const sections = book.sections
+  const sizes = sections.map((section) =>
+    section && section.linear !== 'no' && typeof section.size === 'number' && section.size > 0 ? section.size : 0,
+  )
+  const total = sizes.reduce((sum, size) => sum + size, 0)
+  if (total <= 0) return []
+  const sectionStarts: number[] = []
+  let cursor = 0
+  for (const size of sizes) {
+    sectionStarts.push(cursor / total)
+    cursor += size
+  }
+  const items: EpubTocLike[] = []
+  const collect = (list: EpubTocLike[] | undefined): void => {
+    if (!Array.isArray(list)) return
+    for (const item of list) {
+      if (!item) continue
+      items.push(item)
+      collect(item.subitems)
+    }
+  }
+  collect(book.toc)
+  const split = typeof book.splitTOCHref === 'function' ? book.splitTOCHref.bind(book) : (href: string) => href.split('#')
+  const starts: number[] = []
+  for (const item of items) {
+    if (typeof item.href !== 'string') continue
+    const parts = split(item.href)
+    const id = Array.isArray(parts) ? parts[0] : undefined
+    if (typeof id !== 'string') continue
+    const index = sections.findIndex((section) => section && section.id === id)
+    if (index < 0) continue
+    const start = sectionStarts[index] ?? 0
+    if (!starts.some((value) => Math.abs(value - start) < 0.000001)) starts.push(start)
+  }
+  starts.sort((a, b) => a - b)
+  const ranges: ChapterRange[] = []
+  for (let index = 0; index < starts.length; index += 1) {
+    const start = starts[index] ?? 0
+    const end = index + 1 < starts.length ? (starts[index + 1] ?? 1) : 1
+    if (end - start > 0.000001) ranges.push({ start, end })
+  }
+  return ranges
+}
+
+function chapterRangeFor(fraction: number): ChapterRange | undefined {
+  let current: ChapterRange | undefined
+  for (const range of chapterRanges.value) {
+    if (fraction >= range.start - 0.000001) current = range
+    else break
+  }
+  return current
+}
+
 function emitStatusFromLocation(detail: FoliateRelocateDetail | undefined): void {
   if (!detail?.cfi) return
   const fraction = clampFraction(typeof detail.fraction === 'number' ? detail.fraction : 0)
@@ -132,6 +211,10 @@ function emitStatusFromLocation(detail: FoliateRelocateDetail | undefined): void
   if (typeof current === 'number' && typeof total === 'number' && total > 0) {
     status.page = Math.min(total, Math.max(1, Math.round(current) + 1))
     status.pages = Math.round(total)
+  }
+  const range = chapterRangeFor(fraction)
+  if (range) {
+    status.chapterFraction = clampFraction((fraction - range.start) / Math.max(0.000001, range.end - range.start))
   }
   emit('status', status)
 }
@@ -265,6 +348,7 @@ async function initView(): Promise<void> {
 
     await element.open(file.book)
     if (disposed) return
+    chapterRanges.value = buildChapterRanges(file.book as unknown as EpubBookLike)
     emit('toc', toToc(file.book.toc))
     applyLayout()
     applyStyles()

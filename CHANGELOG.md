@@ -15,8 +15,9 @@
   highlighted excerpts and next/previous navigation.
 - Added per-book bookmarks with a drawer to add, jump to and remove saved positions.
 - Added a recent-reading list in the empty state for resuming the last book quickly.
-- Progress bar now shows overall percentage, chapter percentage and page number, each with
-  its own toggle under Appearance → Progress display.
+- Progress bar shows overall percentage, chapter percentage and page number, each with its own
+  toggle under Appearance → Progress display. Scrolled mode now shows an estimated page number,
+  and EPUB chapter percentage is derived from its TOC section ranges.
 - Localized extension host dialogs and messages (open/add/relocate/remove book, library folder).
 - Dive mode: `Esc` / the toolbar eye button / `Alt+Shift+H` now switch the sidebar to
   Explorer instead of showing a blank overlay; `Alt+Shift+H` or the FishPane activity-bar icon

@@ -263,6 +263,18 @@ function emitStatus(anchor: BookLocation): void {
     status.pages = mounted > 0 && total > mounted
       ? Math.max(pageCount.value, Math.round((pageCount.value * total) / mounted))
       : pageCount.value
+  } else {
+    const viewport = viewportRef.value
+    if (viewport && viewport.clientHeight > 0) {
+      const pageHeight = Math.max(1, viewport.clientHeight - layout.marginY * 2)
+      const page = Math.floor(Math.max(0, viewport.scrollTop) / pageHeight) + 1
+      const mounted = mountedCount.value
+      const total = totalBlocks.value
+      const loadedHeight = Math.max(pageHeight, viewport.scrollHeight - layout.marginY * 2)
+      const estimatedHeight = mounted > 0 && total > mounted ? loadedHeight * (total / mounted) : loadedHeight
+      status.page = page
+      status.pages = Math.max(page, Math.max(1, Math.ceil(estimatedHeight / pageHeight)))
+    }
   }
   emit('status', status)
 }
