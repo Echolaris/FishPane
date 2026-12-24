@@ -7,6 +7,7 @@ import type { SessionManager } from './readerSession'
 import type { ProgressStore } from './storage/progressStore'
 import type { SettingsStore } from './storage/settingsStore'
 import type { StateStore } from './storage/stateStore'
+import type { BookDescriptor } from '../shared/bookTypes'
 import { SUPPORTED_EXTENSIONS } from '../shared/format'
 
 function isBookNode(value: unknown): value is BookNode {
@@ -104,14 +105,29 @@ export class CommandController {
   }
 
   async removeBook(arg?: unknown): Promise<void> {
-    const book = isBookNode(arg)
+    let book: BookDescriptor | undefined = isBookNode(arg)
       ? arg.book
       : await (async () => {
           const filePath = pathFromArgument(arg)
           return filePath ? describeBook(filePath) : undefined
         })()
-    if (!book) return
+    if (!book) {
+      const books = await this.bookshelf.getBooks()
+      if (books.length === 0) return
+      const picked = await vscode.window.showQuickPick(
+        books.map((item) => ({
+          label: item.title,
+          description: item.missing ? `${item.format.toUpperCase()} · Missing` : `${item.format.toUpperCase()} · ${item.name}`,
+          book: item,
+        })),
+        { title: 'Remove from Bookshelf' },
+      )
+      if (!picked) return
+      book = picked.book
+    }
     await this.state.removeBookReferences(book.uri)
+    await this.progress.remove(book.id)
+    await this.settings.removeBook(book.id)
     this.bookshelf.refresh(true)
   }
 

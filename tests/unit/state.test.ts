@@ -36,6 +36,26 @@ describe('state and progress stores', () => {
     expect(store.getImportedBooks()).toHaveLength(2)
   })
 
+  it('hides a removed book from the bookshelf and unhides it when added again', async () => {
+    const uri = 'file:///books/hidden.epub'
+    const context = createContext({
+      'fishpane.app': {
+        importedBooks: [uri],
+        recentBooks: [uri],
+        hiddenBooks: [],
+        lastSidebarBook: uri,
+      },
+    })
+    const store = new StateStore(context)
+    await store.removeBookReferences(uri)
+    expect(store.getHiddenBooks()).toEqual([uri])
+    expect(store.getImportedBooks()).toEqual([])
+    expect(store.getLastSidebarBook()).toBeUndefined()
+    await store.addImportedBook(uri)
+    expect(store.getHiddenBooks()).toEqual([])
+    expect(store.getImportedBooks()).toEqual([uri])
+  })
+
   it('moves stored progress from an old book id to a new one', async () => {
     const location = { type: 'text' as const, block: 2, offset: 4, fraction: 0.2 }
     const context = createContext({

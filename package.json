@@ -139,8 +139,13 @@
       "view/item/context": [
         {
           "command": "fishpane.openInSidebar",
-          "when": "view == fishpane.books && viewItem =~ /^fishpane\\.book(\\.imported)?$/",
+          "when": "view == fishpane.books && viewItem == fishpane.book",
           "group": "inline@1"
+        },
+        {
+          "command": "fishpane.openInSidebar",
+          "when": "view == fishpane.books && viewItem == fishpane.book",
+          "group": "1_open@0"
         },
         {
           "command": "fishpane.relocateBook",
@@ -150,11 +155,11 @@
         {
           "command": "fishpane.relocateBook",
           "when": "view == fishpane.books && viewItem == fishpane.book.missing",
-          "group": "3_books@0"
+          "group": "1_open@0"
         },
         {
           "command": "fishpane.removeBook",
-          "when": "view == fishpane.books && viewItem == fishpane.book.imported",
+          "when": "view == fishpane.books && viewItem == fishpane.book",
           "group": "3_books@1"
         },
         {

@@ -7,6 +7,7 @@ const MAX_RECENT = 20
 const EMPTY_STATE: StoredAppState = {
   importedBooks: [],
   recentBooks: [],
+  hiddenBooks: [],
 }
 
 export class StateStore {
@@ -17,6 +18,7 @@ export class StateStore {
     this.state = {
       importedBooks: Array.isArray(stored?.importedBooks) ? [...stored.importedBooks] : [],
       recentBooks: Array.isArray(stored?.recentBooks) ? [...stored.recentBooks] : [],
+      hiddenBooks: Array.isArray(stored?.hiddenBooks) ? [...stored.hiddenBooks] : [],
       lastSidebarBook: typeof stored?.lastSidebarBook === 'string' ? stored.lastSidebarBook : undefined,
     }
   }
@@ -29,6 +31,10 @@ export class StateStore {
     return [...this.state.importedBooks]
   }
 
+  getHiddenBooks(): string[] {
+    return [...this.state.hiddenBooks]
+  }
+
   getLastSidebarBook(): string | undefined {
     return this.state.lastSidebarBook
   }
@@ -38,8 +44,14 @@ export class StateStore {
   }
 
   async addImportedBook(uri: string): Promise<void> {
-    if (this.state.importedBooks.includes(uri)) return
-    this.state = { ...this.state, importedBooks: [...this.state.importedBooks, uri] }
+    const alreadyImported = this.state.importedBooks.includes(uri)
+    const hidden = this.state.hiddenBooks.includes(uri)
+    if (alreadyImported && !hidden) return
+    this.state = {
+      ...this.state,
+      importedBooks: alreadyImported ? this.state.importedBooks : [...this.state.importedBooks, uri],
+      hiddenBooks: this.state.hiddenBooks.filter((item) => item !== uri),
+    }
     await this.persist()
   }
 
@@ -48,6 +60,9 @@ export class StateStore {
       ...this.state,
       importedBooks: this.state.importedBooks.filter((item) => item !== uri),
       recentBooks: this.state.recentBooks.filter((item) => item !== uri),
+      hiddenBooks: this.state.hiddenBooks.includes(uri)
+        ? this.state.hiddenBooks
+        : [...this.state.hiddenBooks, uri],
       lastSidebarBook: this.state.lastSidebarBook === uri ? undefined : this.state.lastSidebarBook,
     }
     await this.persist()
@@ -63,8 +78,9 @@ export class StateStore {
     if (!recentBooks.includes(newUri) && this.state.recentBooks.includes(oldUri)) {
       recentBooks.unshift(newUri)
     }
+    const hiddenBooks = this.state.hiddenBooks.filter((item) => item !== oldUri && item !== newUri)
     const lastSidebarBook = this.state.lastSidebarBook === oldUri ? newUri : this.state.lastSidebarBook
-    this.state = { ...this.state, importedBooks, recentBooks, lastSidebarBook }
+    this.state = { ...this.state, importedBooks, recentBooks, hiddenBooks, lastSidebarBook }
     await this.persist()
   }
 

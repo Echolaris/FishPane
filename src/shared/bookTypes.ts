@@ -37,6 +37,7 @@ export interface ReaderStatus {
 export interface StoredAppState {
   importedBooks: string[]
   recentBooks: string[]
+  hiddenBooks: string[]
   lastSidebarBook?: string
 }
 

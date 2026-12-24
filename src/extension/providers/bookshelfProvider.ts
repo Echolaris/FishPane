@@ -9,7 +9,6 @@ import type { StateStore } from '../storage/stateStore'
 export interface BookNode {
   type: 'book'
   book: BookDescriptor
-  imported: boolean
 }
 
 export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
@@ -46,11 +45,16 @@ export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
     return this.loading
   }
 
+  async getBooks(): Promise<BookDescriptor[]> {
+    await this.load()
+    const hidden = new Set(this.state.getHiddenBooks())
+    return (this.cache ?? []).filter((book) => !hidden.has(book.uri))
+  }
+
   async getChildren(element?: BookNode): Promise<BookNode[]> {
     if (element) return []
-    await this.load()
-    const imported = new Set(this.state.getImportedBooks())
-    return (this.cache ?? []).map((book) => ({ type: 'book', book, imported: imported.has(book.uri) }))
+    const books = await this.getBooks()
+    return books.map((book) => ({ type: 'book', book }))
   }
 
   getTreeItem(node: BookNode): vscode.TreeItem {
@@ -78,7 +82,7 @@ export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
       `**${book.title}**\n\n${book.format.toUpperCase()} · ${percent}% · ${book.name}\n\n${book.path}`,
     )
     item.iconPath = new vscode.ThemeIcon('book')
-    item.contextValue = node.imported ? 'fishpane.book.imported' : 'fishpane.book'
+    item.contextValue = 'fishpane.book'
     item.command = {
       command: 'fishpane.openInSidebar',
       title: 'Open in Sidebar',
@@ -89,6 +93,6 @@ export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
 
   findNode(bookId: string): BookNode | undefined {
     const book = this.cache?.find((item) => item.id === bookId)
-    return book ? { type: 'book', book, imported: this.state.getImportedBooks().includes(book.uri) } : undefined
+    return book ? { type: 'book', book } : undefined
   }
 }

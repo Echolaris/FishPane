@@ -49,7 +49,7 @@ Key features:
 
 - 递归扫描 `fishpane.libraryFolders`（最大深度 6，最多 2000 本，跳过隐藏目录、`node_modules` 和 `__pycache__`）。
 - 支持手动添加单个书籍；显示书名、格式和阅读进度百分比；提供刷新按钮。
-- 手动导入的书可以“从书架移除”；从扫描目录发现的书籍不显示该菜单项。
+- 所有书架条目都可以通过右键“从书架移除”隐藏，同时清理该书的阅读进度和按书设置；被移除的书可通过“添加书籍”重新加入。
 - 手动导入的文件被移动或删除后标记为“文件缺失”，可“重新定位书籍”（保留进度和设置）或移除。
 
 **TXT**
@@ -144,7 +144,7 @@ Key features:
 
 - Recursively scans `fishpane.libraryFolders` (max depth 6, max 2000 books; skips hidden folders, `node_modules` and `__pycache__`).
 - Supports manually added books; shows title, format and progress percentage; has a refresh action.
-- Only manually imported books offer "Remove from Bookshelf"; books discovered by folder scanning do not.
+- Every bookshelf item can be hidden with "Remove from Bookshelf", which also clears that book's progress and per-book settings; add it again with "Add Book..." to restore it.
 - Missing imported files are marked as missing and can be relocated (keeping progress and settings) or removed.
 
 **TXT**

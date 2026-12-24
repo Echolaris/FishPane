@@ -11,8 +11,10 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
-- Bookshelf: only manually imported books offer "Remove from Bookshelf"; books found in
-  scanned library folders no longer show a remove action that had no effect.
+- Bookshelf: "Remove from Bookshelf" is available for every book (including books found in
+  scanned library folders) and hides the book from the shelf while clearing its progress and
+  per-book settings; adding the book again restores it. The command palette entry now shows a
+  book picker instead of doing nothing.
 - Fixed paginated reading leaking fragments of adjacent page columns into the left and right
   padding; columns are now clipped to the reading area.
 - Removed the custom-editor reading surface and multi-view progress sync. Keeping the same book

@@ -108,6 +108,26 @@ export class SettingsStore {
     await this.context.globalState.update(KEY_FLOWS, flows)
   }
 
+  async removeBook(bookId: string): Promise<void> {
+    const overrides = { ...this.overrideMap() }
+    if (bookId in overrides) {
+      delete overrides[bookId]
+      await this.context.globalState.update(KEY_OVERRIDES, overrides)
+    }
+
+    const encodings = { ...this.context.globalState.get<EncodingMap>(KEY_ENCODINGS, {}) }
+    if (bookId in encodings) {
+      delete encodings[bookId]
+      await this.context.globalState.update(KEY_ENCODINGS, encodings)
+    }
+
+    const flows = { ...this.context.globalState.get<FlowMap>(KEY_FLOWS, {}) }
+    if (bookId in flows) {
+      delete flows[bookId]
+      await this.context.globalState.update(KEY_FLOWS, flows)
+    }
+  }
+
   getFlow(bookId: string): FlowMode {
     const map = this.context.globalState.get<FlowMap>(KEY_FLOWS, {})
     return map?.[bookId] === 'scrolled' ? 'scrolled' : 'paginated'
