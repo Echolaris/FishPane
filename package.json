@@ -1,7 +1,7 @@
 {
   "name": "fishpane",
   "displayName": "FishPane Reader",
-  "description": "A lightweight, sidebar-first VS Code reader for EPUB, TXT and Markdown.",
+  "description": "A lightweight VS Code extension for reading EPUB, TXT and Markdown in the sidebar.",
   "publisher": "fishpane",
   "version": "0.1.0",
   "license": "MIT",

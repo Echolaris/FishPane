@@ -2,9 +2,9 @@
 
 ## 中文简介
 
-FishPane 是一个轻量、侧边栏优先的 VS Code 电子书阅读器，支持 **EPUB、TXT 和 Markdown**。
+FishPane 是一个在 VS Code 侧边栏阅读 **EPUB、TXT 和 Markdown** 书籍的轻量插件。
 
-它只在侧边栏提供一个独立的阅读界面：不注册自定义编辑器，不改变 VS Code 打开文件的默认行为，用户仍然可以照常用编辑器打开和编辑 `.txt`、`.md` 等文件。FishPane 的阅读进度、外观和编码按书独立保存在 VS Code 全局状态中，和编辑器里的操作互不干扰。所有功能完全本地运行：无账号、无遥测、无网络请求、无 TTS、无翻译、无云同步，打开或阅读书籍从不修改原文件。
+它可以扫描本地书库、管理书籍并记住每本书的阅读进度和外观设置，在侧边栏中提供完整的阅读体验。书籍仍可照常在 VS Code 编辑器中打开，FishPane 的进度与设置独立保存。所有功能完全本地运行，不需要账号或联网，也不会修改书籍原文件。
 
 主要功能：
 
@@ -19,9 +19,9 @@ FishPane 是一个轻量、侧边栏优先的 VS Code 电子书阅读器，支�
 
 ## English Overview
 
-FishPane is a lightweight, sidebar-first ebook reader for VS Code supporting **EPUB, TXT and Markdown**.
+FishPane is a lightweight VS Code extension for reading **EPUB, TXT and Markdown** books in the sidebar.
 
-It provides a dedicated reading pane in the sidebar and nothing else: it registers no custom editors and does not change VS Code's default behavior for opening files, so you can keep using normal editors for `.txt`, `.md` and other files. FishPane stores reading progress, appearance and encoding per book in VS Code global state, independently of anything you do in the editor. Everything runs fully locally: no accounts, telemetry, network requests, TTS, translation or cloud sync, and opening or reading a book never modifies the file.
+It scans local library folders, manages your books, remembers reading progress and appearance settings for each book, and provides a full reading experience in the sidebar. Books can still be opened in VS Code's normal editors, and FishPane keeps its own progress and settings separately. Everything runs locally with no account or network required, and your book files are never modified.
 
 Key features:
 
@@ -38,12 +38,12 @@ Key features:
 
 ### 中文
 
-**定位与入口**
+**入口与进度**
 
-- 活动栏新增 FishPane 容器，包含“书架”（TreeView）和“阅读”（WebviewView）两个视图。
-- 阅读只在侧边栏进行，不注册任何自定义编辑器，不接管 `.epub`、`.txt`、`.md` 的默认打开方式。
+- 活动栏提供 FishPane 容器，包含“书架”（TreeView）和“阅读”（WebviewView）两个视图。
 - 打开书籍：点击书架条目、在资源管理器右键支持的文件选择“在侧边栏打开”，或使用命令 `FishPane: Open in Sidebar` / `Open File...`。
-- 独立保存进度：每本书的阅读位置、外观覆盖、TXT 编码和分页/滚动模式保存在 VS Code `globalState`，与编辑器独立。
+- 每本书的阅读位置、外观覆盖、TXT 编码和分页/滚动模式保存在 VS Code `globalState`，重新打开自动恢复。
+- 支持 EPUB、TXT 和 Markdown 三种格式；文件仍可照常在 VS Code 编辑器中打开和编辑。
 
 **书架**
 
@@ -68,7 +68,7 @@ Key features:
 
 - 基于 `foliate-js` 渲染，目录来自书籍导航文档。
 - 使用 CFI 恢复位置；支持章节内链接/脚注跳转和历史记录。
-- 外观设置覆盖书内样式；明确提示损坏文件和 DRM/加密书籍，不尝试绕过。
+- 外观设置覆盖书内样式；对损坏文件和 DRM/加密书籍给出明确提示。
 
 **阅读体验**
 
@@ -114,16 +114,10 @@ Key features:
 - `fishpane.txtChapterPattern`：TXT 章节标题正则覆盖。
 - `fishpane.language`：`auto`、`zh-CN` 或 `en`。
 
-**为什么只有侧边栏**
+**格式说明**
 
-- 之前同时提供自定义编辑器，同一本书在两个视图打开时会互相覆盖进度并导致自动跳页。
-- FishPane 的定位只是提供一个侧边阅读能力，编辑器本身已有更好的文本阅读/编辑体验；去掉自定义编辑器后也不会影响用户正常用编辑器打开文件。
-
-**为什么不支持 PDF**
-
-- PDF 是固定版式，在窄侧边栏中要么整页过小、要么需要频繁平移缩放，阅读体验差。
-- VS Code 内置 PDF 阅读器已覆盖编辑器标签页场景；不打包 pdf.js 还能省下约 1.8MB 资源，保持扩展轻量。
-- 可回流排版的 EPUB、TXT、Markdown 才适合任意宽度的侧边栏。
+- 支持 EPUB、TXT、Markdown 三种可自适应宽度的格式。
+- PDF 是固定版式，在侧边栏窄窗中阅读体验受限；PDF 可使用 VS Code 内置 PDF 阅读器查看，这样也能保持扩展轻量。
 
 **开发与测试**
 
@@ -139,12 +133,12 @@ Key features:
 
 ### English
 
-**Positioning & entry points**
+**Entry points & progress**
 
 - Adds a FishPane container to the Activity Bar with "Bookshelf" (TreeView) and "Reader" (WebviewView) views.
-- Reading happens only in the sidebar. No custom editors are registered, so VS Code's default behavior for opening `.epub`, `.txt` and `.md` files is unchanged.
 - Open a book by clicking a bookshelf item, right-clicking a supported file in Explorer and choosing "Open in Sidebar", or via `FishPane: Open in Sidebar` / `Open File...`.
-- Reading progress, appearance overrides, TXT encoding and flow mode are stored per book in VS Code `globalState`, independent of the editor.
+- Reading position, appearance overrides, TXT encoding and flow mode are stored per book in VS Code `globalState` and restored on reopen.
+- Supports EPUB, TXT and Markdown; files remain available to open and edit in VS Code's normal editors.
 
 **Bookshelf**
 
@@ -169,7 +163,7 @@ Key features:
 
 - Rendered with `foliate-js`; table of contents comes from the book's navigation document.
 - Restores position with CFI; supports internal links/footnotes and history.
-- Appearance settings override book styles; damaged files and DRM/encrypted books show explicit errors without bypassing protection.
+- Appearance settings override book styles; damaged files and DRM/encrypted books show explicit error messages.
 
 **Reading UX**
 
@@ -207,16 +201,10 @@ Key features:
 - `fishpane.txtChapterPattern`: optional TXT chapter heading regex.
 - `fishpane.language`: `auto`, `zh-CN` or `en`.
 
-**Why sidebar-only**
+**Format note**
 
-- The earlier custom-editor surface caused progress conflicts and page jumping when the same book was open in two views.
-- FishPane is meant to add a side reading pane; VS Code's normal editor already handles editing and text reading, and removing custom editors leaves default file opening untouched.
-
-**Why no PDF support**
-
-- PDF is fixed-layout: in a narrow sidebar pages are either tiny or require constant panning/zooming.
-- VS Code's built-in PDF viewer already covers editor-tab reading, and dropping pdf.js removes ~1.8 MB of bundled assets to keep the extension lightweight.
-- Reflowable EPUB, TXT and Markdown fit any sidebar width.
+- Supports EPUB, TXT and Markdown, which reflow to any pane width.
+- PDF is fixed-layout and reads poorly in a narrow sidebar; VS Code's built-in PDF viewer covers PDF reading, which also keeps the extension lightweight.
 
 **Development & testing**
 

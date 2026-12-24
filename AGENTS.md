@@ -1,6 +1,6 @@
 # FishPane Reader
 
-VS Code extension providing a fully local, sidebar-first reader for EPUB, TXT and Markdown.
+VS Code extension providing a fully local sidebar reader for EPUB, TXT and Markdown.
 PDF is intentionally not supported (fixed layout does not fit the sidebar; VS Code has a built-in PDF viewer); see README "Why no PDF support?".
 Reading happens in the FishPane sidebar view only; custom editor surfaces were removed to avoid dual-view progress conflicts.
 No accounts, telemetry, network requests, TTS, translation or cloud sync; reading never modifies the book file.
