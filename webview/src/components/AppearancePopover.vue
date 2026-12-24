@@ -30,6 +30,13 @@ const t = computed(() => createTranslator(props.language))
 const themes = ['vscode', 'paper', 'sepia', 'eye', 'night', 'custom'] as const
 const fonts = ['system', 'serif', 'sans', 'kai', 'fangsong', 'mono', 'custom'] as const
 const aligns = ['start', 'justify', 'center', 'left', 'right'] as const
+const tabs = [
+  { id: 'theme' },
+  { id: 'typography' },
+  { id: 'layout' },
+] as const
+type AppearanceTab = (typeof tabs)[number]['id']
+const activeTab = ref<AppearanceTab>('theme')
 
 function isOverridden(key: keyof AppearanceSettings): boolean {
   return props.overrides[key] !== undefined
@@ -193,6 +200,22 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
       </div>
       <p class="fp-popover-hint">{{ t('appearance.bookOverride') }}</p>
 
+      <div class="fp-tabs" role="tablist">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          class="fp-tab"
+          :class="{ 'is-active': activeTab === tab.id }"
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === tab.id"
+          @click="activeTab = tab.id"
+        >
+          {{ t(`appearance.tab.${tab.id}`) }}
+        </button>
+      </div>
+
+      <div v-show="activeTab === 'theme'" class="fp-tab-panel" role="tabpanel">
       <section class="fp-field">
         <div class="fp-field-header">
           <span class="fp-field-label">{{ t('appearance.theme') }}</span>
@@ -222,7 +245,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           </button>
         </div>
       </section>
-
       <section v-if="appearance.theme === 'custom'" class="fp-field fp-field-row">
         <label class="fp-color-field">
           <span>{{ t('appearance.customBackground') }}</span>
@@ -241,7 +263,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           />
         </label>
       </section>
-
       <section class="fp-field">
         <div class="fp-field-header">
           <label class="fp-field-label" for="fp-font-select">{{ t('appearance.font') }}</label>
@@ -317,7 +338,9 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           </template>
         </template>
       </section>
+      </div>
 
+      <div v-show="activeTab === 'typography'" class="fp-tab-panel" role="tabpanel">
       <section class="fp-field">
         <div class="fp-field-header">
           <label class="fp-field-label" for="fp-font-size">{{ t('appearance.fontSize') }}</label>
@@ -346,7 +369,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           @input="onNumberInput('fontSize', $event)"
         />
       </section>
-
       <section class="fp-field">
         <div class="fp-field-header">
           <label class="fp-field-label" for="fp-line-height">{{ t('appearance.lineHeight') }}</label>
@@ -375,7 +397,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           @input="onNumberInput('lineHeight', $event)"
         />
       </section>
-
       <section class="fp-field">
         <div class="fp-field-header">
           <label class="fp-field-label" for="fp-letter-spacing">{{ t('appearance.letterSpacing') }}</label>
@@ -404,7 +425,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           @input="onNumberInput('letterSpacing', $event)"
         />
       </section>
-
       <section class="fp-field">
         <div class="fp-field-header">
           <label class="fp-field-label" for="fp-paragraph-spacing">{{ t('appearance.paragraphSpacing') }}</label>
@@ -433,7 +453,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           @input="onNumberInput('paragraphSpacing', $event)"
         />
       </section>
-
       <section class="fp-field">
         <div class="fp-field-header">
           <label class="fp-field-label" for="fp-reading-width">{{ t('appearance.readingWidth') }}</label>
@@ -462,7 +481,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           @input="onNumberInput('readingWidth', $event)"
         />
       </section>
-
       <section class="fp-field">
         <div class="fp-field-header">
           <label class="fp-field-label" for="fp-page-margin">{{ t('appearance.pageMargin') }}</label>
@@ -491,7 +509,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           @input="onNumberInput('pageMargin', $event)"
         />
       </section>
-
       <section class="fp-field">
         <div class="fp-field-header">
           <span class="fp-field-label">{{ t('appearance.textAlign') }}</span>
@@ -519,7 +536,9 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           </button>
         </div>
       </section>
+      </div>
 
+      <div v-show="activeTab === 'layout'" class="fp-tab-panel" role="tabpanel">
       <section class="fp-field">
         <span class="fp-field-label">{{ t('appearance.layout') }}</span>
         <div class="fp-segmented">
@@ -541,7 +560,6 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           </button>
         </div>
       </section>
-
       <section class="fp-field">
         <span class="fp-field-label">{{ t('appearance.progressDisplay') }}</span>
         <div class="fp-toggle-list">
@@ -587,6 +605,7 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           </div>
         </div>
       </section>
+      </div>
 
       <section class="fp-field fp-appearance-footer">
         <button class="fp-global-button" type="button" @click="$emit('save-global')">

@@ -17,8 +17,8 @@ import AppearancePopover from './components/AppearancePopover.vue'
 import BookmarksDrawer from './components/BookmarksDrawer.vue'
 import BookshelfDrawer from './components/BookshelfDrawer.vue'
 import ImageLightbox from './components/ImageLightbox.vue'
-import ProgressBar from './components/ProgressBar.vue'
-import ReaderToolbar from './components/ReaderToolbar.vue'
+import ReaderFooter from './components/ReaderFooter.vue'
+import ReaderHeader from './components/ReaderHeader.vue'
 import SearchPanel from './components/SearchPanel.vue'
 import ShortcutHelp from './components/ShortcutHelp.vue'
 import TocDrawer from './components/TocDrawer.vue'
@@ -881,30 +881,20 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="fp-app" :class="[`fp-app--${surface}`]">
-    <ReaderToolbar
+    <ReaderHeader
       v-if="book"
       :title="book.title"
+      :chapter="status.chapter"
       :language="language"
-      :flow="flow"
       :toc-open="tocOpen"
       :appearance-open="appearanceOpen"
       :more-open="moreOpen"
-      :can-back="canBack"
-      :can-forward="canForward"
       :is-text="isText"
       :encoding="encoding"
-      :bookshelf-open="bookshelfOpen"
-      :bookmarks-open="bookmarksOpen"
       @search="openSearch"
-      @toggle-bookshelf="toggleBookshelf"
-      @toggle-bookmarks="toggleBookmarks"
       @toggle-toc="toggleToc"
       @toggle-appearance="toggleAppearance"
-      @toggle-flow="toggleFlow"
-      @boss-key="onBossKey"
       @update:more-open="toggleMore"
-      @back="flowRef?.goBack()"
-      @forward="flowRef?.goForward()"
       @set-encoding="onSetEncodingFromMenu"
       @shortcuts="openShortcuts"
       @about="openAbout"
@@ -1003,19 +993,6 @@ onBeforeUnmount(() => {
         @image="onImage"
         @external="onExternal"
       />
-    </main>
-
-    <ProgressBar
-      v-if="book && hasReader && !loading && !error"
-      :fraction="status.fraction"
-      :chapter="status.chapter"
-      :chapter-fraction="status.chapterFraction"
-      :show-percent="appearance.showPercent"
-      :show-chapter-percent="appearance.showChapterPercent"
-      :language="language"
-      @seek="onSeek"
-    />
-
     <TocDrawer
       v-if="book && hasReader"
       :open="tocOpen"
@@ -1080,6 +1057,27 @@ onBeforeUnmount(() => {
 
     <ShortcutHelp :open="shortcutsOpen" :language="language" @close="shortcutsOpen = false" />
     <AboutDialog :open="aboutOpen" :language="language" @close="aboutOpen = false" />
+    </main>
+
+    <ReaderFooter
+      v-if="book && hasReader && !loading && !error"
+      :fraction="status.fraction"
+      :chapter-fraction="status.chapterFraction"
+      :show-percent="appearance.showPercent"
+      :show-chapter-percent="appearance.showChapterPercent"
+      :can-back="canBack"
+      :can-forward="canForward"
+      :bookshelf-open="bookshelfOpen"
+      :bookmarks-open="bookmarksOpen"
+      :language="language"
+      @seek="onSeek"
+      @back="flowRef?.goBack()"
+      @forward="flowRef?.goForward()"
+      @toggle-bookshelf="toggleBookshelf"
+      @toggle-bookmarks="toggleBookmarks"
+      @dive="onBossKey"
+    />
+
     <ImageLightbox :image="lightbox" :language="language" @close="lightbox = null" />
   </div>
 </template>

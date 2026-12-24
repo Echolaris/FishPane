@@ -11,6 +11,13 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Redesigned the reader chrome: the header now shows the book title with the current chapter
+  beneath it (click to open the table of contents) and only four actions (search, contents,
+  appearance, more); history, progress, bookshelf, bookmarks and dive mode moved into a
+  footer bar with a thin progress line. The layout (paginated/scrolled) toggle was removed
+  from the header and stays in Appearance → Layout. Sidebar title is now just "FishPane",
+  appearance settings are split into Theme / Typography / Layout tabs, and overlays open
+  inside the reading area.
 - Polished the UI: unified design tokens (radius, hover, shadow, transitions), thinner
   scrollbars, a fish icon for the empty state, per-book progress bars and current-book highlight
   in the bookshelf drawer, image captions in the lightbox, automatic focus on the TOC filter,

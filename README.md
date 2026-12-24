@@ -73,7 +73,7 @@ Key features:
 
 **阅读体验**
 
-- 分页模式（CSS 多列 + 平移）和滚动模式可随时切换，按书记住选择。
+- 分页模式（CSS 多列 + 平移）和滚动模式在“外观 → 布局”标签页中切换，按书记住选择；工具栏不提供该开关。
 - 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。
 - 正文搜索：`Ctrl+F` 或工具栏搜索按钮打开搜索面板，支持 TXT/MD/EPUB 全文搜索（最多返回 200 条）、结果摘要高亮、↑/↓ 或 Enter/Shift+Enter 切换并自动跳转到对应位置；关闭后清除 EPUB 搜索高亮。
 - 底部进度条显示当前章节、全局百分比和本章百分比；全局百分比和本章百分比可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
@@ -181,7 +181,7 @@ Key features:
 
 **Reading UX**
 
-- Paginated (CSS columns + transform) and scrolled layouts, switchable at any time and remembered per book.
+- Paginated (CSS columns + transform) and scrolled layouts, switchable under Appearance → Layout and remembered per book; the header no longer carries a layout toggle.
 - TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click.
 - Full-text search: `Ctrl+F` or the toolbar search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match; EPUB search marks are cleared on close.
 - The bottom progress bar shows the current chapter, overall percentage and chapter percentage; the two percentages can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
