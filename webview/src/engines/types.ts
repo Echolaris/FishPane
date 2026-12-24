@@ -61,8 +61,6 @@ export interface FlowStatus {
   chapter?: string
   chapterFraction?: number
   tocHref?: string
-  page?: number
-  pages?: number
   atStart: boolean
   atEnd: boolean
 }

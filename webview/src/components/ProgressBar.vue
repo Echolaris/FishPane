@@ -7,11 +7,8 @@ const props = defineProps<{
   fraction: number
   chapter?: string
   chapterFraction?: number
-  page?: number
-  pages?: number
   showPercent: boolean
   showChapterPercent: boolean
-  showPageNumber: boolean
   language: UiLanguage
 }>()
 
@@ -55,7 +52,6 @@ function onChange(event: Event): void {
           v-if="showChapterPercent && chapterPercent !== undefined"
           class="fp-progress-chapter-percent"
         >{{ t('progress.chapterPercent', { percent: chapterPercent }) }}</span>
-        <span v-if="showPageNumber && page && pages" class="fp-progress-pages">{{ t('progress.pageOf', { page, pages }) }}</span>
         <span v-if="showPercent" class="fp-progress-percent">{{ t('progress.percent', { percent }) }}</span>
       </span>
     </div>

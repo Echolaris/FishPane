@@ -142,8 +142,7 @@
             "pageMargin": 24,
             "textAlign": "start",
             "showPercent": true,
-            "showChapterPercent": true,
-            "showPageNumber": true
+            "showChapterPercent": true
           },
           "description": "%configuration.appearance%",
           "properties": {
@@ -221,9 +220,6 @@
               "type": "boolean"
             },
             "showChapterPercent": {
-              "type": "boolean"
-            },
-            "showPageNumber": {
               "type": "boolean"
             }
           }

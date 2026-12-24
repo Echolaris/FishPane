@@ -67,8 +67,6 @@ const status = reactive<{
   chapter?: string
   chapterFraction?: number
   tocHref?: string
-  page?: number
-  pages?: number
 }>({ fraction: 0 })
 
 const tocOpen = ref(false)
@@ -421,8 +419,6 @@ function onStatus(next: FlowStatus): void {
   status.chapter = next.chapter
   status.chapterFraction = next.chapterFraction
   status.tocHref = next.tocHref
-  status.page = next.page
-  status.pages = next.pages
   currentLocation.value = next.location
   scheduleProgressSave(next.location)
 }
@@ -567,8 +563,6 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   status.chapter = undefined
   status.chapterFraction = undefined
   status.tocHref = undefined
-  status.page = undefined
-  status.pages = undefined
   canBack.value = false
   canForward.value = false
   await nextTick()
@@ -597,8 +591,6 @@ function handleCloseBook(): void {
   status.chapter = undefined
   status.chapterFraction = undefined
   status.tocHref = undefined
-  status.page = undefined
-  status.pages = undefined
   requestRecent()
 }
 
@@ -1011,11 +1003,8 @@ onBeforeUnmount(() => {
       :fraction="status.fraction"
       :chapter="status.chapter"
       :chapter-fraction="status.chapterFraction"
-      :page="status.page"
-      :pages="status.pages"
       :show-percent="appearance.showPercent"
       :show-chapter-percent="appearance.showChapterPercent"
-      :show-page-number="appearance.showPageNumber"
       :language="language"
       @seek="onSeek"
     />

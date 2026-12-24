@@ -256,14 +256,6 @@ function emitStatus(anchor: BookLocation): void {
     atStart,
     atEnd,
   }
-  if (props.flow === 'paginated') {
-    const mounted = mountedCount.value
-    const total = totalBlocks.value
-    status.page = currentPage.value + 1
-    status.pages = mounted > 0 && total > mounted
-      ? Math.max(pageCount.value, Math.round((pageCount.value * total) / mounted))
-      : pageCount.value
-  }
   emit('status', status)
 }
 

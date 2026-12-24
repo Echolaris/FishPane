@@ -21,7 +21,6 @@ interface FoliateRelocateDetail {
   cfi?: string
   fraction?: number
   tocItem?: { label?: string; href?: string }
-  location?: { current?: number; total?: number }
 }
 
 interface FoliateLoadDetail {
@@ -205,12 +204,6 @@ function emitStatusFromLocation(detail: FoliateRelocateDetail | undefined): void
     tocHref: tocItem?.href,
     atStart: fraction <= 0.0001,
     atEnd: fraction >= 0.9999,
-  }
-  const current = detail.location?.current
-  const total = detail.location?.total
-  if (typeof current === 'number' && typeof total === 'number' && total > 0) {
-    status.page = Math.min(total, Math.max(1, Math.round(current) + 1))
-    status.pages = Math.round(total)
   }
   const range = chapterRangeFor(fraction)
   if (range) {

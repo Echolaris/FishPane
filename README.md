@@ -12,7 +12,7 @@ FishPane 是一个在 VS Code 侧边栏阅读 **EPUB、TXT 和 Markdown** 书籍
 - **TXT**：UTF-8/UTF-16/GB18030/Big5/Shift_JIS 编码自动识别与手动切换，内置或自定义章节正则；解析在 Web Worker 中后台进行，首屏优先显示，长文本按需分块加载；默认使用分页模式，可手动切换为滚动。
 - **Markdown**：GFM 渲染并做安全净化，标题生成目录，支持表格、任务列表、代码块、本地图片和灯箱。
 - **EPUB**：foliate-js 渲染，CFI 位置恢复，目录、内部链接、图片灯箱、外观覆盖和 DRM/加密错误提示。
-- **阅读体验**：分页/滚动布局、目录抽屉（搜索过滤和当前章节高亮）、正文全文搜索（`Ctrl+F`）、书签、继续阅读、可拖动进度条（全局百分比/本章百分比/页码可分别开关）、前进后退历史、图片灯箱、潜水模式（收起阅读界面并切换到资源管理器）、快捷键帮助。
+- **阅读体验**：分页/滚动布局、目录抽屉（搜索过滤和当前章节高亮）、正文全文搜索（`Ctrl+F`）、书签、继续阅读、可拖动进度条（全局百分比/本章百分比可分别开关）、前进后退历史、图片灯箱、潜水模式（收起阅读界面并切换到资源管理器）、快捷键帮助。
 - **外观**：6 种主题，内置默认、宋体、黑体、楷体、仿宋、等宽等字体预设，也可从本机已安装字体中选择；字号、行高、字距、段距、阅读宽度、页边距和对齐方式，支持按书字段级覆盖。
 - **导航**：可配置滚轮翻页、左右点击分区翻页、键盘翻页，以及可在 VS Code 键位设置中绑定的宿主命令。
 - **本地化与隐私**：中英文界面，跟随 VS Code 或手动切换；全部离线，Webview 启用 CSP 和内容净化。
@@ -29,7 +29,7 @@ Key features:
 - **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex; decoding and parsing run in a Web Worker, the first page appears immediately, and long texts load in chunks on demand with a scrolled default for very large files.
 - **Markdown**: GFM rendering with sanitization, heading table of contents, tables, task lists, code blocks, local images and lightbox.
 - **EPUB**: foliate-js rendering, CFI position restore, table of contents, internal links, image lightbox, appearance overrides and explicit DRM/encrypted-book errors.
-- **Reading UX**: paginated/scrolled layout, TOC drawer with filtering and current-chapter highlight, full-text search (`Ctrl+F`), bookmarks, continue reading, draggable progress bar (overall percentage, chapter percentage and page number can be toggled separately), back/forward history, image lightbox, dive mode (switches the sidebar to Explorer) and shortcut help.
+- **Reading UX**: paginated/scrolled layout, TOC drawer with filtering and current-chapter highlight, full-text search (`Ctrl+F`), bookmarks, continue reading, draggable progress bar (overall percentage and chapter percentage can be toggled separately), back/forward history, image lightbox, dive mode (switches the sidebar to Explorer) and shortcut help.
 - **Appearance**: 6 themes, built-in font presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus a picker for fonts installed on your computer, size, line height, letter spacing, paragraph spacing, reading width, page margin and alignment, with per-book field overrides.
 - **Navigation**: configurable wheel paging, click-zone paging, keyboard shortcuts and host commands that can be bound in VS Code Keyboard Shortcuts.
 - **Localization & privacy**: English and Simplified Chinese UI following VS Code or a manual setting; fully offline with CSP and content sanitization in the webview.
@@ -76,7 +76,7 @@ Key features:
 - 分页模式（CSS 多列 + 平移）和滚动模式可随时切换，按书记住选择。
 - 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。
 - 正文搜索：`Ctrl+F` 或工具栏搜索按钮打开搜索面板，支持 TXT/MD/EPUB 全文搜索（最多返回 200 条）、结果摘要高亮、↑/↓ 或 Enter/Shift+Enter 切换并自动跳转到对应位置；关闭后清除 EPUB 搜索高亮。
-- 底部进度条显示当前章节，以及全局百分比、本章百分比、页码三项信息；三项可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。页码只在分页模式（以及 EPUB）下显示，滚动模式只显示百分比；EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
+- 底部进度条显示当前章节、全局百分比和本章百分比；全局百分比和本章百分比可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
 - 书签：书签抽屉可添加当前位置、按章节/百分比显示书签、点击跳转和删除；书签随书保存在 VS Code 全局状态中，重新定位书籍时自动迁移。
 - 跳转历史支持后退/前进；图片灯箱支持点击遮罩或 `Esc` 关闭。
 - 空状态显示最近阅读列表，可一键继续上次阅读位置。
@@ -87,7 +87,7 @@ Key features:
 - 主题：跟随 VS Code、纸色、米黄、护眼绿、夜间、自定义前景/背景色。
 - 排版：内置默认、宋体（衬线）、黑体（无衬线）、楷体、仿宋、等宽六种字体预设，另有“本机已安装字体”选项：点击“读取本机字体”后可按名称筛选并选择当前电脑已安装的字体，也支持直接输入字体名；字号 10–48，行高 1.2–2.6，字距 -0.05–0.3em，段距 0–3em，阅读宽度 320–1400，页边距 0–120，对齐方式 start/justify/center/left/right。
 - 每项可设为按书覆盖或跟随全局；覆盖值防抖写入并跨重开保留；提供恢复默认。
-- 进度显示：可分别开关全局百分比、本章百分比和页码。
+- 进度显示：可分别开关全局百分比和本章百分比。
 - 面板底部“设为全局默认”会把当前外观写入 VS Code 用户设置 `fishpane.appearance`，并清除当前书的按书覆盖，之后所有没有覆盖的书都会使用这套设置。
 
 **推荐开源字体**
@@ -184,7 +184,7 @@ Key features:
 - Paginated (CSS columns + transform) and scrolled layouts, switchable at any time and remembered per book.
 - TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click.
 - Full-text search: `Ctrl+F` or the toolbar search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match; EPUB search marks are cleared on close.
-- The bottom progress bar shows the current chapter plus overall percentage, chapter percentage and page number; each of the three can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. Page numbers are shown only in paginated mode (and for EPUB); scrolled mode shows percentages only. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
+- The bottom progress bar shows the current chapter, overall percentage and chapter percentage; the two percentages can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
 - Bookmarks: a bookmarks drawer adds the current position, shows chapter/percentage labels, jumps to and deletes bookmarks; bookmarks are stored per book in VS Code global state and migrate when a book is relocated.
 - Jump history back/forward; image lightbox closes via backdrop or `Esc`.
 - The empty state shows a recent-reading list to resume the last position in one click.
@@ -195,7 +195,7 @@ Key features:
 - Themes: follow VS Code, Paper, Sepia, Eye-care, Night, or custom foreground/background.
 - Typography: six built-in presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus an "Installed font" option that loads fonts installed on your computer for search and selection (or type a family name directly); size 10–48, line height 1.2–2.6, letter spacing -0.05–0.3em, paragraph spacing 0–3em, reading width 320–1400, page margin 0–120, alignment start/justify/center/left/right.
 - Each field can follow the global setting or override per book; overrides are debounced, persisted and survive restarts; reset-to-default is available.
-- Progress display: overall percentage, chapter percentage and page number can be toggled individually.
+- Progress display: overall percentage and chapter percentage can be toggled individually.
 - "Set as global default" at the bottom of the panel saves the current appearance to the VS Code user setting `fishpane.appearance` and clears the current book's overrides, so every book without overrides follows it.
 
 **Recommended open-source fonts**

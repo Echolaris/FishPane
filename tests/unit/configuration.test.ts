@@ -34,10 +34,9 @@ describe('configuration', () => {
     expect(result.textAlign).toBe('justify')
     expect(result.customBackground).toBe('#abc')
     expect(result.customForeground).toBe(DEFAULT_APPEARANCE.customForeground)
-    expect(normalizeAppearance({ showPercent: false, showChapterPercent: 'yes', showPageNumber: false })).toMatchObject({
+    expect(normalizeAppearance({ showPercent: false, showChapterPercent: 'yes' })).toMatchObject({
       showPercent: false,
       showChapterPercent: true,
-      showPageNumber: false,
     })
   })
 
