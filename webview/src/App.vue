@@ -267,7 +267,13 @@ function clearSearchState(): void {
   flowRef.value?.clearSearch?.()
 }
 
-function closeAllPanels(): void {
+function focusReader(): void {
+  const target = document.querySelector<HTMLElement>('.fp-viewport, .fp-epub-host')
+  target?.focus({ preventScroll: true })
+}
+
+function closeAllPanels(restoreFocus = false): void {
+  const hadOverlay = overlayOpen.value
   clearSearchState()
   bookshelfOpen.value = false
   bookmarksOpen.value = false
@@ -277,6 +283,7 @@ function closeAllPanels(): void {
   shortcutsOpen.value = false
   aboutOpen.value = false
   lightbox.value = null
+  if (restoreFocus && hadOverlay && book.value) void nextTick(focusReader)
 }
 
 function requestBooks(rescan: boolean): void {
@@ -354,6 +361,7 @@ function removeBookmark(entry: BookmarkEntry): void {
 function onBookmarkSelect(entry: BookmarkEntry): void {
   bookmarksOpen.value = false
   void flowRef.value?.applyLocation(entry.location)
+  void nextTick(focusReader)
 }
 
 function toggleToc(): void {
@@ -385,7 +393,7 @@ function toggleMore(open: boolean): void {
 
 function onBossKey(): void {
   if (overlayOpen.value) {
-    closeAllPanels()
+    closeAllPanels(true)
     return
   }
   postToHost({ type: 'boss-key' })
@@ -666,6 +674,7 @@ function handleMessage(message: HostToWebview): void {
 function onTocSelect(href: string): void {
   tocOpen.value = false
   void flowRef.value?.goToHref(href)
+  void nextTick(focusReader)
 }
 
 async function runSearch(query: string, token: number): Promise<void> {
@@ -723,6 +732,7 @@ function openSearch(): void {
 
 function closeSearch(): void {
   clearSearchState()
+  if (book.value) void nextTick(focusReader)
 }
 
 function selectSearchResult(index: number): void {
@@ -802,7 +812,7 @@ function onKeyDown(event: KeyboardEvent): void {
       return
     }
     if (overlayOpen.value) {
-      closeAllPanels()
+      closeAllPanels(true)
       event.preventDefault()
       return
     }
@@ -916,13 +926,7 @@ onBeforeUnmount(() => {
           <button class="fp-button fp-button--primary" type="button" @click="invokeHostCommand('openFile')">
             {{ t('welcome.openFile') }}
           </button>
-          <button class="fp-button" type="button" @click="invokeHostCommand('addFile')">
-            {{ t('welcome.addFile') }}
-          </button>
-          <button class="fp-button" type="button" @click="invokeHostCommand('addLibraryFolder')">
-            {{ t('welcome.addLibraryFolder') }}
-          </button>
-          <button class="fp-button" type="button" @click="toggleBookshelf">
+          <button class="fp-link-button" type="button" @click="toggleBookshelf">
             {{ t('welcome.bookshelf') }}
           </button>
         </div>
@@ -1000,7 +1004,7 @@ onBeforeUnmount(() => {
       :current-href="currentTocHref"
       :language="language"
       @select="onTocSelect"
-      @close="tocOpen = false"
+      @close="closeAllPanels(true)"
     />
 
     <SearchPanel
@@ -1024,7 +1028,7 @@ onBeforeUnmount(() => {
       @add="addBookmark"
       @select="onBookmarkSelect"
       @remove="removeBookmark"
-      @close="bookmarksOpen = false"
+      @close="closeAllPanels(true)"
     />
 
     <BookshelfDrawer
@@ -1039,7 +1043,7 @@ onBeforeUnmount(() => {
       @refresh="requestBooks(true)"
       @add-file="invokeHostCommand('addFile')"
       @add-folder="invokeHostCommand('addLibraryFolder')"
-      @close="bookshelfOpen = false"
+      @close="closeAllPanels(true)"
     />
 
     <AppearancePopover
@@ -1052,11 +1056,11 @@ onBeforeUnmount(() => {
       @update-overrides="updateOverrides"
       @set-flow="setFlow"
       @save-global="onSaveGlobalAppearance"
-      @close="appearanceOpen = false"
+      @close="closeAllPanels(true)"
     />
 
-    <ShortcutHelp :open="shortcutsOpen" :language="language" @close="shortcutsOpen = false" />
-    <AboutDialog :open="aboutOpen" :language="language" @close="aboutOpen = false" />
+    <ShortcutHelp :open="shortcutsOpen" :language="language" @close="closeAllPanels(true)" />
+    <AboutDialog :open="aboutOpen" :language="language" @close="closeAllPanels(true)" />
     </main>
 
     <ReaderFooter

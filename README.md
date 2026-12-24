@@ -40,7 +40,7 @@ Key features:
 
 **入口与进度**
 
-- 活动栏的 FishPane 容器只有“阅读”一个视图，占满侧边栏高度；书架不再作为常驻视图，而是从页脚的书架按钮（或空状态里的“书架”按钮）打开抽屉，选中书籍后自动关闭。
+- 活动栏的 FishPane 容器只有“阅读”一个视图，占满侧边栏高度；书架不再作为常驻视图，而是从页脚的书架按钮（或空状态里的“书架”链接）打开抽屉，选中书籍后自动关闭。
 - 打开书籍：在书架抽屉中点击条目、在资源管理器右键支持的文件选择“在侧边栏打开”，或使用命令 `FishPane: Open in Sidebar` / `Open File...`。
 - 每本书的阅读位置、外观覆盖、TXT 编码和分页/滚动模式保存在 VS Code `globalState`，重新打开自动恢复。
 - 支持 EPUB、TXT 和 Markdown 三种格式；文件仍可照常在 VS Code 编辑器中打开和编辑。
@@ -74,7 +74,7 @@ Key features:
 **阅读体验**
 
 - 分页模式（CSS 多列 + 平移）和滚动模式在“外观 → 布局”标签页中切换，按书记住选择；工具栏不提供该开关。
-- 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。
+- 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。关闭任何浮层后焦点回到阅读区，键盘翻页立即可用。
 - 正文搜索：`Ctrl+F` 或页眉搜索按钮打开搜索面板，支持 TXT/MD/EPUB 全文搜索（最多返回 200 条）、结果摘要高亮、↑/↓ 或 Enter/Shift+Enter 切换并自动跳转到对应位置；关闭后清除 EPUB 搜索高亮。
 - 底部进度条显示当前章节、全局百分比和本章百分比；全局百分比和本章百分比可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
 - 书签：书签抽屉可添加当前位置、按章节/百分比显示书签、点击跳转和删除；书签随书保存在 VS Code 全局状态中，重新定位书籍时自动迁移。
@@ -86,6 +86,7 @@ Key features:
 
 - 主题：跟随 VS Code、纸色、米黄、护眼绿、夜间、自定义前景/背景色。
 - 排版：内置默认、宋体（衬线）、黑体（无衬线）、楷体、仿宋、等宽六种字体预设，另有“本机已安装字体”选项：点击“读取本机字体”后可按名称筛选并选择当前电脑已安装的字体，也支持直接输入字体名；字号 10–48，行高 1.2–2.6，字距 -0.05–0.3em，段距 0–3em，阅读宽度 320–1400，页边距 0–120，对齐方式 start/justify/center/left/right。
+- 字体选择为分段按钮，字号/行高/字距/段距/阅读宽度/页边距为“− / 滑块 / +”步进器，进度显示为开关，不再使用系统原生下拉框、滑块和复选框。
 - 每项可设为按书覆盖或跟随全局；覆盖值防抖写入并跨重开保留；提供恢复默认。
 - 进度显示：可分别开关全局百分比和本章百分比。
 - 面板底部“设为全局默认”会把当前外观写入 VS Code 用户设置 `fishpane.appearance`，并清除当前书的按书覆盖，之后所有没有覆盖的书都会使用这套设置。
@@ -148,7 +149,7 @@ Key features:
 
 **Entry points & progress**
 
-- The FishPane container in the Activity Bar contains only the "Reader" view and uses the full sidebar height. The bookshelf is a drawer opened from the footer bar (or the "Bookshelf" button in the empty state) and closes after a book is picked.
+- The FishPane container in the Activity Bar contains only the "Reader" view and uses the full sidebar height. The bookshelf is a drawer opened from the footer bar (or the "Bookshelf" link in the empty state) and closes after a book is picked.
 - Open a book from the bookshelf drawer, by right-clicking a supported file in Explorer and choosing "Open in Sidebar", or via `FishPane: Open in Sidebar` / `Open File...`.
 - Reading position, appearance overrides, TXT encoding and flow mode are stored per book in VS Code `globalState` and restored on reopen.
 - Supports EPUB, TXT and Markdown; files remain available to open and edit in VS Code's normal editors.
@@ -182,7 +183,7 @@ Key features:
 **Reading UX**
 
 - Paginated (CSS columns + transform) and scrolled layouts, switchable under Appearance → Layout and remembered per book; the header no longer carries a layout toggle.
-- TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click.
+- TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click. Closing any overlay returns focus to the reading area so keyboard paging works immediately.
 - Full-text search: `Ctrl+F` or the header search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match; EPUB search marks are cleared on close.
 - The bottom progress bar shows the current chapter, overall percentage and chapter percentage; the two percentages can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
 - Bookmarks: a bookmarks drawer adds the current position, shows chapter/percentage labels, jumps to and deletes bookmarks; bookmarks are stored per book in VS Code global state and migrate when a book is relocated.
@@ -194,6 +195,7 @@ Key features:
 
 - Themes: follow VS Code, Paper, Sepia, Eye-care, Night, or custom foreground/background.
 - Typography: six built-in presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus an "Installed font" option that loads fonts installed on your computer for search and selection (or type a family name directly); size 10–48, line height 1.2–2.6, letter spacing -0.05–0.3em, paragraph spacing 0–3em, reading width 320–1400, page margin 0–120, alignment start/justify/center/left/right.
+- Font selection uses segmented buttons; size, line height, letter spacing, paragraph spacing, reading width and page margin use “− / slider / +” steppers; progress indicators use switches instead of native selects, sliders and checkboxes.
 - Each field can follow the global setting or override per book; overrides are debounced, persisted and survive restarts; reset-to-default is available.
 - Progress display: overall percentage and chapter percentage can be toggled individually.
 - "Set as global default" at the bottom of the panel saves the current appearance to the VS Code user setting `fishpane.appearance` and clears the current book's overrides, so every book without overrides follows it.

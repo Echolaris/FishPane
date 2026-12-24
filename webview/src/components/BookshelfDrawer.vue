@@ -36,7 +36,7 @@ function percent(value: number): string {
     <aside class="fp-bookshelf-drawer" role="dialog" :aria-label="t('bookshelf.title')">
       <div class="fp-popover-header">
         <h2>{{ t('bookshelf.title') }}</h2>
-        <button class="fp-icon-button" type="button" :aria-label="t('toolbar.close')" @click="$emit('close')">×</button>
+        <button class="fp-icon-btn fp-icon-btn--close" type="button" :aria-label="t('toolbar.close')" @click="$emit('close')">×</button>
       </div>
       <div class="fp-bookshelf-actions">
         <button type="button" @click="$emit('refresh')">{{ t('bookshelf.refresh') }}</button>

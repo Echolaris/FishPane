@@ -8,6 +8,8 @@ import {
 } from '../../../src/shared/configuration'
 import type { UiLanguage } from '../../../src/shared/protocol'
 import { createTranslator } from '../i18n'
+import StepperField from './StepperField.vue'
+import SwitchRow from './SwitchRow.vue'
 import { onHostMessage, postToHost } from '../state/vscodeBridge'
 
 const props = defineProps<{
@@ -58,12 +60,6 @@ function resetFields(keys: (keyof AppearanceSettings)[]): void {
 
 function resetAll(): void {
   emit('update-overrides', {})
-}
-
-function onNumberInput(key: keyof AppearanceSettings, event: Event): void {
-  const value = Number((event.target as HTMLInputElement).value)
-  if (!Number.isFinite(value)) return
-  setField(key, value as AppearanceSettings[typeof key])
 }
 
 function onColorInput(key: 'customBackground' | 'customForeground', event: Event): void {
@@ -195,7 +191,7 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
           >
             {{ t('appearance.followAll') }}
           </button>
-          <button class="fp-icon-button" type="button" :aria-label="t('toolbar.close')" @click="$emit('close')">×</button>
+          <button class="fp-icon-btn fp-icon-btn--close" type="button" :aria-label="t('toolbar.close')" @click="$emit('close')">×</button>
         </div>
       </div>
       <p class="fp-popover-hint">{{ t('appearance.bookOverride') }}</p>
@@ -265,7 +261,7 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
       </section>
       <section class="fp-field">
         <div class="fp-field-header">
-          <label class="fp-field-label" for="fp-font-select">{{ t('appearance.font') }}</label>
+          <span class="fp-field-label">{{ t('appearance.font') }}</span>
           <button
             v-if="isOverridden('fontFamily') || isOverridden('customFontFamily')"
             class="fp-reset-button"
@@ -277,14 +273,20 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
             ↺
           </button>
         </div>
-        <select
-          id="fp-font-select"
-          class="fp-select"
-          :value="appearance.fontFamily"
-          @change="setField('fontFamily', ($event.target as HTMLSelectElement).value as AppearanceSettings['fontFamily'])"
-        >
-          <option v-for="font in fonts" :key="font" :value="font">{{ t(`appearance.font.${font}`) }}</option>
-        </select>
+        <div class="fp-segmented fp-font-grid" role="radiogroup" :aria-label="t('appearance.font')">
+          <button
+            v-for="font in fonts"
+            :key="font"
+            class="fp-segment"
+            :class="{ 'is-active': appearance.fontFamily === font }"
+            type="button"
+            role="radio"
+            :aria-checked="appearance.fontFamily === font"
+            @click="setField('fontFamily', font)"
+          >
+            {{ t(`appearance.font.${font}`) }}
+          </button>
+        </div>
         <input
           v-if="appearance.fontFamily === 'custom'"
           class="fp-input"
@@ -341,174 +343,78 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
       </div>
 
       <div v-show="activeTab === 'typography'" class="fp-tab-panel" role="tabpanel">
-      <section class="fp-field">
-        <div class="fp-field-header">
-          <label class="fp-field-label" for="fp-font-size">{{ t('appearance.fontSize') }}</label>
-          <div class="fp-field-value">
-            <span>{{ appearance.fontSize }}px</span>
-            <button
-              v-if="isOverridden('fontSize')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('fontSize')"
-            >
-              ↺
-            </button>
-          </div>
-        </div>
-        <input
-          id="fp-font-size"
-          class="fp-range"
-          type="range"
-          min="10"
-          max="48"
-          step="1"
-          :value="appearance.fontSize"
-          @input="onNumberInput('fontSize', $event)"
-        />
-      </section>
-      <section class="fp-field">
-        <div class="fp-field-header">
-          <label class="fp-field-label" for="fp-line-height">{{ t('appearance.lineHeight') }}</label>
-          <div class="fp-field-value">
-            <span>{{ appearance.lineHeight.toFixed(2) }}</span>
-            <button
-              v-if="isOverridden('lineHeight')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('lineHeight')"
-            >
-              ↺
-            </button>
-          </div>
-        </div>
-        <input
-          id="fp-line-height"
-          class="fp-range"
-          type="range"
-          min="1.2"
-          max="2.6"
-          step="0.05"
-          :value="appearance.lineHeight"
-          @input="onNumberInput('lineHeight', $event)"
-        />
-      </section>
-      <section class="fp-field">
-        <div class="fp-field-header">
-          <label class="fp-field-label" for="fp-letter-spacing">{{ t('appearance.letterSpacing') }}</label>
-          <div class="fp-field-value">
-            <span>{{ appearance.letterSpacing.toFixed(2) }}em</span>
-            <button
-              v-if="isOverridden('letterSpacing')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('letterSpacing')"
-            >
-              ↺
-            </button>
-          </div>
-        </div>
-        <input
-          id="fp-letter-spacing"
-          class="fp-range"
-          type="range"
-          min="-0.05"
-          max="0.3"
-          step="0.01"
-          :value="appearance.letterSpacing"
-          @input="onNumberInput('letterSpacing', $event)"
-        />
-      </section>
-      <section class="fp-field">
-        <div class="fp-field-header">
-          <label class="fp-field-label" for="fp-paragraph-spacing">{{ t('appearance.paragraphSpacing') }}</label>
-          <div class="fp-field-value">
-            <span>{{ appearance.paragraphSpacing.toFixed(2) }}em</span>
-            <button
-              v-if="isOverridden('paragraphSpacing')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('paragraphSpacing')"
-            >
-              ↺
-            </button>
-          </div>
-        </div>
-        <input
-          id="fp-paragraph-spacing"
-          class="fp-range"
-          type="range"
-          min="0"
-          max="3"
-          step="0.05"
-          :value="appearance.paragraphSpacing"
-          @input="onNumberInput('paragraphSpacing', $event)"
-        />
-      </section>
-      <section class="fp-field">
-        <div class="fp-field-header">
-          <label class="fp-field-label" for="fp-reading-width">{{ t('appearance.readingWidth') }}</label>
-          <div class="fp-field-value">
-            <span>{{ appearance.readingWidth }}px</span>
-            <button
-              v-if="isOverridden('readingWidth')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('readingWidth')"
-            >
-              ↺
-            </button>
-          </div>
-        </div>
-        <input
-          id="fp-reading-width"
-          class="fp-range"
-          type="range"
-          min="320"
-          max="1400"
-          step="10"
-          :value="appearance.readingWidth"
-          @input="onNumberInput('readingWidth', $event)"
-        />
-      </section>
-      <section class="fp-field">
-        <div class="fp-field-header">
-          <label class="fp-field-label" for="fp-page-margin">{{ t('appearance.pageMargin') }}</label>
-          <div class="fp-field-value">
-            <span>{{ appearance.pageMargin }}px</span>
-            <button
-              v-if="isOverridden('pageMargin')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('pageMargin')"
-            >
-              ↺
-            </button>
-          </div>
-        </div>
-        <input
-          id="fp-page-margin"
-          class="fp-range"
-          type="range"
-          min="0"
-          max="120"
-          step="2"
-          :value="appearance.pageMargin"
-          @input="onNumberInput('pageMargin', $event)"
-        />
-      </section>
+      <StepperField
+        :label="t('appearance.fontSize')"
+        :model-value="appearance.fontSize"
+        :min="10"
+        :max="48"
+        :step="1"
+        :display="`${appearance.fontSize}px`"
+        :overridden="isOverridden('fontSize')"
+        :reset-title="t('appearance.resetField')"
+        @update:model-value="setField('fontSize', $event)"
+        @reset="resetField('fontSize')"
+      />
+      <StepperField
+        :label="t('appearance.lineHeight')"
+        :model-value="appearance.lineHeight"
+        :min="1.2"
+        :max="2.6"
+        :step="0.05"
+        :display="appearance.lineHeight.toFixed(2)"
+        :overridden="isOverridden('lineHeight')"
+        :reset-title="t('appearance.resetField')"
+        @update:model-value="setField('lineHeight', $event)"
+        @reset="resetField('lineHeight')"
+      />
+      <StepperField
+        :label="t('appearance.letterSpacing')"
+        :model-value="appearance.letterSpacing"
+        :min="-0.05"
+        :max="0.3"
+        :step="0.01"
+        :display="`${appearance.letterSpacing.toFixed(2)}em`"
+        :overridden="isOverridden('letterSpacing')"
+        :reset-title="t('appearance.resetField')"
+        @update:model-value="setField('letterSpacing', $event)"
+        @reset="resetField('letterSpacing')"
+      />
+      <StepperField
+        :label="t('appearance.paragraphSpacing')"
+        :model-value="appearance.paragraphSpacing"
+        :min="0"
+        :max="3"
+        :step="0.05"
+        :display="`${appearance.paragraphSpacing.toFixed(2)}em`"
+        :overridden="isOverridden('paragraphSpacing')"
+        :reset-title="t('appearance.resetField')"
+        @update:model-value="setField('paragraphSpacing', $event)"
+        @reset="resetField('paragraphSpacing')"
+      />
+      <StepperField
+        :label="t('appearance.readingWidth')"
+        :model-value="appearance.readingWidth"
+        :min="320"
+        :max="1400"
+        :step="10"
+        :display="`${appearance.readingWidth}px`"
+        :overridden="isOverridden('readingWidth')"
+        :reset-title="t('appearance.resetField')"
+        @update:model-value="setField('readingWidth', $event)"
+        @reset="resetField('readingWidth')"
+      />
+      <StepperField
+        :label="t('appearance.pageMargin')"
+        :model-value="appearance.pageMargin"
+        :min="0"
+        :max="120"
+        :step="2"
+        :display="`${appearance.pageMargin}px`"
+        :overridden="isOverridden('pageMargin')"
+        :reset-title="t('appearance.resetField')"
+        @update:model-value="setField('pageMargin', $event)"
+        @reset="resetField('pageMargin')"
+      />
       <section class="fp-field">
         <div class="fp-field-header">
           <span class="fp-field-label">{{ t('appearance.textAlign') }}</span>
@@ -562,47 +468,23 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
       </section>
       <section class="fp-field">
         <span class="fp-field-label">{{ t('appearance.progressDisplay') }}</span>
-        <div class="fp-toggle-list">
-          <div class="fp-toggle-row">
-            <label class="fp-toggle-label">
-              <input
-                type="checkbox"
-                :checked="appearance.showPercent"
-                @change="setField('showPercent', ($event.target as HTMLInputElement).checked)"
-              />
-              <span>{{ t('appearance.showPercent') }}</span>
-            </label>
-            <button
-              v-if="isOverridden('showPercent')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('showPercent')"
-            >
-              ↺
-            </button>
-          </div>
-          <div class="fp-toggle-row">
-            <label class="fp-toggle-label">
-              <input
-                type="checkbox"
-                :checked="appearance.showChapterPercent"
-                @change="setField('showChapterPercent', ($event.target as HTMLInputElement).checked)"
-              />
-              <span>{{ t('appearance.showChapterPercent') }}</span>
-            </label>
-            <button
-              v-if="isOverridden('showChapterPercent')"
-              class="fp-reset-button"
-              type="button"
-              :title="t('appearance.resetField')"
-              :aria-label="t('appearance.resetField')"
-              @click="resetField('showChapterPercent')"
-            >
-              ↺
-            </button>
-          </div>
+        <div class="fp-switch-list">
+          <SwitchRow
+            :label="t('appearance.showPercent')"
+            :model-value="appearance.showPercent"
+            :overridden="isOverridden('showPercent')"
+            :reset-title="t('appearance.resetField')"
+            @update:model-value="setField('showPercent', $event)"
+            @reset="resetField('showPercent')"
+          />
+          <SwitchRow
+            :label="t('appearance.showChapterPercent')"
+            :model-value="appearance.showChapterPercent"
+            :overridden="isOverridden('showChapterPercent')"
+            :reset-title="t('appearance.resetField')"
+            @update:model-value="setField('showChapterPercent', $event)"
+            @reset="resetField('showChapterPercent')"
+          />
         </div>
       </section>
       </div>

@@ -60,7 +60,7 @@ function onKeyDown(event: KeyboardEvent): void {
         @input="onInput"
         @keydown="onKeyDown"
       />
-      <button class="fp-icon-button" type="button" :aria-label="t('toolbar.close')" @click="$emit('close')">×</button>
+      <button class="fp-icon-btn fp-icon-btn--close" type="button" :aria-label="t('toolbar.close')" @click="$emit('close')">×</button>
     </div>
     <div class="fp-search-status">
       <span v-if="searching">{{ t('search.searching') }}</span>

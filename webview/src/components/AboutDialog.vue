@@ -18,7 +18,7 @@ const t = computed(() => createTranslator(props.language))
     <section class="fp-modal fp-about-modal" role="dialog" :aria-label="t('about.title')">
       <div class="fp-popover-header">
         <h2>{{ t('about.title') }}</h2>
-        <button class="fp-icon-button" type="button" :aria-label="t('toolbar.close')" @click="emit('close')">×</button>
+        <button class="fp-icon-btn fp-icon-btn--close" type="button" :aria-label="t('toolbar.close')" @click="emit('close')">×</button>
       </div>
       <p class="fp-about-name">{{ t('appName') }}</p>
       <p>{{ t('about.description') }}</p>

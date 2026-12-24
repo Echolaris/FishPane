@@ -11,6 +11,13 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Appearance panel controls are now custom: segmented font buttons, “− / slider / +” steppers
+  for numeric settings and switches for progress indicators, replacing native selects,
+  range inputs and checkboxes.
+- Closing an overlay (Esc, close button, backdrop, TOC/bookmark selection) returns focus to the
+  reading area so keyboard paging works immediately.
+- Unified the close button across all panels and modals, and simplified the empty state to a
+  single primary action plus a bookshelf link.
 - Redesigned the reader chrome: the header now shows the book title with the current chapter
   beneath it (click to open the table of contents) and only four actions (search, contents,
   appearance, more); history, progress, bookshelf, bookmarks and dive mode moved into a
