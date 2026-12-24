@@ -51,8 +51,9 @@
   margin-left: 4px;
   overflow: hidden;
   font-size: 12px;
+  font-weight: 500;
   color: var(--fp-fg);
-  opacity: 0.82;
+  opacity: 0.86;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -68,8 +69,9 @@
   color: var(--fp-fg);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--fp-radius-sm);
   cursor: pointer;
+  transition: background-color var(--fp-transition), color var(--fp-transition);
 }
 
 .fp-toolbar-btn:hover:not(:disabled) {
@@ -93,7 +95,16 @@
 .fp-segment:focus-visible,
 .fp-theme-swatch:focus-visible,
 .fp-toc-item:focus-visible,
-.fp-menu-item:focus-visible {
+.fp-menu-item:focus-visible,
+.fp-book-main:focus-visible,
+.fp-bookmark-main:focus-visible,
+.fp-book-action:focus-visible,
+.fp-search-item:focus-visible,
+.fp-search-nav button:focus-visible,
+.fp-recent-item:focus-visible,
+.fp-global-button:focus-visible,
+.fp-local-font-load:focus-visible,
+.fp-bookshelf-actions button:focus-visible {
   outline: 1px solid var(--vscode-focusBorder, var(--fp-accent));
   outline-offset: 1px;
 }
@@ -208,12 +219,19 @@
   width: 56px;
   height: 56px;
   margin-bottom: 2px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--fp-surface);
-  background: linear-gradient(150deg, #0f766e, #0b4d6b);
-  border-radius: 14px;
+  color: var(--fp-accent);
+  background: var(--fp-active);
+  border-radius: 16px;
+}
+
+.fp-empty-mark svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .fp-empty h1,
@@ -251,9 +269,10 @@
   color: var(--vscode-button-secondaryForeground, var(--fp-fg));
   background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.18));
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--fp-radius);
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--fp-transition);
 }
 
 .fp-button:hover {
@@ -583,6 +602,11 @@
   display: inline-flex;
   flex: 0 0 auto;
   gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-progress-chapter-percent {
+  color: var(--fp-accent);
 }
 
 .fp-progress-pages {
@@ -1328,6 +1352,32 @@
   color: var(--fp-muted);
 }
 
+.fp-book-progress {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 2px;
+}
+
+.fp-book-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--fp-accent);
+  border-radius: 2px;
+}
+
+.fp-book-row.is-current {
+  background: var(--fp-active);
+}
+
+.fp-book-row.is-current .fp-book-title {
+  font-weight: 600;
+  color: var(--fp-accent);
+}
+
 .fp-book-row.is-missing .fp-book-meta {
   color: var(--vscode-editorWarning-foreground, #c98a00);
 }
@@ -1457,6 +1507,23 @@
   cursor: default;
 }
 
+.fp-lightbox-caption {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  max-width: 86vw;
+  margin: 0;
+  padding: 4px 10px;
+  overflow: hidden;
+  font-size: 12px;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
 .fp-lightbox-close {
   position: absolute;
   top: 12px;
@@ -1479,6 +1546,20 @@
     display: none;
   }
 
+  .fp-toolbar {
+    gap: 2px;
+    padding: 4px 3px;
+  }
+
+  .fp-toolbar-group {
+    gap: 0;
+  }
+
+  .fp-toolbar-btn {
+    min-width: 24px;
+    padding: 0 3px;
+  }
+
   .fp-appearance-popover {
     top: 40px;
     right: 6px;
@@ -1491,7 +1572,58 @@
   }
 }
 
+.fp-toc-drawer,
+.fp-bookshelf-drawer {
+  animation: fp-drawer-in 160ms ease;
+}
+
+.fp-appearance-popover,
+.fp-search-panel,
+.fp-menu {
+  animation: fp-pop-in 140ms ease;
+}
+
+@keyframes fp-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fp-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fp-toc-drawer,
+  .fp-bookshelf-drawer,
+  .fp-appearance-popover,
+  .fp-search-panel,
+  .fp-menu,
+  .fp-modal,
+  .fp-lightbox {
+    animation: none;
+  }
+
+  .fp-toolbar-btn,
+  .fp-button,
+  .fp-progress-track {
+    transition: none;
+  }
+
   .fp-progress-track {
     transition: none;
   }

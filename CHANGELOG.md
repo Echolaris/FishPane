@@ -11,6 +11,10 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Polished the UI: unified design tokens (radius, hover, shadow, transitions), thinner
+  scrollbars, a fish icon for the empty state, per-book progress bars and current-book highlight
+  in the bookshelf drawer, image captions in the lightbox, automatic focus on the TOC filter,
+  a denser toolbar on narrow sidebars, and keyboard focus styles for new controls.
 - Added full-text search (`Ctrl+F` / toolbar button) for TXT, Markdown and EPUB with
   highlighted excerpts and next/previous navigation.
 - Added per-book bookmarks with a drawer to add, jump to and remove saved positions.

@@ -8,6 +8,7 @@ const props = defineProps<{
   open: boolean
   books: BookshelfEntry[]
   loading: boolean
+  currentBookId?: string
   language: UiLanguage
 }>()
 
@@ -49,7 +50,7 @@ function percent(value: number): string {
           v-for="entry in books"
           :key="entry.book.id"
           class="fp-book-row"
-          :class="{ 'is-missing': entry.book.missing }"
+          :class="{ 'is-missing': entry.book.missing, 'is-current': entry.book.id === currentBookId }"
         >
           <button
             class="fp-book-main"
@@ -61,6 +62,9 @@ function percent(value: number): string {
             <span class="fp-book-meta">
               {{ entry.book.format.toUpperCase() }} ·
               {{ entry.book.missing ? t('bookshelf.missing') : percent(entry.fraction) }}
+            </span>
+            <span v-if="!entry.book.missing" class="fp-book-progress" aria-hidden="true">
+              <span class="fp-book-progress-fill" :style="{ width: percent(entry.fraction) }"></span>
             </span>
           </button>
           <div class="fp-book-actions">

@@ -912,7 +912,14 @@ onBeforeUnmount(() => {
 
     <main class="fp-stage">
       <div v-if="!book" class="fp-empty">
-        <div class="fp-empty-mark" aria-hidden="true">FishPane</div>
+        <div class="fp-empty-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M3.5 12.5c2.4-3.1 5.6-4.6 8.5-4.6s6.1 1.5 8.5 4.6c-2.4 3.1-5.6 4.6-8.5 4.6s-6.1-1.5-8.5-4.6Z" />
+            <path d="M3.5 12.5 1.8 10.2M20.5 12.5l1.7-2.3" />
+            <circle cx="16.2" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+            <path d="M7.2 13.3c1.6.6 3.3.9 4.8.9" />
+          </svg>
+        </div>
         <h1>{{ t('welcome.title') }}</h1>
         <p>{{ t('welcome.description') }}</p>
         <div class="fp-empty-actions">
@@ -1047,6 +1054,7 @@ onBeforeUnmount(() => {
       :open="bookshelfOpen"
       :books="bookshelfEntries"
       :loading="bookshelfLoading"
+      :current-book-id="book?.id"
       :language="language"
       @select="onBookshelfSelect"
       @remove="onBookshelfRemove"

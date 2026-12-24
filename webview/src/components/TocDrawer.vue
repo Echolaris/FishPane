@@ -20,6 +20,7 @@ const emit = defineEmits<{
 const t = computed(() => createTranslator(props.language))
 const query = ref('')
 const listRef = ref<HTMLElement>()
+const searchRef = ref<HTMLInputElement>()
 
 const items = computed(() => {
   const keyword = query.value.trim().toLowerCase()
@@ -37,7 +38,10 @@ watch(
   (open) => {
     if (open) {
       query.value = ''
-      void nextTick(() => scrollCurrent())
+      void nextTick(() => {
+        scrollCurrent()
+        searchRef.value?.focus()
+      })
     }
   },
 )
@@ -67,6 +71,7 @@ function scrollCurrent(): void {
       </div>
       <div class="fp-toc-search">
         <input
+          ref="searchRef"
           v-model="query"
           type="search"
           :placeholder="t('toc.searchPlaceholder')"

@@ -16,5 +16,6 @@ const t = computed(() => createTranslator(props.language))
   <div v-if="image" class="fp-lightbox" role="dialog" :aria-label="image.alt || t('lightbox.close')" @click="emit('close')">
     <button class="fp-lightbox-close" type="button" :aria-label="t('lightbox.close')" @click.stop="emit('close')">×</button>
     <img :src="image.src" :alt="image.alt" @click.stop />
+    <p v-if="image.alt" class="fp-lightbox-caption">{{ image.alt }}</p>
   </div>
 </template>
