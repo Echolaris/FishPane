@@ -129,8 +129,8 @@ function onEncodingChange(event: Event): void {
       <button
         class="fp-toolbar-btn"
         type="button"
-        :title="t('toolbar.bossKey')"
-        :aria-label="t('toolbar.bossKey')"
+        :title="t('toolbar.dive')"
+        :aria-label="t('toolbar.dive')"
         @click="$emit('boss-key')"
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
