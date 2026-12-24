@@ -1,0 +1,6 @@
+allowBuilds:
+  '@vscode/vsce-sign': true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - markdown-it@15.2.1
+verifyDepsBeforeRun: false

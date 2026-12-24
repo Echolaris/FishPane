@@ -1,0 +1,176 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import type { FlowMode } from '../../../src/shared/configuration'
+import type { UiLanguage } from '../../../src/shared/protocol'
+import { ENCODING_OPTIONS } from '../engines/decode'
+import { createTranslator } from '../i18n'
+
+const props = defineProps<{
+  title: string
+  language: UiLanguage
+  flow: FlowMode
+  dive: boolean
+  tocOpen: boolean
+  appearanceOpen: boolean
+  moreOpen: boolean
+  canBack: boolean
+  canForward: boolean
+  isText: boolean
+  encoding: string
+}>()
+
+const emit = defineEmits<{
+  (event: 'toggle-toc'): void
+  (event: 'toggle-appearance'): void
+  (event: 'toggle-flow'): void
+  (event: 'toggle-dive'): void
+  (event: 'update:moreOpen', open: boolean): void
+  (event: 'back'): void
+  (event: 'forward'): void
+  (event: 'open-in', target: 'editor' | 'sidebar'): void
+  (event: 'set-encoding', encoding: string): void
+  (event: 'shortcuts'): void
+  (event: 'about'): void
+}>()
+
+const t = computed(() => createTranslator(props.language))
+const encodingSelect = ref<HTMLSelectElement>()
+
+function closeMenu(): void {
+  emit('update:moreOpen', false)
+}
+
+function onEncodingChange(event: Event): void {
+  const value = (event.target as HTMLSelectElement).value
+  emit('set-encoding', value)
+  closeMenu()
+}
+</script>
+
+<template>
+  <header class="fp-toolbar">
+    <div class="fp-toolbar-group fp-toolbar-group--start">
+      <button
+        class="fp-toolbar-btn fp-toolbar-btn--optional"
+        type="button"
+        :title="t('toolbar.back')"
+        :aria-label="t('toolbar.back')"
+        :disabled="!canBack"
+        @click="$emit('back')"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+      </button>
+      <button
+        class="fp-toolbar-btn fp-toolbar-btn--optional"
+        type="button"
+        :title="t('toolbar.forward')"
+        :aria-label="t('toolbar.forward')"
+        :disabled="!canForward"
+        @click="$emit('forward')"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+      </button>
+      <span class="fp-toolbar-title" :title="title">{{ title }}</span>
+    </div>
+
+    <div class="fp-toolbar-group fp-toolbar-group--end">
+      <button
+        class="fp-toolbar-btn"
+        :class="{ 'is-active': tocOpen }"
+        type="button"
+        :title="t('toolbar.toc')"
+        :aria-label="t('toolbar.toc')"
+        :aria-pressed="tocOpen"
+        @click="$emit('toggle-toc')"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 4h10M3 8h10M3 12h6" />
+        </svg>
+      </button>
+      <button
+        class="fp-toolbar-btn fp-toolbar-btn--text"
+        :class="{ 'is-active': appearanceOpen }"
+        type="button"
+        :title="t('toolbar.appearance')"
+        :aria-label="t('toolbar.appearance')"
+        :aria-pressed="appearanceOpen"
+        @click="$emit('toggle-appearance')"
+      >
+        Aa
+      </button>
+      <button
+        class="fp-toolbar-btn fp-toolbar-btn--flow"
+        type="button"
+        :title="`${t('toolbar.toggleFlow')}: ${flow === 'paginated' ? t('toolbar.paginated') : t('toolbar.scrolled')}`"
+        :aria-label="t('toolbar.toggleFlow')"
+        @click="$emit('toggle-flow')"
+      >
+        <svg v-if="flow === 'paginated'" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.5 3.5h4v9h-4zM9.5 3.5h4v9h-4z" />
+        </svg>
+        <svg v-else viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 3v10M6 4h7M6 8h7M6 12h5" />
+        </svg>
+        <span class="fp-toolbar-label">{{ flow === 'paginated' ? t('toolbar.paginated') : t('toolbar.scrolled') }}</span>
+      </button>
+      <button
+        class="fp-toolbar-btn"
+        :class="{ 'is-active': dive }"
+        type="button"
+        :title="dive ? t('toolbar.restore') : t('toolbar.dive')"
+        :aria-label="dive ? t('toolbar.restore') : t('toolbar.dive')"
+        :aria-pressed="dive"
+        @click="$emit('toggle-dive')"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" />
+          <circle cx="8" cy="8" r="1.6" />
+          <path v-if="dive" d="m3 3 10 10" />
+        </svg>
+      </button>
+      <button
+        class="fp-toolbar-btn"
+        :class="{ 'is-active': moreOpen }"
+        type="button"
+        :title="t('toolbar.more')"
+        :aria-label="t('toolbar.more')"
+        :aria-expanded="moreOpen"
+        @click="$emit('update:moreOpen', !moreOpen)"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="3" cy="8" r="1" fill="currentColor" stroke="none" />
+          <circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" />
+          <circle cx="13" cy="8" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+    </div>
+
+    <template v-if="moreOpen">
+      <div class="fp-menu-backdrop" @click="closeMenu"></div>
+      <div class="fp-menu" role="menu">
+        <button class="fp-menu-item" type="button" role="menuitem" @click="emit('open-in', 'editor'); closeMenu()">
+          {{ t('menu.openInEditor') }}
+        </button>
+        <button class="fp-menu-item" type="button" role="menuitem" @click="emit('open-in', 'sidebar'); closeMenu()">
+          {{ t('menu.openInSidebar') }}
+        </button>
+        <div v-if="isText" class="fp-menu-divider"></div>
+        <label v-if="isText" class="fp-menu-field">
+          <span>{{ t('menu.encoding') }}</span>
+          <select ref="encodingSelect" :value="encoding || 'auto'" @change="onEncodingChange">
+            <option v-for="option in ENCODING_OPTIONS" :key="option.value" :value="option.value">
+              {{ option.value === 'auto' ? t('encoding.auto') : option.label }}
+            </option>
+          </select>
+        </label>
+        <div class="fp-menu-divider"></div>
+        <button class="fp-menu-item" type="button" role="menuitem" @click="emit('shortcuts'); closeMenu()">
+          {{ t('menu.shortcuts') }}
+        </button>
+        <button class="fp-menu-item" type="button" role="menuitem" @click="emit('about'); closeMenu()">
+          {{ t('menu.about') }}
+        </button>
+      </div>
+    </template>
+  </header>
+</template>

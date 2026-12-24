@@ -1,0 +1,426 @@
+{
+  "name": "fishpane",
+  "displayName": "FishPane Reader",
+  "description": "A lightweight, sidebar-first VS Code reader for EPUB, PDF, TXT and Markdown.",
+  "publisher": "fishpane",
+  "version": "0.1.0",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "engines": {
+    "vscode": "^1.88.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "reader",
+    "ebook",
+    "epub",
+    "pdf",
+    "markdown",
+    "sidebar",
+    "moyu"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "fishpane",
+          "title": "%container.title%",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "fishpane": [
+        {
+          "id": "fishpane.books",
+          "name": "%view.books%",
+          "type": "tree"
+        },
+        {
+          "id": "fishpane.reader",
+          "name": "%view.reader%",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "fishpane.openFile",
+        "title": "%command.openFile%",
+        "icon": "$(book)"
+      },
+      {
+        "command": "fishpane.addFile",
+        "title": "%command.addFile%",
+        "icon": "$(file-add)"
+      },
+      {
+        "command": "fishpane.addLibraryFolder",
+        "title": "%command.addLibraryFolder%",
+        "icon": "$(folder-add)"
+      },
+      {
+        "command": "fishpane.refreshBooks",
+        "title": "%command.refreshBooks%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "fishpane.removeBook",
+        "title": "%command.removeBook%",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "fishpane.relocateBook",
+        "title": "%command.relocateBook%",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "fishpane.nextPage",
+        "title": "%command.nextPage%"
+      },
+      {
+        "command": "fishpane.previousPage",
+        "title": "%command.previousPage%"
+      },
+      {
+        "command": "fishpane.toggleFlow",
+        "title": "%command.toggleFlow%"
+      },
+      {
+        "command": "fishpane.toggleDive",
+        "title": "%command.toggleDive%"
+      },
+      {
+        "command": "fishpane.openInEditor",
+        "title": "%command.openInEditor%",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "fishpane.openInSidebar",
+        "title": "%command.openInSidebar%",
+        "icon": "$(layout-sidebar-left)"
+      },
+      {
+        "command": "fishpane.focusReader",
+        "title": "%command.focusReader%"
+      },
+      {
+        "command": "fishpane.goBack",
+        "title": "%command.goBack%"
+      },
+      {
+        "command": "fishpane.goForward",
+        "title": "%command.goForward%"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "fishpane.refreshBooks",
+          "when": "view == fishpane.books",
+          "group": "navigation@1"
+        },
+        {
+          "command": "fishpane.addFile",
+          "when": "view == fishpane.books",
+          "group": "navigation@2"
+        },
+        {
+          "command": "fishpane.addLibraryFolder",
+          "when": "view == fishpane.books",
+          "group": "navigation@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "fishpane.openInSidebar",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|pdf|txt|md|markdown)$/i",
+          "group": "navigation@1"
+        },
+        {
+          "command": "fishpane.openInEditor",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|pdf|txt|md|markdown)$/i",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "fishpane.openInSidebar",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|pdf|txt|md|markdown)$/i",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "fishpane.openInSidebar",
+          "when": "view == fishpane.books && viewItem == fishpane.book",
+          "group": "inline@1"
+        },
+        {
+          "command": "fishpane.openInEditor",
+          "when": "view == fishpane.books && viewItem == fishpane.book",
+          "group": "inline@2"
+        },
+        {
+          "command": "fishpane.relocateBook",
+          "when": "view == fishpane.books && viewItem == fishpane.book.missing",
+          "group": "inline@1"
+        },
+        {
+          "command": "fishpane.relocateBook",
+          "when": "view == fishpane.books && viewItem == fishpane.book.missing",
+          "group": "3_books@0"
+        },
+        {
+          "command": "fishpane.removeBook",
+          "when": "view == fishpane.books && viewItem == fishpane.book",
+          "group": "3_books@1"
+        },
+        {
+          "command": "fishpane.removeBook",
+          "when": "view == fishpane.books && viewItem == fishpane.book.missing",
+          "group": "3_books@1"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "fishpane.epub",
+        "displayName": "%editor.epub%",
+        "selector": [
+          {
+            "filenamePattern": "*.epub"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "fishpane.pdf",
+        "displayName": "%editor.pdf%",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "fishpane.text",
+        "displayName": "%editor.text%",
+        "selector": [
+          {
+            "filenamePattern": "*.txt"
+          },
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "configuration": {
+      "title": "FishPane",
+      "properties": {
+        "fishpane.libraryFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "%configuration.libraryFolders%"
+        },
+        "fishpane.appearance": {
+          "type": "object",
+          "default": {
+            "theme": "vscode",
+            "customBackground": "#1e1e1e",
+            "customForeground": "#d4d4d4",
+            "fontFamily": "system",
+            "customFontFamily": "",
+            "fontSize": 18,
+            "lineHeight": 1.8,
+            "letterSpacing": 0,
+            "paragraphSpacing": 0.8,
+            "readingWidth": 760,
+            "pageMargin": 24,
+            "textAlign": "start"
+          },
+          "description": "%configuration.appearance%",
+          "properties": {
+            "theme": {
+              "type": "string",
+              "enum": [
+                "vscode",
+                "paper",
+                "sepia",
+                "eye",
+                "night",
+                "custom"
+              ]
+            },
+            "customBackground": {
+              "type": "string"
+            },
+            "customForeground": {
+              "type": "string"
+            },
+            "fontFamily": {
+              "type": "string",
+              "enum": [
+                "system",
+                "serif",
+                "sans",
+                "mono",
+                "custom"
+              ]
+            },
+            "customFontFamily": {
+              "type": "string"
+            },
+            "fontSize": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 48
+            },
+            "lineHeight": {
+              "type": "number",
+              "minimum": 1.2,
+              "maximum": 2.6
+            },
+            "letterSpacing": {
+              "type": "number",
+              "minimum": -0.05,
+              "maximum": 0.3
+            },
+            "paragraphSpacing": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "readingWidth": {
+              "type": "number",
+              "minimum": 320,
+              "maximum": 1400
+            },
+            "pageMargin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 120
+            },
+            "textAlign": {
+              "type": "string",
+              "enum": [
+                "start",
+                "justify",
+                "center",
+                "left",
+                "right"
+              ]
+            }
+          }
+        },
+        "fishpane.navigation": {
+          "type": "object",
+          "default": {
+            "wheel": true,
+            "wheelDirection": "down",
+            "wheelThreshold": 80,
+            "wheelCooldownMs": 220,
+            "clickZones": true
+          },
+          "description": "%configuration.navigation%",
+          "properties": {
+            "wheel": {
+              "type": "boolean"
+            },
+            "wheelDirection": {
+              "type": "string",
+              "enum": [
+                "down",
+                "up"
+              ]
+            },
+            "wheelThreshold": {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 400
+            },
+            "wheelCooldownMs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "clickZones": {
+              "type": "boolean"
+            }
+          }
+        },
+        "fishpane.txtChapterPattern": {
+          "type": "string",
+          "default": "",
+          "description": "%configuration.txtChapterPattern%"
+        },
+        "fishpane.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "zh-CN",
+            "en"
+          ],
+          "default": "auto",
+          "description": "%configuration.language%"
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "fishpane.toggleDive",
+        "key": "alt+shift+h",
+        "when": "!terminalFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:extension": "node esbuild.mjs",
+    "build:webview": "vite build",
+    "watch:extension": "node esbuild.mjs --watch",
+    "watch:webview": "vite build --watch",
+    "dev:webview": "vite --open /dev.html",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.webview.json --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:integration": "node scripts/build.mjs && node scripts/build-integration-tests.mjs && vscode-test --config .vscode-test.mjs",
+    "package": "node scripts/build.mjs && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2",
+    "foliate-js": "^1.0.1",
+    "markdown-it": "^15.2.1",
+    "pdfjs-dist": "^6.5.438",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.88.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light dark;
+  --fp-bg: var(--vscode-editor-background);
+  --fp-fg: var(--vscode-editor-foreground);
+  --fp-surface: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --fp-border: var(--vscode-widget-border, var(--vscode-panel-border, transparent));
+  --fp-muted: var(--vscode-descriptionForeground);
+  --fp-accent: var(--vscode-textLink-foreground);
+  --fp-font-family: var(--vscode-font-family);
+  --fp-font-size: 18px;
+  --fp-line-height: 1.8;
+  --fp-letter-spacing: 0em;
+  --fp-paragraph-spacing: 0.8em;
+  --fp-reading-width: 760px;
+  --fp-page-margin: 24px;
+  --fp-text-align: start;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--fp-bg);
+  color: var(--fp-fg);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size, 13px);
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}

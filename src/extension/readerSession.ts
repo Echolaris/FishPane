@@ -1,0 +1,364 @@
+import * as path from 'node:path'
+import * as vscode from 'vscode'
+import type { BookDescriptor, BookLocation } from '../shared/bookTypes'
+import { isValidLocation } from '../shared/bookTypes'
+import { viewTypeForFormat } from '../shared/format'
+import type { HostCommand, HostToWebview, Surface } from '../shared/protocol'
+import { PROTOCOL_VERSION } from '../shared/protocol'
+import { describeBook } from './books/scan'
+import { ProgressStore } from './storage/progressStore'
+import { SettingsStore } from './storage/settingsStore'
+import { normalizeProgress } from '../shared/progress'
+import { StateStore } from './storage/stateStore'
+import { webviewRoot } from './webviewHtml'
+
+export interface ReaderSession {
+  readonly id: string
+  readonly surface: Surface
+  readonly webview: vscode.Webview
+  readonly ready: boolean
+  readonly book?: BookDescriptor
+}
+
+interface ManagedSession {
+  id: string
+  surface: Surface
+  webview: vscode.Webview
+  ready: boolean
+  book?: BookDescriptor
+  disposed: boolean
+  roots: Map<string, vscode.Uri>
+}
+
+const INVOKABLE_COMMANDS: Record<string, string> = {
+  openFile: 'fishpane.openFile',
+  addFile: 'fishpane.addFile',
+  addLibraryFolder: 'fishpane.addLibraryFolder',
+}
+
+export class SessionManager {
+  private readonly sessions = new Map<string, ManagedSession>()
+  private activeSessionId: string | undefined
+  private pendingSidebarBook: BookDescriptor | undefined
+  private nextSessionId = 1
+
+  onBooksChanged?: () => void
+  onProgressChanged?: () => void
+
+  constructor(
+    private readonly extensionUri: vscode.Uri,
+    private readonly settings: SettingsStore,
+    private readonly progress: ProgressStore,
+    private readonly state: StateStore,
+    private readonly output: vscode.OutputChannel,
+  ) {}
+
+  getInitialResourceRoots(): vscode.Uri[] {
+    const roots = new Map<string, vscode.Uri>()
+    const add = (uri: vscode.Uri): void => {
+      roots.set(uri.toString(), uri)
+    }
+    add(webviewRoot(this.extensionUri))
+    for (const folder of this.settings.getLibraryFolders()) add(vscode.Uri.file(folder))
+    return [...roots.values()]
+  }
+
+  registerWebview(webview: vscode.Webview, surface: Surface): ReaderSession {
+    const session: ManagedSession = {
+      id: `session-${this.nextSessionId++}`,
+      surface,
+      webview,
+      ready: false,
+      disposed: false,
+      roots: new Map(this.getInitialResourceRoots().map((uri) => [uri.toString(), uri])),
+    }
+    this.sessions.set(session.id, session)
+    return session
+  }
+
+  unregisterSession(session: ReaderSession): void {
+    const managed = this.sessions.get(session.id)
+    if (!managed) return
+    managed.disposed = true
+    this.sessions.delete(session.id)
+    if (this.activeSessionId === session.id) this.activeSessionId = undefined
+  }
+
+  dispose(): void {
+    for (const session of this.sessions.values()) session.disposed = true
+    this.sessions.clear()
+    this.pendingSidebarBook = undefined
+    this.activeSessionId = undefined
+  }
+
+  setActive(session: ReaderSession): void {
+    const managed = this.sessions.get(session.id)
+    if (!managed || managed.disposed) return
+    this.activeSessionId = managed.id
+  }
+
+  private extendRoots(session: ManagedSession, additions: vscode.Uri[]): void {
+    let changed = false
+    for (const uri of additions) {
+      const key = uri.toString()
+      if (!session.roots.has(key)) {
+        session.roots.set(key, uri)
+        changed = true
+      }
+    }
+    if (!changed) return
+    session.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [...session.roots.values()],
+    }
+  }
+
+  private post(session: ManagedSession, message: HostToWebview): void {
+    if (session.disposed) return
+    Promise.resolve(session.webview.postMessage(message)).catch((error: unknown) => {
+      this.log('postMessage failed', error)
+    })
+  }
+
+  private log(context: string, error: unknown): void {
+    const detail = error instanceof Error ? error.message : String(error)
+    this.output.appendLine(`[session] ${context}: ${detail}`)
+  }
+
+  async handleWebviewMessage(session: ReaderSession, raw: unknown): Promise<void> {
+    const managed = this.sessions.get(session.id)
+    if (!managed || managed.disposed) return
+    if (!raw || typeof raw !== 'object') return
+    const message = raw as Record<string, unknown>
+    try {
+      switch (message.type) {
+        case 'ready':
+          await this.handleReady(managed)
+          return
+        case 'focus':
+          this.activeSessionId = managed.id
+          return
+        case 'save-progress': {
+          const book = managed.book
+          if (!book || message.bookId !== book.id) return
+          if (!isValidLocation(message.location)) return
+          const location = normalizeProgress(message.location)
+          if (!location) return
+          const changed = await this.progress.set(book.id, location)
+          if (!changed) return
+          this.onProgressChanged?.()
+          this.broadcastProgress(book.id, location, managed.id)
+          return
+        }
+        case 'set-appearance-overrides': {
+          const book = managed.book
+          if (!book || message.bookId !== book.id) return
+          await this.settings.setOverrides(book.id, message.overrides)
+          this.broadcastAppearance(book.id)
+          return
+        }
+        case 'set-encoding': {
+          const book = managed.book
+          if (!book || message.bookId !== book.id || typeof message.encoding !== 'string') return
+          await this.settings.setEncoding(book.id, message.encoding.slice(0, 64))
+          return
+        }
+        case 'set-flow': {
+          const book = managed.book
+          if (!book || message.bookId !== book.id) return
+          if (message.flow !== 'paginated' && message.flow !== 'scrolled') return
+          await this.settings.setFlow(book.id, message.flow)
+          return
+        }
+        case 'open-in': {
+          const book = managed.book
+          if (!book) return
+          if (message.target === 'editor') await this.openInEditor(book)
+          else if (message.target === 'sidebar') await this.openInSidebar(book)
+          return
+        }
+        case 'invoke-command': {
+          if (typeof message.command !== 'string') return
+          const command = INVOKABLE_COMMANDS[message.command]
+          if (command) await vscode.commands.executeCommand(command)
+          return
+        }
+        case 'open-external': {
+          if (typeof message.url !== 'string') return
+          let parsed: URL
+          try {
+            parsed = new URL(message.url)
+          } catch {
+            return
+          }
+          if (!['http:', 'https:', 'mailto:'].includes(parsed.protocol)) return
+          await vscode.env.openExternal(vscode.Uri.parse(parsed.toString()))
+          return
+        }
+        default:
+          return
+      }
+    } catch (error) {
+      this.log(`message ${String(message.type)} failed`, error)
+    }
+  }
+
+  private async handleReady(session: ManagedSession): Promise<void> {
+    session.ready = true
+    this.sendInit(session)
+    await this.restoreBook(session)
+  }
+
+  private sendInit(session: ManagedSession): void {
+    const bookId = session.book?.id ?? null
+    this.post(session, {
+      type: 'init',
+      version: PROTOCOL_VERSION,
+      sessionId: session.id,
+      surface: session.surface,
+      language: this.settings.getLanguage(),
+      appearance: this.settings.getGlobalAppearance(),
+      overrides: bookId ? this.settings.getOverrides(bookId) : {},
+      navigation: this.settings.getNavigation(),
+    })
+  }
+
+  private async restoreBook(session: ManagedSession): Promise<void> {
+    if (session.book) {
+      this.sendOpenBook(session, session.book)
+      return
+    }
+    if (session.surface !== 'sidebar') return
+    let book: BookDescriptor | undefined
+    if (this.pendingSidebarBook) {
+      book = this.pendingSidebarBook
+      this.pendingSidebarBook = undefined
+    } else {
+      const lastUri = this.state.getLastSidebarBook()
+      if (lastUri) {
+        try {
+          book = await describeBook(vscode.Uri.parse(lastUri).fsPath)
+        } catch {
+          book = undefined
+        }
+        if (!book) await this.state.clearLastSidebarBook()
+      }
+    }
+    if (!book) return
+    if (session.disposed || this.sessions.get(session.id) !== session) return
+    if (session.book) return
+    this.setBook(session, book)
+  }
+
+  setBook(session: ReaderSession, book: BookDescriptor): void {
+    const managed = this.sessions.get(session.id)
+    if (!managed || managed.disposed) return
+    managed.book = book
+    this.extendRoots(managed, [
+      vscode.Uri.file(path.dirname(book.path)),
+      ...this.settings.getLibraryFolders().map((folder) => vscode.Uri.file(folder)),
+    ])
+    void this.state.addRecent(book.uri).catch((error: unknown) => this.log('addRecent failed', error))
+    if (managed.surface === 'sidebar') {
+      void this.state.setLastSidebarBook(book.uri).catch((error: unknown) => this.log('save last book failed', error))
+    }
+    if (managed.ready) this.sendOpenBook(managed, book)
+  }
+
+  private sendOpenBook(session: ManagedSession, book: BookDescriptor): void {
+    this.extendRoots(session, [
+      vscode.Uri.file(path.dirname(book.path)),
+      ...this.settings.getLibraryFolders().map((folder) => vscode.Uri.file(folder)),
+    ])
+    const resourceUri = session.webview.asWebviewUri(vscode.Uri.file(book.path)).toString()
+    this.post(session, {
+      type: 'open-book',
+      book,
+      resourceUri,
+      initialLocation: this.progress.getLocation(book.id),
+      encoding: this.settings.getEncoding(book.id),
+      chapterPattern: this.settings.getChapterPattern(),
+      flow: this.settings.getFlow(book.id),
+    })
+    this.sendAppearance(session)
+  }
+
+  private sendAppearance(session: ManagedSession): void {
+    const bookId = session.book?.id ?? null
+    this.post(session, {
+      type: 'appearance-updated',
+      bookId,
+      globalAppearance: this.settings.getGlobalAppearance(),
+      overrides: bookId ? this.settings.getOverrides(bookId) : {},
+    })
+  }
+
+  private broadcastAppearance(bookId?: string): void {
+    for (const session of this.sessions.values()) {
+      if (session.disposed) continue
+      if (bookId && session.book?.id !== bookId) continue
+      this.sendAppearance(session)
+    }
+  }
+
+  private broadcastProgress(bookId: string, location: BookLocation, sourceSessionId: string): void {
+    for (const session of this.sessions.values()) {
+      if (session.disposed || session.id === sourceSessionId) continue
+      if (session.book?.id !== bookId) continue
+      this.post(session, {
+        type: 'progress-updated',
+        bookId,
+        location,
+        sourceSessionId,
+      })
+    }
+  }
+
+  refreshFromConfiguration(): void {
+    const navigation = this.settings.getNavigation()
+    const language = this.settings.getLanguage()
+    for (const session of this.sessions.values()) {
+      if (session.disposed) continue
+      this.post(session, { type: 'navigation-updated', navigation })
+      this.post(session, { type: 'locale-updated', language })
+      this.sendAppearance(session)
+    }
+  }
+
+  private async focusSidebarView(): Promise<void> {
+    try {
+      await vscode.commands.executeCommand('fishpane.reader.focus')
+    } catch (error) {
+      this.log('focus sidebar failed', error)
+    }
+  }
+
+  async focusSidebarReader(): Promise<void> {
+    await this.focusSidebarView()
+  }
+
+  async openInSidebar(book: BookDescriptor): Promise<void> {
+    const sidebar = [...this.sessions.values()].find((session) => session.surface === 'sidebar' && !session.disposed)
+    if (!sidebar) {
+      this.pendingSidebarBook = book
+      await this.focusSidebarView()
+      return
+    }
+    this.setBook(sidebar, book)
+    await this.focusSidebarView()
+  }
+
+  async openInEditor(book: BookDescriptor): Promise<void> {
+    await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(book.path), viewTypeForFormat(book.format))
+  }
+
+  handleCommand(command: HostCommand): void {
+    const active = this.activeSessionId ? this.sessions.get(this.activeSessionId) : undefined
+    const target =
+      active && !active.disposed && active.ready
+        ? active
+        : [...this.sessions.values()].find((session) => session.ready && !session.disposed && session.book)
+    if (!target) return
+    this.post(target, { type: 'command', command })
+  }
+}
