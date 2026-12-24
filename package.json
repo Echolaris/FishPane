@@ -6,6 +6,14 @@
   "version": "0.1.0",
   "license": "MIT",
   "icon": "resources/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/logic3body/FishPane.git"
+  },
+  "bugs": {
+    "url": "https://github.com/logic3body/FishPane/issues"
+  },
+  "homepage": "https://github.com/logic3body/FishPane#readme",
   "engines": {
     "vscode": "^1.88.0"
   },
@@ -296,7 +304,7 @@
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:integration": "node scripts/build.mjs && node scripts/build-integration-tests.mjs && vscode-test --config .vscode-test.mjs",
-    "package": "node scripts/build.mjs && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
+    "package": "node scripts/build.mjs && vsce package --no-dependencies --no-rewrite-relative-links"
   },
   "dependencies": {
     "dompurify": "^3.5.2",

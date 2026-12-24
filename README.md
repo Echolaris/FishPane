@@ -26,7 +26,7 @@ It scans local library folders, manages your books, remembers reading progress a
 Key features:
 
 - **Bookshelf**: a drawer in the footer bar for scanning library folders, adding books, viewing progress, removing books, and detecting/relocating missing files.
-- **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex; decoding and parsing run in a Web Worker, the first page appears immediately, and long texts load in chunks on demand with a scrolled default for very large files.
+- **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex; decoding and parsing run in a Web Worker, the first page appears immediately, and long texts load in chunks on demand; paginated is the default and scrolled is available under Appearance → Layout.
 - **Markdown**: GFM rendering with sanitization, heading table of contents, tables, task lists, code blocks, local images and lightbox.
 - **EPUB**: foliate-js rendering, CFI position restore, table of contents, internal links, image lightbox, appearance overrides and explicit DRM/encrypted-book errors.
 - **Reading UX**: paginated/scrolled layout, TOC drawer with filtering and current-chapter highlight, full-text search (`Ctrl+F`), bookmarks, continue reading, draggable progress bar (overall percentage and chapter percentage can be toggled separately), back/forward history, image lightbox, dive mode (switches the sidebar to Explorer) and shortcut help.
@@ -40,7 +40,7 @@ Key features:
 
 **入口与进度**
 
-- 活动栏的 FishPane 容器只有“阅读”一个视图，占满侧边栏高度；书架不再作为常驻视图，而是从页脚的书架按钮（或空状态里的“书架”链接）打开抽屉，选中书籍后自动关闭。
+- 活动栏的 FishPane 容器只有一个阅读视图（侧边栏标题显示为 FishPane），占满侧边栏高度；书架不再作为常驻视图，而是从页脚的书架按钮（或空状态里的“书架”链接）打开抽屉，选中书籍后自动关闭。
 - 打开书籍：在书架抽屉中点击条目、在资源管理器右键支持的文件选择“在侧边栏打开”，或使用命令 `FishPane: Open in Sidebar` / `Open File...`。
 - 每本书的阅读位置、外观覆盖、TXT 编码和分页/滚动模式保存在 VS Code `globalState`，重新打开自动恢复。
 - 支持 EPUB、TXT 和 Markdown 三种格式；文件仍可照常在 VS Code 编辑器中打开和编辑。
@@ -73,10 +73,10 @@ Key features:
 
 **阅读体验**
 
-- 分页模式（CSS 多列 + 平移）和滚动模式在“外观 → 布局”标签页中切换，按书记住选择；工具栏不提供该开关。
+- 分页模式（CSS 多列 + 平移）和滚动模式在“外观 → 布局”标签页中切换，按书记住选择；页眉不提供该开关。
 - 目录抽屉支持关键词过滤、当前章节高亮和点击跳转；`Esc` 或点击遮罩关闭。关闭任何浮层后焦点回到阅读区，键盘翻页立即可用。
 - 正文搜索：`Ctrl+F` 或页眉搜索按钮打开搜索面板，支持 TXT/MD/EPUB 全文搜索（最多返回 200 条）、结果摘要高亮、↑/↓ 或 Enter/Shift+Enter 切换并自动跳转到对应位置；关闭后清除 EPUB 搜索高亮。
-- 底部进度条显示当前章节、全局百分比和本章百分比；全局百分比和本章百分比可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
+- 页脚进度区显示当前章节、全局百分比和本章百分比；全局百分比和本章百分比可在“外观 → 进度显示”中分别开关（支持按书覆盖），进度条可拖动跨章节跳转。EPUB 的本章百分比按 TOC 对应章节在全书中的位置计算。
 - 书签：书签抽屉可添加当前位置、按章节/百分比显示书签、点击跳转和删除；书签随书保存在 VS Code 全局状态中，重新定位书籍时自动迁移。
 - 跳转历史支持后退/前进；图片灯箱支持点击遮罩或 `Esc` 关闭。
 - 空状态显示最近阅读列表，可一键继续上次阅读位置。
@@ -149,7 +149,7 @@ Key features:
 
 **Entry points & progress**
 
-- The FishPane container in the Activity Bar contains only the "Reader" view and uses the full sidebar height. The bookshelf is a drawer opened from the footer bar (or the "Bookshelf" link in the empty state) and closes after a book is picked.
+- The FishPane container in the Activity Bar contains a single reader view (titled "FishPane") and uses the full sidebar height. The bookshelf is a drawer opened from the footer bar (or the "Bookshelf" link in the empty state) and closes after a book is picked.
 - Open a book from the bookshelf drawer, by right-clicking a supported file in Explorer and choosing "Open in Sidebar", or via `FishPane: Open in Sidebar` / `Open File...`.
 - Reading position, appearance overrides, TXT encoding and flow mode are stored per book in VS Code `globalState` and restored on reopen.
 - Supports EPUB, TXT and Markdown; files remain available to open and edit in VS Code's normal editors.
@@ -182,10 +182,10 @@ Key features:
 
 **Reading UX**
 
-- Paginated (CSS columns + transform) and scrolled layouts, switchable under Appearance → Layout and remembered per book; the header no longer carries a layout toggle.
+- Paginated (CSS columns + transform) and scrolled layouts, switchable under Appearance → Layout and remembered per book.
 - TOC drawer with filtering, current-chapter highlight and click-to-jump; closes with `Esc` or backdrop click. Closing any overlay returns focus to the reading area so keyboard paging works immediately.
 - Full-text search: `Ctrl+F` or the header search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match; EPUB search marks are cleared on close.
-- The bottom progress bar shows the current chapter, overall percentage and chapter percentage; the two percentages can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
+- The footer progress area shows the current chapter, overall percentage and chapter percentage; the two percentages can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
 - Bookmarks: a bookmarks drawer adds the current position, shows chapter/percentage labels, jumps to and deletes bookmarks; bookmarks are stored per book in VS Code global state and migrate when a book is relocated.
 - Jump history back/forward; image lightbox closes via backdrop or `Esc`.
 - The empty state shows a recent-reading list to resume the last position in one click.
@@ -244,6 +244,13 @@ Key features:
 
 - Reads only local files you open or that live in configured library folders.
 - Makes no network requests, collects no telemetry and never modifies book files; temporary object URLs are cleaned up when a book closes.
+
+## 安装与使用 / Installation
+
+- **要求**：VS Code 1.88 或更高版本。
+- **从 Marketplace 安装**（发布后）：在 VS Code 扩展面板搜索 **FishPane Reader**。
+- **手动安装**：运行 `corepack pnpm package` 生成 `fishpane-0.1.0.vsix`，在扩展面板右上角“…”选择“从 VSIX 安装...”，或执行 `code --install-extension fishpane-0.1.0.vsix`。
+- **开始阅读**：点击活动栏的 FishPane 图标，在空状态点“打开文件”，或通过页脚书架按钮添加书库目录 / 书籍；文献也可以在资源管理器里右键“在侧边栏打开”。
 
 ## 开源协议 / License
 
