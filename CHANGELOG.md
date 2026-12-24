@@ -11,6 +11,9 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Appearance: added open-source font names (LXGW WenKai, Source Han/Noto Serif & Sans SC,
+  Sarasa Mono SC, JetBrains Mono, Fira Code) to the preset fallback stacks and documented them
+  in the README as recommended fonts.
 - Appearance: added built-in Kai (楷体) and FangSong (仿宋) font presets, relabeled the serif/sans
   presets as Song/Hei, and added an installed-font picker that lists fonts available on the
   user's computer (with search and manual family-name fallback).

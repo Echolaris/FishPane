@@ -73,11 +73,11 @@ export const FONT_STACKS: Record<Exclude<FontFamilyId, 'custom'>, string> = {
   system:
     'var(--vscode-font-family), -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif',
   serif:
-    '"Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, STSong, Georgia, serif',
-  sans: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif',
-  kai: '"Kaiti SC", STKaiti, KaiTi, "LXGW WenKai", "AR PL UKai CN", "Noto Serif CJK SC", serif',
+    '"Source Han Serif SC", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", SimSun, STSong, Georgia, serif',
+  sans: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", "Noto Sans CJK SC", "Segoe UI", sans-serif',
+  kai: '"LXGW WenKai", "LXGW WenKai Screen", "Kaiti SC", STKaiti, KaiTi, "AR PL UKai CN", "Noto Serif CJK SC", serif',
   fangsong: '"STFangsong", FangSong, "FangSong_GB2312", "Songti SC", SimSun, serif',
-  mono: 'var(--vscode-editor-font-family), "Cascadia Mono", Consolas, "PingFang SC", "Microsoft YaHei", monospace',
+  mono: 'var(--vscode-editor-font-family, "Cascadia Mono"), "JetBrains Mono", "Fira Code", "Sarasa Mono SC", Consolas, "PingFang SC", "Microsoft YaHei", monospace',
 }
 
 export interface ThemeColors {

@@ -84,6 +84,12 @@ Key features:
 - 排版：内置默认、宋体（衬线）、黑体（无衬线）、楷体、仿宋、等宽六种字体预设，另有“本机已安装字体”选项：点击“读取本机字体”后可按名称筛选并选择当前电脑已安装的字体，也支持直接输入字体名；字号 10–48，行高 1.2–2.6，字距 -0.05–0.3em，段距 0–3em，阅读宽度 320–1400，页边距 0–120，对齐方式 start/justify/center/left/right。
 - 每项可设为按书覆盖或跟随全局；覆盖值防抖写入并跨重开保留；提供恢复默认。
 
+**推荐开源字体**
+
+- 默认设置使用 VS Code 界面字体（`--vscode-font-family`，通常即系统默认 UI 字体），中文回退依次为苹方、微软雅黑、Noto Sans CJK SC 等。
+- 内置预设已把以下开源字体加入回退栈，安装后会自动优先使用：霞鹜文楷 / LXGW WenKai（楷体，OFL 1.1）、思源宋体 / Noto Serif SC（宋体，OFL 1.1）、思源黑体 / Noto Sans SC（黑体，OFL 1.1）、更纱黑体 / Sarasa Mono SC（等宽，OFL 1.1）、JetBrains Mono / Fira Code（英文等宽，OFL 1.1）。
+- 这些字体没有打包进扩展；可以从各自项目主页下载安装，然后在“外观 → 字体 → 本机已安装字体”中读取并选择，或在对应预设下自动生效。
+
 **导航与快捷键**
 
 | 操作 | 输入 |
@@ -178,6 +184,12 @@ Key features:
 - Themes: follow VS Code, Paper, Sepia, Eye-care, Night, or custom foreground/background.
 - Typography: six built-in presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus an "Installed font" option that loads fonts installed on your computer for search and selection (or type a family name directly); size 10–48, line height 1.2–2.6, letter spacing -0.05–0.3em, paragraph spacing 0–3em, reading width 320–1400, page margin 0–120, alignment start/justify/center/left/right.
 - Each field can follow the global setting or override per book; overrides are debounced, persisted and survive restarts; reset-to-default is available.
+
+**Recommended open-source fonts**
+
+- The default setting uses the VS Code interface font (`--vscode-font-family`, normally the system UI font), with PingFang, Microsoft YaHei and Noto Sans CJK SC as CJK fallbacks.
+- The built-in presets already list these open-source fonts in their fallback stacks: LXGW WenKai (Kai, OFL 1.1), Source Han Serif / Noto Serif SC (serif, OFL 1.1), Source Han Sans / Noto Sans SC (sans, OFL 1.1), Sarasa Mono SC (monospace, OFL 1.1), JetBrains Mono / Fira Code (Latin monospace, OFL 1.1).
+- None of these font files are bundled; install them from their project pages, then load and choose them under "Appearance → Font → Installed font", or let the matching preset pick them up automatically.
 
 **Navigation & keyboard**
 
