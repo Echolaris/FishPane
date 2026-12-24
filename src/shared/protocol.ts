@@ -31,7 +31,6 @@ export type HostToWebview =
       encoding?: string
       chapterPattern?: string
       flow: FlowMode
-      flowStored?: boolean
       bookmarks?: BookmarkEntry[]
     }
   | { type: 'close-book' }

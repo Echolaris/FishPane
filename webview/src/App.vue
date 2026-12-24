@@ -55,7 +55,6 @@ const initialLocation = ref<BookLocation | undefined>(undefined)
 const encoding = ref('auto')
 const chapterPattern = ref('')
 const flow = ref<FlowMode>('paginated')
-const LONG_TEXT_BLOCKS = 5000
 const documentModel = ref<FlowDocument | undefined>(undefined)
 const documentKey = ref(0)
 const engineKey = ref(0)
@@ -96,7 +95,6 @@ const flowRef = ref<FlowReaderHandle>()
 let disposeMessageListener: (() => void) | undefined
 let loadToken = 0
 let flowSession: FlowDocumentSession | undefined
-let flowExplicit = false
 let searchTimer: number | undefined
 let searchToken = 0
 const MAX_SEARCH_RESULTS = 200
@@ -403,7 +401,6 @@ function toggleFlow(): void {
 function setFlow(next: FlowMode): void {
   const currentBook = book.value
   if (!currentBook) return
-  flowExplicit = true
   flow.value = next
   postToHost({ type: 'set-flow', bookId: currentBook.id, flow: next })
 }
@@ -519,8 +516,6 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
       }
       flowSession = session
       const loaded = session.document
-      const totalBlocks = loaded.totalBlocks ?? loaded.blocks.length
-      if (!flowExplicit && totalBlocks > LONG_TEXT_BLOCKS) flow.value = 'scrolled'
       documentModel.value = loaded
       documentKey.value += 1
       loading.value = false
@@ -562,7 +557,6 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   encoding.value = message.encoding ?? 'auto'
   chapterPattern.value = message.chapterPattern ?? ''
   flow.value = message.flow ?? 'paginated'
-  flowExplicit = message.flowStored === true
   bookmarks.value = Array.isArray(message.bookmarks) ? [...message.bookmarks] : []
   disposeFlowSession()
   documentModel.value = undefined
@@ -588,7 +582,6 @@ function handleCloseBook(): void {
   clearTimers()
   loadToken += 1
   disposeFlowSession()
-  flowExplicit = false
   book.value = undefined
   bookmarks.value = []
   resourceUri.value = ''

@@ -15,9 +15,9 @@
   highlighted excerpts and next/previous navigation.
 - Added per-book bookmarks with a drawer to add, jump to and remove saved positions.
 - Added a recent-reading list in the empty state for resuming the last book quickly.
-- Progress bar shows overall percentage, chapter percentage and page number, each with its own
-  toggle under Appearance → Progress display. Scrolled mode now shows an estimated page number,
-  and EPUB chapter percentage is derived from its TOC section ranges.
+- Progress bar shows overall percentage, chapter percentage and page number (paginated mode
+  only), each with its own toggle under Appearance → Progress display; EPUB chapter percentage
+  is derived from its TOC section ranges.
 - Localized extension host dialogs and messages (open/add/relocate/remove book, library folder).
 - Dive mode: `Esc` / the toolbar eye button / `Alt+Shift+H` now switch the sidebar to
   Explorer instead of showing a blank overlay; `Alt+Shift+H` or the FishPane activity-bar icon
@@ -34,8 +34,7 @@
   presets as Song/Hei, and added an installed-font picker that lists fonts available on the
   user's computer (with search and manual family-name fallback).
 - Long TXT files open faster: decoding and chapter parsing now run in a Web Worker, the first
-  240 blocks render before the rest is parsed, and further blocks load on demand; TXT files over
-  5000 lines default to scrolled mode (still switchable to paginated).
+  240 blocks render before the rest is parsed, and further blocks load on demand.
 - Bookshelf: "Remove from Bookshelf" is available for every book (including books found in
   scanned library folders) and hides the book from the shelf while clearing its progress and
   per-book settings; adding the book again restores it. The command palette entry now shows a
