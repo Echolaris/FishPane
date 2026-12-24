@@ -4,7 +4,7 @@
     {
       "label": "fishpane: build",
       "type": "shell",
-      "command": "pnpm build",
+      "command": "corepack pnpm build",
       "problemMatcher": ["$tsc"]
     }
   ]

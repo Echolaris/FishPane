@@ -77,12 +77,6 @@ export class CommandController {
     await this.manager.openInSidebar(book)
   }
 
-  async openInEditor(arg?: unknown): Promise<void> {
-    const book = await this.resolveBook(arg)
-    if (!book) return
-    await this.manager.openInEditor(book)
-  }
-
   async openFile(): Promise<void> {
     await this.openInSidebar()
   }
@@ -199,7 +193,6 @@ export class CommandController {
       register('fishpane.removeBook', (arg) => this.removeBook(arg)),
       register('fishpane.relocateBook', (arg) => this.relocateBook(arg)),
       register('fishpane.openInSidebar', (arg) => this.openInSidebar(arg)),
-      register('fishpane.openInEditor', (arg) => this.openInEditor(arg)),
       register('fishpane.focusReader', () => this.manager.focusSidebarReader()),
       register('fishpane.nextPage', () => this.manager.handleCommand('next')),
       register('fishpane.previousPage', () => this.manager.handleCommand('prev')),

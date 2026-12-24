@@ -430,14 +430,6 @@ async function seekFraction(fraction: number): Promise<void> {
   await jumpToAnchor(target, true)
 }
 
-async function applyLocation(location: BookLocation): Promise<void> {
-  if (location.type !== 'text') return
-  const normalized = normalizeTextAnchor(location, allBlocks.value)
-  if (!normalized) return
-  lastLocation.value = normalized
-  await relayout(normalized)
-}
-
 async function goBack(): Promise<void> {
   if (historyPos <= 0) return
   historyPos -= 1
@@ -612,7 +604,6 @@ defineExpose({
   prevPage,
   goToHref,
   seekFraction,
-  applyLocation,
   goBack,
   goForward,
 })

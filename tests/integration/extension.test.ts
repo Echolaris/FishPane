@@ -9,7 +9,6 @@ const COMMANDS = [
   'fishpane.removeBook',
   'fishpane.relocateBook',
   'fishpane.openInSidebar',
-  'fishpane.openInEditor',
   'fishpane.focusReader',
   'fishpane.nextPage',
   'fishpane.previousPage',
@@ -31,7 +30,7 @@ describe('FishPane extension', () => {
     }
   })
 
-  it('contributes bookshelf, reader and custom editors', () => {
+  it('contributes bookshelf and reader views', () => {
     const extension = vscode.extensions.getExtension('fishpane.fishpane')
     assert.ok(extension)
     const pkg = extension.packageJSON as {
@@ -45,10 +44,7 @@ describe('FishPane extension', () => {
       views.map((view) => view.id),
       ['fishpane.books', 'fishpane.reader'],
     )
-    assert.deepStrictEqual(
-      pkg.contributes?.customEditors?.map((editor) => editor.viewType),
-      ['fishpane.epub', 'fishpane.pdf', 'fishpane.text'],
-    )
+    assert.strictEqual(pkg.contributes?.customEditors, undefined)
   })
 
   it('reads and updates FishPane configuration', async () => {

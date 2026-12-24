@@ -3,8 +3,6 @@ export type FishPaneErrorCode =
   | 'FILE_UNREADABLE'
   | 'EPUB_INVALID'
   | 'EPUB_DRM'
-  | 'PDF_INVALID'
-  | 'PDF_PASSWORD'
   | 'TXT_DECODE'
   | 'MD_RENDER'
   | 'BOOK_EMPTY'
@@ -25,14 +23,6 @@ export const ERROR_MESSAGES: Record<FishPaneErrorCode, { en: string; 'zh-CN': st
   EPUB_DRM: {
     en: 'This EPUB is encrypted or DRM-protected and cannot be opened.',
     'zh-CN': '这本书受加密或 DRM 保护，无法打开。',
-  },
-  PDF_INVALID: {
-    en: 'This PDF could not be parsed. It may be damaged.',
-    'zh-CN': '无法解析这个 PDF，文件可能损坏。',
-  },
-  PDF_PASSWORD: {
-    en: 'This PDF is password-protected and cannot be opened.',
-    'zh-CN': '这个 PDF 受密码保护，无法打开。',
   },
   TXT_DECODE: {
     en: 'This TXT file could not be decoded with the selected encoding.',

@@ -3,13 +3,26 @@
 ## 0.1.0
 
 - Initial release of FishPane Reader.
-- Read EPUB, PDF, TXT and Markdown books in a VS Code sidebar or custom editor.
+- Read EPUB, TXT and Markdown books in the FishPane sidebar view.
 - Bookshelf scanning, imported books, recent/last-book restore and reading progress.
 - Reflowed paginated/scrolled reading for TXT and Markdown with chapter detection,
   encoding switch, long-document progressive mounting, table of contents and search.
 - EPUB support through foliate-js with CFI position restore, table of contents,
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
-- PDF support through pdfjs-dist with worker rendering, outline navigation,
-  fit-width/fit-page/zoom controls, selectable text layer and lazy page rendering.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Bookshelf: only manually imported books offer "Remove from Bookshelf"; books found in
+  scanned library folders no longer show a remove action that had no effect.
+- Fixed paginated reading leaking fragments of adjacent page columns into the left and right
+  padding; columns are now clipped to the reading area.
+- Removed the custom-editor reading surface and multi-view progress sync. Keeping the same book
+  open in both the editor and the sidebar could make the sidebar jump pages and fight over
+  progress; FishPane is now sidebar-only. `Open in Editor` and the custom editor providers are
+  gone; open books from the bookshelf, Explorer context menu, or `Open in Sidebar`.
+- Fixed the bookshelf "Add Library Folder" title button showing no icon (invalid codicon
+  `folder-add` replaced with `new-folder`).
+- Fixed table-of-contents entries overlapping when a book has many chapters (TOC items no longer
+  shrink inside the scrolling list).
+- PDF is intentionally not supported: it is a fixed-layout format that does not fit the narrow
+  sidebar, and VS Code's built-in PDF viewer already covers editor-tab reading; omitting pdf.js
+  also keeps the extension lightweight. See README "Why no PDF support?".

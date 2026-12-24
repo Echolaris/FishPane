@@ -1,6 +1,5 @@
 import * as vscode from 'vscode'
 import { BookshelfProvider } from './providers/bookshelfProvider'
-import { BookEditorProvider } from './providers/bookEditorProvider'
 import { CommandController } from './commands'
 import { SidebarReaderProvider } from './providers/sidebarReaderProvider'
 import { SessionManager } from './readerSession'
@@ -16,7 +15,6 @@ export function activate(context: vscode.ExtensionContext): void {
   const bookshelf = new BookshelfProvider(settings, state, progress)
   const manager = new SessionManager(context.extensionUri, settings, progress, state, output)
   const sidebarProvider = new SidebarReaderProvider(context.extensionUri, manager)
-  const editorProvider = new BookEditorProvider(context.extensionUri, manager, output)
   const controller = new CommandController(manager, bookshelf, settings, state, progress, output)
 
   manager.onProgressChanged = () => bookshelf.refresh(false)
@@ -27,9 +25,6 @@ export function activate(context: vscode.ExtensionContext): void {
     { dispose: () => manager.dispose() },
     vscode.window.registerWebviewViewProvider('fishpane.reader', sidebarProvider, webviewOptions),
     vscode.window.createTreeView('fishpane.books', { treeDataProvider: bookshelf }),
-    vscode.window.registerCustomEditorProvider('fishpane.epub', editorProvider, webviewOptions),
-    vscode.window.registerCustomEditorProvider('fishpane.pdf', editorProvider, webviewOptions),
-    vscode.window.registerCustomEditorProvider('fishpane.text', editorProvider, webviewOptions),
     ...controller.bind(),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration('fishpane')) return

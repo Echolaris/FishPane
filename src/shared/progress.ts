@@ -5,14 +5,6 @@ export function normalizeProgress(location: unknown): BookLocation | undefined {
   if (location.type === 'epub') {
     return { type: 'epub', cfi: location.cfi, fraction: Math.min(1, Math.max(0, location.fraction)) }
   }
-  if (location.type === 'pdf') {
-    return {
-      type: 'pdf',
-      page: Math.max(1, Math.round(location.page)),
-      offset: Math.min(1, Math.max(0, location.offset)),
-      fraction: Math.min(1, Math.max(0, location.fraction)),
-    }
-  }
   return {
     type: 'text',
     block: Math.max(0, Math.round(location.block)),

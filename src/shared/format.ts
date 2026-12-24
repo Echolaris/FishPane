@@ -2,7 +2,6 @@ import type { BookFormat } from './bookTypes'
 
 const EXTENSIONS: Record<string, BookFormat> = {
   '.epub': 'epub',
-  '.pdf': 'pdf',
   '.txt': 'txt',
   '.md': 'md',
   '.markdown': 'md',
@@ -20,9 +19,3 @@ export function isSupportedBookPath(filePath: string): boolean {
 }
 
 export const SUPPORTED_EXTENSIONS = Object.keys(EXTENSIONS)
-
-export function viewTypeForFormat(format: BookFormat): string {
-  if (format === 'epub') return 'fishpane.epub'
-  if (format === 'pdf') return 'fishpane.pdf'
-  return 'fishpane.text'
-}

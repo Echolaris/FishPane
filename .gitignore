@@ -5,3 +5,5 @@ dist/
 coverage/
 .vscode-test/
 .vscode-test-out/
+
+/test/

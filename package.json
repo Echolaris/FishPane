@@ -1,7 +1,7 @@
 {
   "name": "fishpane",
   "displayName": "FishPane Reader",
-  "description": "A lightweight, sidebar-first VS Code reader for EPUB, PDF, TXT and Markdown.",
+  "description": "A lightweight, sidebar-first VS Code reader for EPUB, TXT and Markdown.",
   "publisher": "fishpane",
   "version": "0.1.0",
   "license": "MIT",
@@ -16,7 +16,6 @@
     "reader",
     "ebook",
     "epub",
-    "pdf",
     "markdown",
     "sidebar",
     "moyu"
@@ -61,7 +60,7 @@
       {
         "command": "fishpane.addLibraryFolder",
         "title": "%command.addLibraryFolder%",
-        "icon": "$(folder-add)"
+        "icon": "$(new-folder)"
       },
       {
         "command": "fishpane.refreshBooks",
@@ -93,11 +92,6 @@
       {
         "command": "fishpane.toggleDive",
         "title": "%command.toggleDive%"
-      },
-      {
-        "command": "fishpane.openInEditor",
-        "title": "%command.openInEditor%",
-        "icon": "$(open-preview)"
       },
       {
         "command": "fishpane.openInSidebar",
@@ -138,32 +132,15 @@
       "explorer/context": [
         {
           "command": "fishpane.openInSidebar",
-          "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|pdf|txt|md|markdown)$/i",
-          "group": "navigation@1"
-        },
-        {
-          "command": "fishpane.openInEditor",
-          "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|pdf|txt|md|markdown)$/i",
-          "group": "navigation@2"
-        }
-      ],
-      "editor/title": [
-        {
-          "command": "fishpane.openInSidebar",
-          "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|pdf|txt|md|markdown)$/i",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|txt|md|markdown)$/i",
           "group": "navigation@1"
         }
       ],
       "view/item/context": [
         {
           "command": "fishpane.openInSidebar",
-          "when": "view == fishpane.books && viewItem == fishpane.book",
+          "when": "view == fishpane.books && viewItem =~ /^fishpane\\.book(\\.imported)?$/",
           "group": "inline@1"
-        },
-        {
-          "command": "fishpane.openInEditor",
-          "when": "view == fishpane.books && viewItem == fishpane.book",
-          "group": "inline@2"
         },
         {
           "command": "fishpane.relocateBook",
@@ -177,7 +154,7 @@
         },
         {
           "command": "fishpane.removeBook",
-          "when": "view == fishpane.books && viewItem == fishpane.book",
+          "when": "view == fishpane.books && viewItem == fishpane.book.imported",
           "group": "3_books@1"
         },
         {
@@ -187,44 +164,6 @@
         }
       ]
     },
-    "customEditors": [
-      {
-        "viewType": "fishpane.epub",
-        "displayName": "%editor.epub%",
-        "selector": [
-          {
-            "filenamePattern": "*.epub"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "fishpane.pdf",
-        "displayName": "%editor.pdf%",
-        "selector": [
-          {
-            "filenamePattern": "*.pdf"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "fishpane.text",
-        "displayName": "%editor.text%",
-        "selector": [
-          {
-            "filenamePattern": "*.txt"
-          },
-          {
-            "filenamePattern": "*.md"
-          },
-          {
-            "filenamePattern": "*.markdown"
-          }
-        ],
-        "priority": "option"
-      }
-    ],
     "configuration": {
       "title": "FishPane",
       "properties": {
@@ -404,7 +343,6 @@
     "dompurify": "^3.5.2",
     "foliate-js": "^1.0.1",
     "markdown-it": "^15.2.1",
-    "pdfjs-dist": "^6.5.438",
     "vue": "^3.5.48"
   },
   "devDependencies": {

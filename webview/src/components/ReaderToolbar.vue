@@ -27,7 +27,6 @@ const emit = defineEmits<{
   (event: 'update:moreOpen', open: boolean): void
   (event: 'back'): void
   (event: 'forward'): void
-  (event: 'open-in', target: 'editor' | 'sidebar'): void
   (event: 'set-encoding', encoding: string): void
   (event: 'shortcuts'): void
   (event: 'about'): void
@@ -148,13 +147,6 @@ function onEncodingChange(event: Event): void {
     <template v-if="moreOpen">
       <div class="fp-menu-backdrop" @click="closeMenu"></div>
       <div class="fp-menu" role="menu">
-        <button class="fp-menu-item" type="button" role="menuitem" @click="emit('open-in', 'editor'); closeMenu()">
-          {{ t('menu.openInEditor') }}
-        </button>
-        <button class="fp-menu-item" type="button" role="menuitem" @click="emit('open-in', 'sidebar'); closeMenu()">
-          {{ t('menu.openInSidebar') }}
-        </button>
-        <div v-if="isText" class="fp-menu-divider"></div>
         <label v-if="isText" class="fp-menu-field">
           <span>{{ t('menu.encoding') }}</span>
           <select ref="encodingSelect" :value="encoding || 'auto'" @change="onEncodingChange">
@@ -163,7 +155,7 @@ function onEncodingChange(event: Event): void {
             </option>
           </select>
         </label>
-        <div class="fp-menu-divider"></div>
+        <div v-if="isText" class="fp-menu-divider"></div>
         <button class="fp-menu-item" type="button" role="menuitem" @click="emit('shortcuts'); closeMenu()">
           {{ t('menu.shortcuts') }}
         </button>

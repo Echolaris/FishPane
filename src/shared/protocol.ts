@@ -3,7 +3,7 @@ import type { BookDescriptor, BookLocation, TocItem } from './bookTypes'
 
 export const PROTOCOL_VERSION = 1
 
-export type Surface = 'sidebar' | 'editor'
+export type Surface = 'sidebar'
 export type UiLanguage = 'zh-CN' | 'en'
 export type HostCommand =
   | 'next'
@@ -18,7 +18,6 @@ export type HostToWebview =
   | {
       type: 'init'
       version: number
-      sessionId: string
       surface: Surface
       language: UiLanguage
       appearance: AppearanceSettings
@@ -43,7 +42,6 @@ export type HostToWebview =
     }
   | { type: 'navigation-updated'; navigation: NavigationSettings }
   | { type: 'locale-updated'; language: UiLanguage }
-  | { type: 'progress-updated'; bookId: string; location: BookLocation; sourceSessionId: string }
   | { type: 'command'; command: HostCommand }
 
 export type WebviewToHost =
@@ -53,7 +51,6 @@ export type WebviewToHost =
   | { type: 'set-appearance-overrides'; bookId: string; overrides: Partial<AppearanceSettings> }
   | { type: 'set-encoding'; bookId: string; encoding: string }
   | { type: 'set-flow'; bookId: string; flow: FlowMode }
-  | { type: 'open-in'; target: 'editor' | 'sidebar' }
   | { type: 'invoke-command'; command: 'openFile' | 'addFile' | 'addLibraryFolder' }
   | { type: 'open-external'; url: string }
 

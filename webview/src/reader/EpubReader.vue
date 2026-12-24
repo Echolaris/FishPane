@@ -317,13 +317,6 @@ async function seekFraction(fraction: number): Promise<void> {
   await view.goToFraction(clampFraction(fraction))
 }
 
-async function applyLocation(location: BookLocation): Promise<void> {
-  if (!view || location.type !== 'epub' || !location.cfi) return
-  const resolved = view.resolveNavigation(location.cfi)
-  if (!resolved) return
-  await view.renderer?.goTo?.(resolved)
-}
-
 async function goBack(): Promise<void> {
   if (!view) return
   view.history.back()
@@ -378,7 +371,6 @@ defineExpose({
   prevPage,
   goToHref,
   seekFraction,
-  applyLocation,
   goBack,
   goForward,
 })

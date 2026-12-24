@@ -1,4 +1,4 @@
-export type BookFormat = 'epub' | 'pdf' | 'txt' | 'md'
+export type BookFormat = 'epub' | 'txt' | 'md'
 
 export interface BookDescriptor {
   id: string
@@ -20,7 +20,6 @@ export interface TocItem {
 
 export type BookLocation =
   | { type: 'epub'; cfi: string; fraction: number }
-  | { type: 'pdf'; page: number; offset: number; fraction: number }
   | { type: 'text'; block: number; offset: number; fraction: number }
 
 export interface BookProgress {
@@ -58,15 +57,6 @@ export function isValidLocation(value: unknown): value is BookLocation {
   if (typeof location.fraction !== 'number' || !Number.isFinite(location.fraction)) return false
   if (location.fraction < 0 || location.fraction > 1) return false
   if (location.type === 'epub') return typeof location.cfi === 'string'
-  if (location.type === 'pdf') {
-    return (
-      typeof location.page === 'number' &&
-      Number.isInteger(location.page) &&
-      location.page >= 1 &&
-      typeof location.offset === 'number' &&
-      Number.isFinite(location.offset)
-    )
-  }
   if (location.type === 'text') {
     return (
       typeof location.block === 'number' &&

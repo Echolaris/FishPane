@@ -2,7 +2,6 @@ import * as path from 'node:path'
 import * as vscode from 'vscode'
 import type { BookDescriptor, BookLocation } from '../shared/bookTypes'
 import { isValidLocation } from '../shared/bookTypes'
-import { viewTypeForFormat } from '../shared/format'
 import type { HostCommand, HostToWebview, Surface } from '../shared/protocol'
 import { PROTOCOL_VERSION } from '../shared/protocol'
 import { describeBook } from './books/scan'
@@ -147,7 +146,6 @@ export class SessionManager {
           const changed = await this.progress.set(book.id, location)
           if (!changed) return
           this.onProgressChanged?.()
-          this.broadcastProgress(book.id, location, managed.id)
           return
         }
         case 'set-appearance-overrides': {
@@ -168,13 +166,6 @@ export class SessionManager {
           if (!book || message.bookId !== book.id) return
           if (message.flow !== 'paginated' && message.flow !== 'scrolled') return
           await this.settings.setFlow(book.id, message.flow)
-          return
-        }
-        case 'open-in': {
-          const book = managed.book
-          if (!book) return
-          if (message.target === 'editor') await this.openInEditor(book)
-          else if (message.target === 'sidebar') await this.openInSidebar(book)
           return
         }
         case 'invoke-command': {
@@ -214,7 +205,6 @@ export class SessionManager {
     this.post(session, {
       type: 'init',
       version: PROTOCOL_VERSION,
-      sessionId: session.id,
       surface: session.surface,
       language: this.settings.getLanguage(),
       appearance: this.settings.getGlobalAppearance(),
@@ -301,19 +291,6 @@ export class SessionManager {
     }
   }
 
-  private broadcastProgress(bookId: string, location: BookLocation, sourceSessionId: string): void {
-    for (const session of this.sessions.values()) {
-      if (session.disposed || session.id === sourceSessionId) continue
-      if (session.book?.id !== bookId) continue
-      this.post(session, {
-        type: 'progress-updated',
-        bookId,
-        location,
-        sourceSessionId,
-      })
-    }
-  }
-
   refreshFromConfiguration(): void {
     const navigation = this.settings.getNavigation()
     const language = this.settings.getLanguage()
@@ -346,10 +323,6 @@ export class SessionManager {
     }
     this.setBook(sidebar, book)
     await this.focusSidebarView()
-  }
-
-  async openInEditor(book: BookDescriptor): Promise<void> {
-    await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(book.path), viewTypeForFormat(book.format))
   }
 
   handleCommand(command: HostCommand): void {

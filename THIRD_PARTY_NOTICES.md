@@ -4,8 +4,6 @@ FishPane bundles the following third-party packages in its Webview build:
 
 - **foliate-js** — MIT License. Copyright (c) 2022 John Factotum.
   See [licenses/foliate-js.LICENSE](licenses/foliate-js.LICENSE).
-- **pdfjs-dist** (PDF.js) — Apache License 2.0.
-  See [licenses/pdfjs-dist.LICENSE](licenses/pdfjs-dist.LICENSE).
 - **markdown-it** — MIT License. Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin.
   See [licenses/markdown-it.LICENSE](licenses/markdown-it.LICENSE).
 - **DOMPurify** — Mozilla Public License 2.0 or Apache License 2.0.

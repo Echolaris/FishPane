@@ -25,7 +25,6 @@ import type { FlowDocument, FlowStatus } from './engines/types'
 import { createTranslator, translateError } from './i18n'
 import EpubReader from './reader/EpubReader.vue'
 import FlowReader from './reader/FlowReader.vue'
-import PdfReader from './reader/PdfReader.vue'
 import { onHostMessage, postToHost } from './state/vscodeBridge'
 
 interface FlowReaderHandle {
@@ -33,13 +32,11 @@ interface FlowReaderHandle {
   prevPage(): Promise<void>
   goToHref(href: string): Promise<void>
   seekFraction(fraction: number): Promise<void>
-  applyLocation(location: BookLocation): Promise<void>
   goBack(): Promise<void>
   goForward(): Promise<void>
 }
 
-const sessionId = ref('')
-const surface = ref<'sidebar' | 'editor'>('sidebar')
+const surface = ref<'sidebar'>('sidebar')
 const language = ref<UiLanguage>('en')
 const globalAppearance = ref<AppearanceSettings>({ ...DEFAULT_APPEARANCE })
 const overrides = ref<Partial<AppearanceSettings>>({})
@@ -88,14 +85,10 @@ const t = computed(() => createTranslator(language.value))
 const appearance = computed(() => mergeAppearance(globalAppearance.value, overrides.value))
 const isText = computed(() => book.value?.format === 'txt')
 const toc = computed<TocItem[]>(() =>
-  book.value?.format === 'epub' || book.value?.format === 'pdf'
-    ? engineToc.value
-    : documentModel.value?.toc ?? [],
+  book.value?.format === 'epub' ? engineToc.value : documentModel.value?.toc ?? [],
 )
 const hasReader = computed(
-  () =>
-    !!documentModel.value ||
-    ((book.value?.format === 'epub' || book.value?.format === 'pdf') && !error.value),
+  () => !!documentModel.value || (book.value?.format === 'epub' && !error.value),
 )
 const overlayOpen = computed(
   () =>
@@ -111,15 +104,6 @@ const currentTocHref = computed(() => {
   const location = currentLocation.value
   if (!location) return undefined
   if (location.type === 'epub') return status.tocHref
-  if (location.type === 'pdf') {
-    let current: string | undefined
-    for (const { item } of flattenToc(toc.value)) {
-      const match = /^#page-(\d+)$/.exec(item.href)
-      if (!match) continue
-      if (Number(match[1]) <= location.page) current = item.href
-    }
-    return current
-  }
   if (location.type !== 'text') return undefined
   let current: string | undefined
   for (const { item } of flattenToc(toc.value)) {
@@ -319,7 +303,7 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
   if (!currentBook) return
   const target = preserveLocation ?? initialLocation.value
   if (target) initialLocation.value = target
-  if (currentBook.format === 'epub' || currentBook.format === 'pdf') {
+  if (currentBook.format === 'epub') {
     loading.value = false
     error.value = undefined
     documentModel.value = undefined
@@ -450,7 +434,6 @@ function handleHostCommand(command: HostCommand): void {
 function handleMessage(message: HostToWebview): void {
   switch (message.type) {
     case 'init':
-      sessionId.value = message.sessionId
       surface.value = message.surface
       language.value = message.language
       globalAppearance.value = { ...message.appearance }
@@ -476,16 +459,6 @@ function handleMessage(message: HostToWebview): void {
       return
     case 'locale-updated':
       language.value = message.language
-      return
-    case 'progress-updated':
-      if (book.value && message.bookId === book.value.id && message.sourceSessionId !== sessionId.value) {
-        if (progressSaveTimer !== undefined) {
-          window.clearTimeout(progressSaveTimer)
-          progressSaveTimer = undefined
-        }
-        pendingProgressSave = undefined
-        void flowRef.value?.applyLocation(message.location)
-      }
       return
     case 'command':
       handleHostCommand(message.command)
@@ -515,11 +488,6 @@ function onEncodingChange(nextEncoding: string): void {
 
 function onRetry(): void {
   void loadBookDocument(currentLocation.value ?? initialLocation.value)
-}
-
-function onOpenIn(target: 'editor' | 'sidebar'): void {
-  moreOpen.value = false
-  postToHost({ type: 'open-in', target })
 }
 
 function onSetEncodingFromMenu(nextEncoding: string): void {
@@ -649,7 +617,6 @@ onBeforeUnmount(() => {
       @update:more-open="toggleMore"
       @back="flowRef?.goBack()"
       @forward="flowRef?.goForward()"
-      @open-in="onOpenIn"
       @set-encoding="onSetEncodingFromMenu"
       @shortcuts="openShortcuts"
       @about="openAbout"
@@ -705,26 +672,6 @@ onBeforeUnmount(() => {
         @history="onHistory"
         @image="onImage"
         @external="onExternal"
-        @exit-dive="dive = false"
-        @toc="onEngineToc"
-        @error="onEngineError"
-      />
-
-      <PdfReader
-        v-else-if="book.format === 'pdf'"
-        ref="flowRef"
-        :key="`pdf-${engineKey}`"
-        :book="book"
-        :resource-uri="resourceUri"
-        :flow="flow"
-        :appearance="appearance"
-        :navigation="navigation"
-        :language="language"
-        :initial-location="initialLocation"
-        :dive="dive"
-        :blocked="interactionBlocked"
-        @status="onStatus"
-        @history="onHistory"
         @exit-dive="dive = false"
         @toc="onEngineToc"
         @error="onEngineError"

@@ -62,7 +62,7 @@ export function installMockHost(): void {
   const existing = (globalThis as unknown as { acquireVsCodeApi?: unknown }).acquireVsCodeApi
   if (typeof existing === 'function') return
 
-  const surface: Surface = queryParam('surface') === 'editor' ? 'editor' : 'sidebar'
+  const surface: Surface = 'sidebar'
   const language: UiLanguage = queryParam('lang') === 'en' ? 'en' : 'zh-CN'
   const format = queryParam('format') === 'md' ? 'md' : 'txt'
   const content = format === 'md' ? SAMPLE_MARKDOWN : SAMPLE_TEXT
@@ -122,7 +122,6 @@ export function installMockHost(): void {
         postToWebview({
           type: 'init',
           version: 1,
-          sessionId: 'dev-preview-session',
           surface,
           language,
           appearance: state.appearance,
@@ -150,7 +149,6 @@ export function installMockHost(): void {
         state.flow = raw.flow
         return
       case 'invoke-command':
-      case 'open-in':
         console.info('[FishPane dev host]', raw)
         return
       case 'open-external':

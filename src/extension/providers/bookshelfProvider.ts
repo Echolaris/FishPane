@@ -9,6 +9,7 @@ import type { StateStore } from '../storage/stateStore'
 export interface BookNode {
   type: 'book'
   book: BookDescriptor
+  imported: boolean
 }
 
 export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
@@ -48,7 +49,8 @@ export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
   async getChildren(element?: BookNode): Promise<BookNode[]> {
     if (element) return []
     await this.load()
-    return (this.cache ?? []).map((book) => ({ type: 'book', book }))
+    const imported = new Set(this.state.getImportedBooks())
+    return (this.cache ?? []).map((book) => ({ type: 'book', book, imported: imported.has(book.uri) }))
   }
 
   getTreeItem(node: BookNode): vscode.TreeItem {
@@ -76,7 +78,7 @@ export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
       `**${book.title}**\n\n${book.format.toUpperCase()} · ${percent}% · ${book.name}\n\n${book.path}`,
     )
     item.iconPath = new vscode.ThemeIcon('book')
-    item.contextValue = 'fishpane.book'
+    item.contextValue = node.imported ? 'fishpane.book.imported' : 'fishpane.book'
     item.command = {
       command: 'fishpane.openInSidebar',
       title: 'Open in Sidebar',
@@ -87,6 +89,6 @@ export class BookshelfProvider implements vscode.TreeDataProvider<BookNode> {
 
   findNode(bookId: string): BookNode | undefined {
     const book = this.cache?.find((item) => item.id === bookId)
-    return book ? { type: 'book', book } : undefined
+    return book ? { type: 'book', book, imported: this.state.getImportedBooks().includes(book.uri) } : undefined
   }
 }
