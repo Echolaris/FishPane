@@ -168,6 +168,12 @@ export class SessionManager {
           this.broadcastAppearance(book.id)
           return
         }
+        case 'set-bookmarks': {
+          const book = managed.book
+          if (!book || message.bookId !== book.id) return
+          await this.settings.setBookmarks(book.id, message.bookmarks)
+          return
+        }
         case 'set-global-appearance': {
           await this.settings.setGlobalAppearance(message.appearance)
           const book = managed.book
@@ -204,6 +210,10 @@ export class SessionManager {
         }
         case 'list-books': {
           await this.sendBooks(managed)
+          return
+        }
+        case 'list-recent': {
+          await this.sendRecent(managed)
           return
         }
         case 'refresh-books': {
@@ -336,6 +346,7 @@ export class SessionManager {
       chapterPattern: this.settings.getChapterPattern(),
       flow: this.settings.getFlow(book.id),
       flowStored: this.settings.hasFlow(book.id),
+      bookmarks: this.settings.getBookmarks(book.id),
     })
     this.sendAppearance(session)
   }
@@ -370,6 +381,25 @@ export class SessionManager {
     const books = await this.bookshelfEntries()
     if (session.disposed) return
     this.post(session, { type: 'books', books })
+  }
+
+  private async recentEntries(): Promise<BookshelfEntry[]> {
+    const books = await this.bookshelf.getBooks()
+    const byUri = new Map(books.map((book) => [book.uri, book]))
+    const entries: BookshelfEntry[] = []
+    for (const uri of this.state.get().recentBooks) {
+      const book = byUri.get(uri)
+      if (!book || book.missing) continue
+      entries.push({ book, fraction: progressFraction(this.progress.get(book.id)) })
+      if (entries.length >= 6) break
+    }
+    return entries
+  }
+
+  private async sendRecent(session: ManagedSession): Promise<void> {
+    const entries = await this.recentEntries()
+    if (session.disposed) return
+    this.post(session, { type: 'recent', entries })
   }
 
   async broadcastBooks(): Promise<void> {

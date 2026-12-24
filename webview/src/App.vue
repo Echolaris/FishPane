@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import type { BookDescriptor, BookshelfEntry, BookLocation, TocItem } from '../../src/shared/bookTypes'
+import type { BookDescriptor, BookmarkEntry, BookshelfEntry, BookLocation, TocItem } from '../../src/shared/bookTypes'
 import { flattenToc } from '../../src/shared/bookTypes'
 import type { AppearanceSettings, FlowMode, NavigationSettings } from '../../src/shared/configuration'
 import {
@@ -14,15 +14,17 @@ import type { FishPaneErrorCode } from '../../src/shared/errors'
 import type { HostCommand, HostToWebview, UiLanguage } from '../../src/shared/protocol'
 import AboutDialog from './components/AboutDialog.vue'
 import AppearancePopover from './components/AppearancePopover.vue'
+import BookmarksDrawer from './components/BookmarksDrawer.vue'
 import BookshelfDrawer from './components/BookshelfDrawer.vue'
 import ImageLightbox from './components/ImageLightbox.vue'
 import ProgressBar from './components/ProgressBar.vue'
 import ReaderToolbar from './components/ReaderToolbar.vue'
+import SearchPanel from './components/SearchPanel.vue'
 import ShortcutHelp from './components/ShortcutHelp.vue'
 import TocDrawer from './components/TocDrawer.vue'
 import { EngineError } from './engines/errors'
 import { loadFlowDocument, openFlowDocument } from './engines/loader'
-import type { FlowBlock, FlowDocument, FlowDocumentSession, FlowStatus } from './engines/types'
+import type { FlowBlock, FlowDocument, FlowDocumentSession, FlowStatus, SearchMatch } from './engines/types'
 import { createTranslator, translateError } from './i18n'
 import EpubReader from './reader/EpubReader.vue'
 import FlowReader from './reader/FlowReader.vue'
@@ -33,6 +35,10 @@ interface FlowReaderHandle {
   prevPage(): Promise<void>
   goToHref(href: string): Promise<void>
   seekFraction(fraction: number): Promise<void>
+  applyLocation(location: BookLocation): Promise<void>
+  search?(query: string): Promise<SearchMatch[]>
+  goToSearchMatch(match: SearchMatch): Promise<void>
+  clearSearch?(): void
   goBack(): Promise<void>
   goForward(): Promise<void>
 }
@@ -60,6 +66,7 @@ const currentLocation = ref<BookLocation | undefined>(undefined)
 const status = reactive<{
   fraction: number
   chapter?: string
+  chapterFraction?: number
   tocHref?: string
   page?: number
   pages?: number
@@ -69,6 +76,14 @@ const tocOpen = ref(false)
 const bookshelfOpen = ref(false)
 const bookshelfLoading = ref(false)
 const bookshelfEntries = ref<BookshelfEntry[]>([])
+const bookmarksOpen = ref(false)
+const bookmarks = ref<BookmarkEntry[]>([])
+const searchOpen = ref(false)
+const searchQuery = ref('')
+const searchResults = ref<SearchMatch[]>([])
+const searchIndex = ref(-1)
+const searchSearching = ref(false)
+const recentEntries = ref<BookshelfEntry[]>([])
 const appearanceOpen = ref(false)
 const moreOpen = ref(false)
 const shortcutsOpen = ref(false)
@@ -82,6 +97,9 @@ let disposeMessageListener: (() => void) | undefined
 let loadToken = 0
 let flowSession: FlowDocumentSession | undefined
 let flowExplicit = false
+let searchTimer: number | undefined
+let searchToken = 0
+const MAX_SEARCH_RESULTS = 200
 let progressSaveTimer: number | undefined
 let pendingProgressSave: { bookId: string; location: BookLocation } | undefined
 let appearanceSaveTimer: number | undefined
@@ -99,6 +117,7 @@ const hasReader = computed(
 const overlayOpen = computed(
   () =>
     bookshelfOpen.value ||
+    bookmarksOpen.value ||
     tocOpen.value ||
     appearanceOpen.value ||
     moreOpen.value ||
@@ -210,8 +229,52 @@ function flushProgressSave(): void {
   if (payload) postToHost({ type: 'save-progress', bookId: payload.bookId, location: payload.location })
 }
 
+function searchBlocks(blocks: FlowBlock[], query: string): SearchMatch[] {
+  const trimmed = query.trim()
+  if (!trimmed) return []
+  const needle = trimmed.toLocaleLowerCase()
+  const matches: SearchMatch[] = []
+  for (const block of blocks) {
+    const text = block.text
+    if (!text) continue
+    const haystack = text.toLocaleLowerCase()
+    let from = 0
+    while (matches.length < MAX_SEARCH_RESULTS) {
+      const position = haystack.indexOf(needle, from)
+      if (position < 0) break
+      const end = position + trimmed.length
+      matches.push({
+        block: block.index,
+        offset: position,
+        pre: text.slice(Math.max(0, position - 30), position),
+        match: text.slice(position, end),
+        post: text.slice(end, end + 30),
+      })
+      from = position + Math.max(1, needle.length)
+    }
+    if (matches.length >= MAX_SEARCH_RESULTS) break
+  }
+  return matches
+}
+
+function clearSearchState(): void {
+  if (searchTimer !== undefined) {
+    window.clearTimeout(searchTimer)
+    searchTimer = undefined
+  }
+  searchToken += 1
+  searchOpen.value = false
+  searchQuery.value = ''
+  searchResults.value = []
+  searchIndex.value = -1
+  searchSearching.value = false
+  flowRef.value?.clearSearch?.()
+}
+
 function closeAllPanels(): void {
+  clearSearchState()
   bookshelfOpen.value = false
+  bookmarksOpen.value = false
   appearanceOpen.value = false
   tocOpen.value = false
   moreOpen.value = false
@@ -223,6 +286,15 @@ function closeAllPanels(): void {
 function requestBooks(rescan: boolean): void {
   bookshelfLoading.value = true
   postToHost({ type: rescan ? 'refresh-books' : 'list-books' })
+}
+
+function requestRecent(): void {
+  postToHost({ type: 'list-recent' })
+}
+
+function percentOf(value: number): number {
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0))
+  return Math.round(clamped * 100)
 }
 
 function toggleBookshelf(): void {
@@ -247,6 +319,45 @@ function onBookshelfRemove(book: BookDescriptor): void {
 
 function onBookshelfRelocate(book: BookDescriptor): void {
   postToHost({ type: 'relocate-book', bookId: book.id })
+}
+
+function toggleBookmarks(): void {
+  const next = !bookmarksOpen.value
+  closeAllPanels()
+  bookmarksOpen.value = next
+}
+
+function bookmarkLabel(): string {
+  const percentValue = Math.round(Math.min(1, Math.max(0, status.fraction)) * 100)
+  return status.chapter ? `${status.chapter} · ${percentValue}%` : `${percentValue}%`
+}
+
+function persistBookmarks(next: BookmarkEntry[]): void {
+  const currentBook = book.value
+  if (!currentBook) return
+  bookmarks.value = next
+  postToHost({ type: 'set-bookmarks', bookId: currentBook.id, bookmarks: next })
+}
+
+function addBookmark(): void {
+  const location = currentLocation.value
+  if (!location) return
+  const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `bm-${Date.now()}-${bookmarks.value.length}`
+  persistBookmarks([
+    ...bookmarks.value,
+    { id, label: bookmarkLabel(), createdAt: Date.now(), location },
+  ])
+}
+
+function removeBookmark(entry: BookmarkEntry): void {
+  persistBookmarks(bookmarks.value.filter((item) => item.id !== entry.id))
+}
+
+function onBookmarkSelect(entry: BookmarkEntry): void {
+  bookmarksOpen.value = false
+  void flowRef.value?.applyLocation(entry.location)
 }
 
 function toggleToc(): void {
@@ -311,6 +422,7 @@ function updateOverrides(next: Partial<AppearanceSettings>): void {
 function onStatus(next: FlowStatus): void {
   status.fraction = next.fraction
   status.chapter = next.chapter
+  status.chapterFraction = next.chapterFraction
   status.tocHref = next.tocHref
   status.page = next.page
   status.pages = next.pages
@@ -451,6 +563,7 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   chapterPattern.value = message.chapterPattern ?? ''
   flow.value = message.flow ?? 'paginated'
   flowExplicit = message.flowStored === true
+  bookmarks.value = Array.isArray(message.bookmarks) ? [...message.bookmarks] : []
   disposeFlowSession()
   documentModel.value = undefined
   engineToc.value = []
@@ -458,6 +571,7 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   loading.value = false
   status.fraction = 0
   status.chapter = undefined
+  status.chapterFraction = undefined
   status.tocHref = undefined
   status.page = undefined
   status.pages = undefined
@@ -476,6 +590,7 @@ function handleCloseBook(): void {
   disposeFlowSession()
   flowExplicit = false
   book.value = undefined
+  bookmarks.value = []
   resourceUri.value = ''
   documentModel.value = undefined
   engineToc.value = []
@@ -487,9 +602,11 @@ function handleCloseBook(): void {
   canForward.value = false
   status.fraction = 0
   status.chapter = undefined
+  status.chapterFraction = undefined
   status.tocHref = undefined
   status.page = undefined
   status.pages = undefined
+  requestRecent()
 }
 
 function handleHostCommand(command: HostCommand): void {
@@ -550,6 +667,9 @@ function handleMessage(message: HostToWebview): void {
       bookshelfEntries.value = message.books
       bookshelfLoading.value = false
       return
+    case 'recent':
+      recentEntries.value = message.entries
+      return
     case 'command':
       handleHostCommand(message.command)
       return
@@ -561,6 +681,80 @@ function handleMessage(message: HostToWebview): void {
 function onTocSelect(href: string): void {
   tocOpen.value = false
   void flowRef.value?.goToHref(href)
+}
+
+async function runSearch(query: string, token: number): Promise<void> {
+  const currentBook = book.value
+  if (!currentBook) return
+  try {
+    let matches: SearchMatch[] = []
+    if (currentBook.format === 'epub') {
+      matches = (await flowRef.value?.search?.(query)) ?? []
+    } else if (currentBook.format === 'md') {
+      matches = searchBlocks(documentModel.value?.blocks ?? [], query)
+    } else if (flowSession) {
+      matches = await flowSession.search(query)
+    } else {
+      matches = searchBlocks(documentModel.value?.blocks ?? [], query)
+    }
+    if (token !== searchToken) return
+    searchResults.value = matches
+    searchIndex.value = matches.length > 0 ? 0 : -1
+    searchSearching.value = false
+    if (matches.length > 0 && matches[0]) void flowRef.value?.goToSearchMatch(matches[0])
+  } catch (error) {
+    if (token !== searchToken) return
+    searchSearching.value = false
+    console.error('FishPane: search failed', error)
+  }
+}
+
+function onSearchQuery(query: string): void {
+  searchQuery.value = query
+  if (searchTimer !== undefined) {
+    window.clearTimeout(searchTimer)
+    searchTimer = undefined
+  }
+  const token = ++searchToken
+  const trimmed = query.trim()
+  if (!trimmed) {
+    searchResults.value = []
+    searchIndex.value = -1
+    searchSearching.value = false
+    flowRef.value?.clearSearch?.()
+    return
+  }
+  searchSearching.value = true
+  searchTimer = window.setTimeout(() => {
+    searchTimer = undefined
+    void runSearch(trimmed, token)
+  }, 180)
+}
+
+function openSearch(): void {
+  closeAllPanels()
+  searchOpen.value = true
+}
+
+function closeSearch(): void {
+  clearSearchState()
+}
+
+function selectSearchResult(index: number): void {
+  const total = searchResults.value.length
+  if (total === 0) return
+  const normalized = ((index % total) + total) % total
+  searchIndex.value = normalized
+  const match = searchResults.value[normalized]
+  if (match) void flowRef.value?.goToSearchMatch(match)
+}
+
+function nextSearchResult(): void {
+  selectSearchResult(searchIndex.value + 1)
+}
+
+function prevSearchResult(): void {
+  selectSearchResult(searchIndex.value - 1)
 }
 
 function onSaveGlobalAppearance(): void {
@@ -611,7 +805,17 @@ function onKeyDown(event: KeyboardEvent): void {
   if (event.defaultPrevented) return
   const key = event.key
   const editable = isTextInputTarget(event.target)
+  if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'f' && book.value) {
+    event.preventDefault()
+    openSearch()
+    return
+  }
   if (key === 'Escape') {
+    if (searchOpen.value) {
+      closeSearch()
+      event.preventDefault()
+      return
+    }
     if (overlayOpen.value) {
       closeAllPanels()
       event.preventDefault()
@@ -675,6 +879,7 @@ onMounted(() => {
   window.addEventListener('pagehide', onPageHide)
   window.addEventListener('pointerdown', onPointerDown)
   postToHost({ type: 'ready' })
+  requestRecent()
 })
 
 onBeforeUnmount(() => {
@@ -704,7 +909,10 @@ onBeforeUnmount(() => {
       :is-text="isText"
       :encoding="encoding"
       :bookshelf-open="bookshelfOpen"
+      :bookmarks-open="bookmarksOpen"
+      @search="openSearch"
       @toggle-bookshelf="toggleBookshelf"
+      @toggle-bookmarks="toggleBookmarks"
       @toggle-toc="toggleToc"
       @toggle-appearance="toggleAppearance"
       @toggle-flow="toggleFlow"
@@ -737,6 +945,19 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <p class="fp-empty-hint">{{ t('welcome.shortcutHint') }}</p>
+        <div v-if="recentEntries.length > 0" class="fp-recent">
+          <h2 class="fp-recent-title">{{ t('welcome.continue') }}</h2>
+          <button
+            v-for="entry in recentEntries"
+            :key="entry.book.id"
+            class="fp-recent-item"
+            type="button"
+            @click="onBookshelfSelect(entry)"
+          >
+            <span class="fp-recent-book">{{ entry.book.title }}</span>
+            <span class="fp-recent-meta">{{ entry.book.format.toUpperCase() }} · {{ percentOf(entry.fraction) }}%</span>
+          </button>
+        </div>
       </div>
 
       <div v-else-if="loading" class="fp-state">
@@ -796,8 +1017,12 @@ onBeforeUnmount(() => {
       v-if="book && hasReader && !loading && !error"
       :fraction="status.fraction"
       :chapter="status.chapter"
+      :chapter-fraction="status.chapterFraction"
       :page="status.page"
       :pages="status.pages"
+      :show-percent="appearance.showPercent"
+      :show-chapter-percent="appearance.showChapterPercent"
+      :show-page-number="appearance.showPageNumber"
       :language="language"
       @seek="onSeek"
     />
@@ -810,6 +1035,30 @@ onBeforeUnmount(() => {
       :language="language"
       @select="onTocSelect"
       @close="tocOpen = false"
+    />
+
+    <SearchPanel
+      :open="searchOpen"
+      :query="searchQuery"
+      :results="searchResults"
+      :active-index="searchIndex"
+      :searching="searchSearching"
+      :language="language"
+      @update:query="onSearchQuery"
+      @next="nextSearchResult"
+      @prev="prevSearchResult"
+      @select="selectSearchResult"
+      @close="closeSearch"
+    />
+
+    <BookmarksDrawer
+      :open="bookmarksOpen"
+      :bookmarks="bookmarks"
+      :language="language"
+      @add="addBookmark"
+      @select="onBookmarkSelect"
+      @remove="removeBookmark"
+      @close="bookmarksOpen = false"
     />
 
     <BookshelfDrawer

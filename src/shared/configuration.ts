@@ -17,6 +17,9 @@ export interface AppearanceSettings {
   readingWidth: number
   pageMargin: number
   textAlign: TextAlign
+  showPercent: boolean
+  showChapterPercent: boolean
+  showPageNumber: boolean
 }
 
 export interface NavigationSettings {
@@ -40,6 +43,9 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   readingWidth: 760,
   pageMargin: 24,
   textAlign: 'start',
+  showPercent: true,
+  showChapterPercent: true,
+  showPageNumber: true,
 }
 
 export const DEFAULT_NAVIGATION: NavigationSettings = {
@@ -63,6 +69,9 @@ export const APPEARANCE_FIELDS: (keyof AppearanceSettings)[] = [
   'readingWidth',
   'pageMargin',
   'textAlign',
+  'showPercent',
+  'showChapterPercent',
+  'showPageNumber',
 ]
 
 const THEMES: ThemeId[] = ['vscode', 'paper', 'sepia', 'eye', 'night', 'custom']
@@ -200,6 +209,10 @@ function normalizeAppearanceField<K extends keyof AppearanceSettings>(
       return asColor(value, fallback as string) as AppearanceSettings[K]
     case 'customFontFamily':
       return asString(value, fallback as string) as AppearanceSettings[K]
+    case 'showPercent':
+    case 'showChapterPercent':
+    case 'showPageNumber':
+      return (typeof value === 'boolean' ? value : fallback) as AppearanceSettings[K]
     case 'fontSize':
       return clamp(asNumber(value, fallback as number), 10, 48, fallback as number) as AppearanceSettings[K]
     case 'lineHeight':

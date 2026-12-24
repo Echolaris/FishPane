@@ -28,6 +28,7 @@ const t = computed(() => createTranslator(props.language))
         <span>{{ t('shortcuts.back') }}</span><kbd>{{ t('shortcuts.backKeys') }}</kbd>
         <span>{{ t('shortcuts.forward') }}</span><kbd>{{ t('shortcuts.forwardKeys') }}</kbd>
         <h3>{{ t('shortcuts.view') }}</h3>
+        <span>{{ t('shortcuts.search') }}</span><kbd>{{ t('shortcuts.searchKeys') }}</kbd>
         <span>{{ t('shortcuts.dive') }}</span><kbd>{{ t('shortcuts.diveKeys') }}</kbd>
         <span>{{ t('shortcuts.help') }}</span><kbd>{{ t('shortcuts.helpKeys') }}</kbd>
         <h3>{{ t('shortcuts.mouse') }}</h3>

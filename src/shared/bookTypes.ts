@@ -12,6 +12,13 @@ export interface BookDescriptor {
   missing?: boolean
 }
 
+export interface BookmarkEntry {
+  id: string
+  label: string
+  createdAt: number
+  location: BookLocation
+}
+
 export interface BookshelfEntry {
   book: BookDescriptor
   fraction: number

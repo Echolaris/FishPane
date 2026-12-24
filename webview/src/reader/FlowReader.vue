@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import type { BookLocation } from '../../../src/shared/bookTypes'
 import type { AppearanceSettings, FlowMode, NavigationSettings } from '../../../src/shared/configuration'
 import type { UiLanguage } from '../../../src/shared/protocol'
-import type { FlowBlock, FlowDocument, FlowStatus } from '../engines/types'
+import type { FlowBlock, FlowDocument, FlowStatus, SearchMatch } from '../engines/types'
 import { createTranslator } from '../i18n'
 import {
   anchorFromFraction,
@@ -211,6 +211,32 @@ function currentChapter(anchor: BookLocation): string | undefined {
   return allBlocks.value[anchor.block]?.chapterTitle ?? props.document.title
 }
 
+function chapterFractionFor(anchor: BookLocation): number | undefined {
+  if (anchor.type !== 'text') return undefined
+  const starts: number[] = []
+  for (const item of props.document.toc) {
+    const match = /^#block-(\d+)$/.exec(item.href)
+    if (match) starts.push(Number(match[1]))
+  }
+  starts.sort((a, b) => a - b)
+  if (starts.length === 0) return undefined
+  let start: number | undefined
+  let end: number | undefined
+  for (const index of starts) {
+    if (index <= anchor.block) start = index
+    else {
+      end = index
+      break
+    }
+  }
+  if (start === undefined) return undefined
+  const rangeEnd = end ?? totalBlocks.value
+  const block = allBlocks.value[anchor.block]
+  const ratio = block && block.text.length > 0 ? clampFraction(anchor.offset / block.text.length) : 0
+  const span = Math.max(1, rangeEnd - start)
+  return clampFraction((anchor.block - start + ratio) / span)
+}
+
 function emitStatus(anchor: BookLocation): void {
   const location = normalizeTextAnchor(anchor, allBlocks.value, totalBlocks.value) ?? anchor
   const viewport = viewportRef.value
@@ -226,12 +252,17 @@ function emitStatus(anchor: BookLocation): void {
     location,
     fraction: fractionFromAnchor(location, allBlocks.value, totalBlocks.value),
     chapter: currentChapter(location),
+    chapterFraction: chapterFractionFor(location),
     atStart,
     atEnd,
   }
   if (props.flow === 'paginated') {
+    const mounted = mountedCount.value
+    const total = totalBlocks.value
     status.page = currentPage.value + 1
-    status.pages = pageCount.value
+    status.pages = mounted > 0 && total > mounted
+      ? Math.max(pageCount.value, Math.round((pageCount.value * total) / mounted))
+      : pageCount.value
   }
   emit('status', status)
 }
@@ -432,6 +463,19 @@ async function prevPage(): Promise<void> {
   syncLocationFromView()
 }
 
+async function goToSearchMatch(match: SearchMatch): Promise<void> {
+  if (match.block === undefined) return
+  await jumpToAnchor(
+    { type: 'text', block: match.block, offset: match.offset ?? 0, fraction: 0 },
+    true,
+  )
+}
+
+async function applyLocation(location: BookLocation): Promise<void> {
+  if (location.type !== 'text') return
+  await jumpToAnchor(location, true)
+}
+
 async function jumpToAnchor(raw: BookLocation, addHistory: boolean): Promise<void> {
   if (raw.type !== 'text') return
   await ensureLoaded(raw.block)
@@ -571,6 +615,13 @@ function bindImages(): void {
 }
 
 watch(
+  () => props.document.toc,
+  () => {
+    if (lastLocation.value) emitStatus(lastLocation.value)
+  },
+)
+
+watch(
   () => props.appearance,
   async () => {
     await nextTick()
@@ -631,6 +682,8 @@ defineExpose({
   prevPage,
   goToHref,
   seekFraction,
+  applyLocation,
+  goToSearchMatch,
   goBack,
   goForward,
 })

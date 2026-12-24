@@ -14,13 +14,14 @@ import {
 import type { OpenedEpub } from '../engines/epub'
 import type { FishPaneErrorCode } from '../../../src/shared/errors'
 import { EngineError } from '../engines/errors'
-import type { FlowStatus } from '../engines/types'
+import type { FlowStatus, SearchMatch } from '../engines/types'
 import { createTranslator } from '../i18n'
 
 interface FoliateRelocateDetail {
   cfi?: string
   fraction?: number
   tocItem?: { label?: string; href?: string }
+  location?: { current?: number; total?: number }
 }
 
 interface FoliateLoadDetail {
@@ -48,6 +49,8 @@ interface FoliateViewElement extends HTMLElement {
   goTo(target: unknown): Promise<unknown>
   goToFraction(fraction: number): Promise<void>
   resolveNavigation(target: unknown): unknown
+  search?(options: { query: string }): AsyncIterable<unknown>
+  clearSearch?(): void
   close(): void
   lastLocation?: FoliateRelocateDetail
   renderer?: FoliateRenderer
@@ -123,6 +126,12 @@ function emitStatusFromLocation(detail: FoliateRelocateDetail | undefined): void
     tocHref: tocItem?.href,
     atStart: fraction <= 0.0001,
     atEnd: fraction >= 0.9999,
+  }
+  const current = detail.location?.current
+  const total = detail.location?.total
+  if (typeof current === 'number' && typeof total === 'number' && total > 0) {
+    status.page = Math.min(total, Math.max(1, Math.round(current) + 1))
+    status.pages = Math.round(total)
   }
   emit('status', status)
 }
@@ -315,6 +324,77 @@ async function seekFraction(fraction: number): Promise<void> {
   await view.goToFraction(clampFraction(fraction))
 }
 
+interface FoliateSearchExcerpt {
+  pre?: unknown
+  match?: unknown
+  post?: unknown
+}
+
+interface FoliateSearchSubitem {
+  cfi?: unknown
+  excerpt?: FoliateSearchExcerpt
+}
+
+interface FoliateSearchItem extends FoliateSearchSubitem {
+  label?: unknown
+  subitems?: FoliateSearchSubitem[]
+}
+
+function toSearchMatch(item: FoliateSearchSubitem, section: string | undefined, fallback: string): SearchMatch | undefined {
+  if (typeof item.cfi !== 'string' || !item.cfi) return undefined
+  const excerpt = item.excerpt ?? {}
+  return {
+    cfi: item.cfi,
+    section,
+    pre: typeof excerpt.pre === 'string' ? excerpt.pre : '',
+    match: typeof excerpt.match === 'string' ? excerpt.match : fallback,
+    post: typeof excerpt.post === 'string' ? excerpt.post : '',
+  }
+}
+
+async function search(query: string): Promise<SearchMatch[]> {
+  const trimmed = query.trim()
+  if (!view || !trimmed || !view.search) return []
+  const results: SearchMatch[] = []
+  try {
+    for await (const raw of view.search({ query: trimmed })) {
+      if (!raw || typeof raw !== 'object') continue
+      const item = raw as FoliateSearchItem
+      const section = typeof item.label === 'string' && item.label.trim() ? item.label.trim() : undefined
+      const list = Array.isArray(item.subitems) ? item.subitems : [item]
+      for (const subitem of list) {
+        const match = toSearchMatch(subitem, section, trimmed)
+        if (match) results.push(match)
+        if (results.length >= 200) break
+      }
+      if (results.length >= 200) break
+    }
+  } catch (error) {
+    console.error('FishPane: EPUB search failed', error)
+  }
+  return results
+}
+
+async function goToSearchMatch(match: SearchMatch): Promise<void> {
+  if (!view || !match.cfi) return
+  await view.goTo(match.cfi)
+}
+
+function clearSearch(): void {
+  try {
+    view?.clearSearch?.()
+  } catch {
+    // 忽略清理错误
+  }
+}
+
+async function applyLocation(location: BookLocation): Promise<void> {
+  if (!view || location.type !== 'epub' || !location.cfi) return
+  const resolved = view.resolveNavigation(location.cfi)
+  if (!resolved) return
+  await view.goTo(resolved)
+}
+
 async function goBack(): Promise<void> {
   if (!view) return
   view.history.back()
@@ -369,6 +449,10 @@ defineExpose({
   prevPage,
   goToHref,
   seekFraction,
+  applyLocation,
+  search,
+  goToSearchMatch,
+  clearSearch,
   goBack,
   goForward,
 })

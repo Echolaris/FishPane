@@ -4,7 +4,7 @@ import { decodeText } from './decode'
 import { EngineError } from './errors'
 import { renderMarkdownDocument } from './markdown'
 import { buildTextDocument } from './text'
-import type { FlowBlock, FlowDocument, FlowDocumentSession, FlowLoadInput, FlowLoadOptions } from './types'
+import type { FlowBlock, FlowDocument, FlowDocumentSession, FlowLoadInput, FlowLoadOptions, SearchMatch } from './types'
 import TextWorker from './textWorker?worker&inline'
 
 const FIRST_CHUNK = 240
@@ -27,7 +27,15 @@ interface ErrorMessage {
   message: string
 }
 
-type WorkerMessage = BlocksMessage | { type: 'toc'; toc: TocItem[] } | ErrorMessage
+interface SearchResultsMessage {
+  type: 'search-results'
+  id: number
+  matches: SearchMatch[]
+}
+
+type WorkerMessage = BlocksMessage | { type: 'toc'; toc: TocItem[] } | ErrorMessage | SearchResultsMessage
+
+type WorkerReply = BlocksMessage | SearchResultsMessage
 
 function toEngineError(message: ErrorMessage): Error {
   if (message.code) return new EngineError(message.code as FishPaneErrorCode)
@@ -44,6 +52,34 @@ async function readBytes(resourceUri: string): Promise<ArrayBuffer> {
   }
 }
 
+function searchBlocks(blocks: FlowBlock[], query: string): SearchMatch[] {
+  const trimmed = query.trim()
+  if (!trimmed) return []
+  const needle = trimmed.toLocaleLowerCase()
+  const matches: SearchMatch[] = []
+  for (const block of blocks) {
+    const text = block.text
+    if (!text) continue
+    const haystack = text.toLocaleLowerCase()
+    let from = 0
+    while (matches.length < 200) {
+      const position = haystack.indexOf(needle, from)
+      if (position < 0) break
+      const end = position + trimmed.length
+      matches.push({
+        block: block.index,
+        offset: position,
+        pre: text.slice(Math.max(0, position - 30), position),
+        match: text.slice(position, end),
+        post: text.slice(end, end + 30),
+      })
+      from = position + Math.max(1, needle.length)
+    }
+    if (matches.length >= 200) break
+  }
+  return matches
+}
+
 function createFallbackSession(buffer: ArrayBuffer, input: FlowLoadInput): FlowDocumentSession {
   const decoded = decodeText(buffer, input.encoding)
   const document = buildTextDocument(decoded.text, {
@@ -56,6 +92,7 @@ function createFallbackSession(buffer: ArrayBuffer, input: FlowLoadInput): FlowD
     document,
     loadedBlocks: () => document.blocks.length,
     loadBlocks: async () => {},
+    search: async (query: string) => searchBlocks(document.blocks, query),
     dispose: () => {},
   }
 }
@@ -83,7 +120,7 @@ function openWorkerSession(
     let totalBlocks = 0
     let pendingLoad: Promise<void> | undefined
     let nextId = 1
-    const pending = new Map<number, { resolve: (message: BlocksMessage) => void; reject: (error: unknown) => void }>()
+    const pending = new Map<number, { resolve: (message: WorkerReply) => void; reject: (error: unknown) => void }>()
 
     const rejectAll = (error: unknown): void => {
       for (const entry of pending.values()) entry.reject(error)
@@ -97,7 +134,7 @@ function openWorkerSession(
           return
         }
         const id = nextId++
-        pending.set(id, { resolve: resolveRequest, reject: rejectRequest })
+        pending.set(id, { resolve: (message) => resolveRequest(message as BlocksMessage), reject: rejectRequest })
         worker.postMessage({ type: 'load', id, upTo })
       })
 
@@ -144,6 +181,22 @@ function openWorkerSession(
           await pendingLoad
         }
       },
+      search: (query: string): Promise<SearchMatch[]> =>
+        new Promise<SearchMatch[]>((resolveSearch, rejectSearch) => {
+          if (disposed) {
+            resolveSearch([])
+            return
+          }
+          const id = nextId++
+          pending.set(id, {
+            resolve: (message) => {
+              if ('matches' in message) resolveSearch(message.matches)
+              else resolveSearch([])
+            },
+            reject: rejectSearch,
+          })
+          worker.postMessage({ type: 'search', id, query })
+        }),
       dispose: (): void => {
         if (disposed) return
         disposed = true
@@ -155,8 +208,9 @@ function openWorkerSession(
     const openId = nextId++
     const initialBlocks = Math.max(FIRST_CHUNK, (options.initialBlock ?? 0) + 1)
     pending.set(openId, {
-      resolve: (message) => {
-        if (disposed) return
+      resolve: (reply) => {
+        if (disposed || !('blocks' in reply)) return
+        const message = reply
         loadedBlocks = message.loadedBlocks
         totalBlocks = message.totalBlocks
         const document: FlowDocument = {

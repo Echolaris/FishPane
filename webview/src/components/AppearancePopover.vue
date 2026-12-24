@@ -542,6 +542,72 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
         </div>
       </section>
 
+      <section class="fp-field">
+        <span class="fp-field-label">{{ t('appearance.progressDisplay') }}</span>
+        <div class="fp-toggle-list">
+          <div class="fp-toggle-row">
+            <label class="fp-toggle-label">
+              <input
+                type="checkbox"
+                :checked="appearance.showPercent"
+                @change="setField('showPercent', ($event.target as HTMLInputElement).checked)"
+              />
+              <span>{{ t('appearance.showPercent') }}</span>
+            </label>
+            <button
+              v-if="isOverridden('showPercent')"
+              class="fp-reset-button"
+              type="button"
+              :title="t('appearance.resetField')"
+              :aria-label="t('appearance.resetField')"
+              @click="resetField('showPercent')"
+            >
+              ↺
+            </button>
+          </div>
+          <div class="fp-toggle-row">
+            <label class="fp-toggle-label">
+              <input
+                type="checkbox"
+                :checked="appearance.showChapterPercent"
+                @change="setField('showChapterPercent', ($event.target as HTMLInputElement).checked)"
+              />
+              <span>{{ t('appearance.showChapterPercent') }}</span>
+            </label>
+            <button
+              v-if="isOverridden('showChapterPercent')"
+              class="fp-reset-button"
+              type="button"
+              :title="t('appearance.resetField')"
+              :aria-label="t('appearance.resetField')"
+              @click="resetField('showChapterPercent')"
+            >
+              ↺
+            </button>
+          </div>
+          <div class="fp-toggle-row">
+            <label class="fp-toggle-label">
+              <input
+                type="checkbox"
+                :checked="appearance.showPageNumber"
+                @change="setField('showPageNumber', ($event.target as HTMLInputElement).checked)"
+              />
+              <span>{{ t('appearance.showPageNumber') }}</span>
+            </label>
+            <button
+              v-if="isOverridden('showPageNumber')"
+              class="fp-reset-button"
+              type="button"
+              :title="t('appearance.resetField')"
+              :aria-label="t('appearance.resetField')"
+              @click="resetField('showPageNumber')"
+            >
+              ↺
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section class="fp-field fp-appearance-footer">
         <button class="fp-global-button" type="button" @click="$emit('save-global')">
           {{ t('appearance.saveGlobal') }}

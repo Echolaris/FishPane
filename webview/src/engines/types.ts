@@ -37,10 +37,21 @@ export interface FlowLoadOptions {
   onToc?: (toc: TocItem[]) => void
 }
 
+export interface SearchMatch {
+  block?: number
+  offset?: number
+  cfi?: string
+  section?: string
+  pre: string
+  match: string
+  post: string
+}
+
 export interface FlowDocumentSession {
   document: FlowDocument
   loadedBlocks(): number
   loadBlocks(upToCount: number): Promise<void>
+  search(query: string): Promise<SearchMatch[]>
   dispose(): void
 }
 
@@ -48,6 +59,7 @@ export interface FlowStatus {
   location: import('../../../src/shared/bookTypes').BookLocation
   fraction: number
   chapter?: string
+  chapterFraction?: number
   tocHref?: string
   page?: number
   pages?: number

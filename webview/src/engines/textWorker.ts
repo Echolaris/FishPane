@@ -2,7 +2,7 @@ import type { TocItem } from '../../../src/shared/bookTypes'
 import { decodeText } from './decode'
 import { EngineError } from './errors'
 import { compileChapterMatcher, parseTextLinesChunk } from './text'
-import type { FlowBlock } from './types'
+import type { FlowBlock, SearchMatch } from './types'
 
 interface OpenRequest {
   type: 'open'
@@ -20,7 +20,13 @@ interface LoadRequest {
   upTo: number
 }
 
-type WorkerRequest = OpenRequest | LoadRequest
+interface SearchRequest {
+  type: 'search'
+  id: number
+  query: string
+}
+
+type WorkerRequest = OpenRequest | LoadRequest | SearchRequest
 
 type WorkerResponse =
   | {
@@ -34,6 +40,7 @@ type WorkerResponse =
       encoding?: string
     }
   | { type: 'toc'; toc: TocItem[] }
+  | { type: 'search-results'; id: number; matches: SearchMatch[] }
   | { type: 'error'; id: number; code?: string; message: string }
 
 interface ParseState {
@@ -144,6 +151,42 @@ function handleOpen(request: OpenRequest): void {
   }
 }
 
+const MAX_SEARCH_RESULTS = 200
+const SNIPPET_CONTEXT = 30
+
+function handleSearch(request: SearchRequest): void {
+  const query = request.query.trim()
+  if (!state || !query) {
+    send({ type: 'search-results', id: request.id, matches: [] })
+    return
+  }
+  const needle = query.toLocaleLowerCase()
+  const matches: SearchMatch[] = []
+  let blockIndex = 0
+  for (const raw of state.lines) {
+    const text = raw.trim()
+    if (!text) continue
+    const haystack = text.toLocaleLowerCase()
+    let from = 0
+    while (matches.length < MAX_SEARCH_RESULTS) {
+      const position = haystack.indexOf(needle, from)
+      if (position < 0) break
+      const end = position + query.length
+      matches.push({
+        block: blockIndex,
+        offset: position,
+        pre: text.slice(Math.max(0, position - SNIPPET_CONTEXT), position),
+        match: text.slice(position, end),
+        post: text.slice(end, end + SNIPPET_CONTEXT),
+      })
+      from = position + Math.max(1, needle.length)
+    }
+    if (matches.length >= MAX_SEARCH_RESULTS) break
+    blockIndex += 1
+  }
+  send({ type: 'search-results', id: request.id, matches })
+}
+
 function handleLoad(request: LoadRequest): void {
   if (!state) {
     send({ type: 'error', id: request.id, message: 'Document is not open' })
@@ -173,4 +216,5 @@ scope.onmessage = (event: MessageEvent<WorkerRequest>): void => {
   const request = event.data
   if (request.type === 'open') handleOpen(request)
   else if (request.type === 'load') handleLoad(request)
+  else if (request.type === 'search') handleSearch(request)
 }

@@ -1,5 +1,5 @@
 import type { AppearanceSettings, FlowMode, NavigationSettings } from './configuration'
-import type { BookDescriptor, BookshelfEntry, BookLocation, TocItem } from './bookTypes'
+import type { BookDescriptor, BookmarkEntry, BookshelfEntry, BookLocation, TocItem } from './bookTypes'
 
 export const PROTOCOL_VERSION = 1
 
@@ -32,6 +32,7 @@ export type HostToWebview =
       chapterPattern?: string
       flow: FlowMode
       flowStored?: boolean
+      bookmarks?: BookmarkEntry[]
     }
   | { type: 'close-book' }
   | {
@@ -44,6 +45,7 @@ export type HostToWebview =
   | { type: 'locale-updated'; language: UiLanguage }
   | { type: 'local-fonts'; fonts: string[] }
   | { type: 'books'; books: BookshelfEntry[] }
+  | { type: 'recent'; entries: BookshelfEntry[] }
   | { type: 'command'; command: HostCommand }
 
 export type WebviewToHost =
@@ -58,7 +60,9 @@ export type WebviewToHost =
   | { type: 'list-local-fonts' }
   | { type: 'set-global-appearance'; appearance: AppearanceSettings }
   | { type: 'boss-key' }
+  | { type: 'set-bookmarks'; bookId: string; bookmarks: BookmarkEntry[] }
   | { type: 'list-books' }
+  | { type: 'list-recent' }
   | { type: 'refresh-books' }
   | { type: 'open-book-request'; bookId: string }
   | { type: 'remove-book'; bookId: string }

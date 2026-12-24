@@ -853,6 +853,33 @@
   background: rgba(128, 128, 128, 0.16);
 }
 
+.fp-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fp-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fp-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fp-fg);
+  cursor: pointer;
+}
+
+.fp-toggle-label input {
+  margin: 0;
+  accent-color: var(--fp-accent);
+}
+
 .fp-appearance-footer {
   padding-top: 2px;
   border-top: 1px solid var(--fp-border);
@@ -999,6 +1026,173 @@
   text-align: center;
 }
 
+/* Recent books */
+
+.fp-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(320px, 100%);
+  margin-top: 16px;
+  text-align: left;
+}
+
+.fp-recent-title {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fp-muted);
+}
+
+.fp-recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--fp-fg);
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--fp-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fp-recent-item:hover {
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.fp-recent-book {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fp-recent-meta {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--fp-muted);
+}
+
+/* Search panel */
+
+.fp-search-panel {
+  position: absolute;
+  top: 42px;
+  right: 10px;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, calc(100% - 20px));
+  max-height: 62%;
+  padding: 8px;
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: 12px;
+  color: var(--fp-fg);
+  background: var(--fp-surface);
+  border: 1px solid var(--fp-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.fp-search-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fp-search-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--fp-muted);
+}
+
+.fp-search-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.fp-search-nav button {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  color: var(--fp-fg);
+  background: transparent;
+  border: 1px solid var(--fp-border);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.fp-search-nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fp-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  margin-top: 4px;
+  padding: 2px;
+  overflow-y: auto;
+  border-radius: 4px;
+}
+
+.fp-search-item {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 12px;
+  color: var(--fp-fg);
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.fp-search-item:hover {
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.fp-search-item.is-active {
+  background: color-mix(in srgb, var(--fp-accent) 14%, transparent);
+}
+
+.fp-search-section {
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--fp-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fp-search-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.4;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.fp-search-excerpt mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--fp-accent) 35%, transparent);
+  border-radius: 2px;
+}
+
 /* Bookshelf drawer */
 
 .fp-bookshelf-drawer {
@@ -1053,6 +1247,46 @@
   min-height: 0;
   padding: 0 6px;
   overflow-y: auto;
+}
+
+.fp-bookmark-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 4px;
+}
+
+.fp-bookmark-row:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.fp-bookmark-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.fp-bookmark-label {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fp-bookmark-meta {
+  font-size: 11px;
+  color: var(--fp-muted);
 }
 
 .fp-book-row {

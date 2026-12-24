@@ -140,7 +140,10 @@
             "paragraphSpacing": 0.8,
             "readingWidth": 760,
             "pageMargin": 24,
-            "textAlign": "start"
+            "textAlign": "start",
+            "showPercent": true,
+            "showChapterPercent": true,
+            "showPageNumber": true
           },
           "description": "%configuration.appearance%",
           "properties": {
@@ -213,6 +216,15 @@
                 "left",
                 "right"
               ]
+            },
+            "showPercent": {
+              "type": "boolean"
+            },
+            "showChapterPercent": {
+              "type": "boolean"
+            },
+            "showPageNumber": {
+              "type": "boolean"
             }
           }
         },

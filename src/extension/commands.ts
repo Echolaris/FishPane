@@ -47,6 +47,14 @@ export class CommandController {
     private readonly output: vscode.OutputChannel,
   ) {}
 
+  private t(en: string, zh: string): string {
+    return this.settings.getLanguage() === 'zh-CN' ? zh : en
+  }
+
+  private bookFilters(): Record<string, string[]> {
+    return { [this.t('Books', '书籍')]: SUPPORTED_EXTENSIONS.map((extension) => extension.slice(1)) }
+  }
+
   private async resolveBook(arg: unknown): Promise<BookNode['book'] | undefined> {
     if (isBookNode(arg)) return arg.book
     let filePath = pathFromArgument(arg)
@@ -55,14 +63,14 @@ export class CommandController {
         canSelectMany: false,
         canSelectFiles: true,
         canSelectFolders: false,
-        title: 'Open Book',
-        filters: { Books: SUPPORTED_EXTENSIONS.map((extension) => extension.slice(1)) },
+        title: this.t('Open Book', '打开书籍'),
+        filters: this.bookFilters(),
       })
       filePath = picked?.[0]?.fsPath
       if (!filePath) return undefined
     }
     const book = await describeBook(filePath)
-    if (!book) throw new Error(`Unsupported book file: ${filePath}`)
+    if (!book) throw new Error(`${this.t('Unsupported book file: ', '不支持的文件：')}${filePath}`)
     return book
   }
 
@@ -87,8 +95,8 @@ export class CommandController {
       canSelectMany: true,
       canSelectFiles: true,
       canSelectFolders: false,
-      title: 'Add Books to Bookshelf',
-      filters: { Books: SUPPORTED_EXTENSIONS.map((extension) => extension.slice(1)) },
+      title: this.t('Add Books to Bookshelf', '添加书籍到书架'),
+      filters: this.bookFilters(),
     })
     if (!picked?.length) return
     let added = 0
@@ -117,10 +125,10 @@ export class CommandController {
       const picked = await vscode.window.showQuickPick(
         books.map((item) => ({
           label: item.title,
-          description: item.missing ? `${item.format.toUpperCase()} · Missing` : `${item.format.toUpperCase()} · ${item.name}`,
+          description: item.missing ? `${item.format.toUpperCase()} · ${this.t('Missing', '文件缺失')}` : `${item.format.toUpperCase()} · ${item.name}`,
           book: item,
         })),
-        { title: 'Remove from Bookshelf' },
+        { title: this.t('Remove from Bookshelf', '从书架移除') },
       )
       if (!picked) return
       book = picked.book
@@ -143,14 +151,14 @@ export class CommandController {
       canSelectMany: false,
       canSelectFiles: true,
       canSelectFolders: false,
-      title: 'Relocate Book',
-      filters: { Books: SUPPORTED_EXTENSIONS.map((extension) => extension.slice(1)) },
+      title: this.t('Relocate Book', '重新定位书籍'),
+      filters: this.bookFilters(),
     })
     const uri = picked?.[0]
     if (!uri) return
     const replacement = await describeBook(uri.fsPath)
     if (!replacement) {
-      void vscode.window.showErrorMessage(`FishPane: Unsupported book file: ${uri.fsPath}`)
+      void vscode.window.showErrorMessage(`FishPane: ${this.t('Unsupported book file: ', '不支持的文件：')}${uri.fsPath}`)
       return
     }
     await this.state.replaceBookReference(oldBook.uri, replacement.uri)
@@ -169,13 +177,13 @@ export class CommandController {
       canSelectMany: false,
       canSelectFiles: false,
       canSelectFolders: true,
-      title: 'Add Library Folder',
+      title: this.t('Add Library Folder', '添加书库目录'),
     })
     if (!picked?.[0]) return
     const folder = path.resolve(picked[0].fsPath)
     const existing = this.settings.getLibraryFolders()
     if (existing.includes(folder)) {
-      void vscode.window.showInformationMessage('FishPane: This folder is already in the library.')
+      void vscode.window.showInformationMessage(this.t('FishPane: This folder is already in the library.', 'FishPane: 该目录已经在书库中。'))
       return
     }
     const config = vscode.workspace.getConfiguration('fishpane')

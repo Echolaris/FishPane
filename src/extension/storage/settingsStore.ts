@@ -1,7 +1,7 @@
 import * as os from 'node:os'
 import * as path from 'node:path'
 import * as vscode from 'vscode'
-import type { BookLocation, BookProgress } from '../../shared/bookTypes'
+import type { BookLocation, BookmarkEntry, BookProgress } from '../../shared/bookTypes'
 import { normalizeAppearance, normalizeAppearanceOverrides, normalizeNavigation, type AppearanceSettings, type FlowMode, type NavigationSettings } from '../../shared/configuration'
 import type { UiLanguage } from '../../shared/protocol'
 import { locationEquals, normalizeProgress, progressFraction } from '../../shared/progress'
@@ -9,10 +9,12 @@ import { locationEquals, normalizeProgress, progressFraction } from '../../share
 const KEY_OVERRIDES = 'fishpane.appearanceOverrides'
 const KEY_ENCODINGS = 'fishpane.textEncodings'
 const KEY_FLOWS = 'fishpane.flows'
+const KEY_BOOKMARKS = 'fishpane.bookmarks'
 
 type OverrideMap = Record<string, Partial<AppearanceSettings>>
 type EncodingMap = Record<string, string>
 type FlowMap = Record<string, FlowMode>
+type BookmarkMap = Record<string, BookmarkEntry[]>
 
 export class SettingsStore {
   constructor(private readonly context: vscode.ExtensionContext) {}
@@ -112,6 +114,11 @@ export class SettingsStore {
     if (flows[fromBookId] && !flows[toBookId]) flows[toBookId] = flows[fromBookId]
     delete flows[fromBookId]
     await this.context.globalState.update(KEY_FLOWS, flows)
+
+    const bookmarks = { ...this.context.globalState.get<BookmarkMap>(KEY_BOOKMARKS, {}) }
+    if (bookmarks[fromBookId] && !bookmarks[toBookId]) bookmarks[toBookId] = bookmarks[fromBookId]
+    delete bookmarks[fromBookId]
+    await this.context.globalState.update(KEY_BOOKMARKS, bookmarks)
   }
 
   async removeBook(bookId: string): Promise<void> {
@@ -132,6 +139,54 @@ export class SettingsStore {
       delete flows[bookId]
       await this.context.globalState.update(KEY_FLOWS, flows)
     }
+
+    const bookmarks = { ...this.context.globalState.get<BookmarkMap>(KEY_BOOKMARKS, {}) }
+    if (bookId in bookmarks) {
+      delete bookmarks[bookId]
+      await this.context.globalState.update(KEY_BOOKMARKS, bookmarks)
+    }
+  }
+
+  getBookmarks(bookId: string): BookmarkEntry[] {
+    const map = this.context.globalState.get<BookmarkMap>(KEY_BOOKMARKS, {})
+    const list = map?.[bookId]
+    if (!Array.isArray(list)) return []
+    const result: BookmarkEntry[] = []
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue
+      const location = normalizeProgress(item.location)
+      if (!location) continue
+      result.push({
+        id: typeof item.id === 'string' ? item.id.slice(0, 80) : `${Date.now()}`,
+        label: typeof item.label === 'string' ? item.label.slice(0, 200) : '',
+        createdAt: typeof item.createdAt === 'number' ? item.createdAt : 0,
+        location,
+      })
+    }
+    return result.slice(0, 200)
+  }
+
+  async setBookmarks(bookId: string, bookmarks: unknown): Promise<BookmarkEntry[]> {
+    const map = { ...this.context.globalState.get<BookmarkMap>(KEY_BOOKMARKS, {}) }
+    const normalized: BookmarkEntry[] = []
+    if (Array.isArray(bookmarks)) {
+      for (const item of bookmarks.slice(0, 200)) {
+        if (!item || typeof item !== 'object') continue
+        const source = item as Record<string, unknown>
+        const location = normalizeProgress(source.location)
+        if (!location) continue
+        normalized.push({
+          id: typeof source.id === 'string' ? source.id.slice(0, 80) : `${Date.now()}-${normalized.length}`,
+          label: typeof source.label === 'string' ? source.label.slice(0, 200) : '',
+          createdAt: typeof source.createdAt === 'number' ? source.createdAt : 0,
+          location,
+        })
+      }
+    }
+    if (normalized.length > 0) map[bookId] = normalized
+    else delete map[bookId]
+    await this.context.globalState.update(KEY_BOOKMARKS, map)
+    return normalized
   }
 
   getFlow(bookId: string): FlowMode {

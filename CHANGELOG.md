@@ -11,6 +11,13 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Added full-text search (`Ctrl+F` / toolbar button) for TXT, Markdown and EPUB with
+  highlighted excerpts and next/previous navigation.
+- Added per-book bookmarks with a drawer to add, jump to and remove saved positions.
+- Added a recent-reading list in the empty state for resuming the last book quickly.
+- Progress bar now shows overall percentage, chapter percentage and page number, each with
+  its own toggle under Appearance → Progress display.
+- Localized extension host dialogs and messages (open/add/relocate/remove book, library folder).
 - Dive mode: `Esc` / the toolbar eye button / `Alt+Shift+H` now switch the sidebar to
   Explorer instead of showing a blank overlay; `Alt+Shift+H` or the FishPane activity-bar icon
   returns to the reader at the same position. The old dive overlay was removed.

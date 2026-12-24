@@ -17,11 +17,14 @@ const props = defineProps<{
   isText: boolean
   encoding: string
   bookshelfOpen: boolean
+  bookmarksOpen: boolean
 }>()
 
 const emit = defineEmits<{
   (event: 'toggle-toc'): void
+  (event: 'search'): void
   (event: 'toggle-bookshelf'): void
+  (event: 'toggle-bookmarks'): void
   (event: 'toggle-appearance'): void
   (event: 'toggle-flow'): void
   (event: 'boss-key'): void
@@ -76,6 +79,18 @@ function onEncodingChange(event: Event): void {
     <div class="fp-toolbar-group fp-toolbar-group--end">
       <button
         class="fp-toolbar-btn"
+        type="button"
+        :title="t('toolbar.search')"
+        :aria-label="t('toolbar.search')"
+        @click="$emit('search')"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4" />
+          <path d="m10.2 10.2 3.3 3.3" />
+        </svg>
+      </button>
+      <button
+        class="fp-toolbar-btn"
         :class="{ 'is-active': bookshelfOpen }"
         type="button"
         :title="t('toolbar.bookshelf')"
@@ -85,6 +100,19 @@ function onEncodingChange(event: Event): void {
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M3 3h4v10H3zM9 4.5h4M9 7.5h4M9 10.5h4" />
+        </svg>
+      </button>
+      <button
+        class="fp-toolbar-btn"
+        :class="{ 'is-active': bookmarksOpen }"
+        type="button"
+        :title="t('toolbar.bookmarks')"
+        :aria-label="t('toolbar.bookmarks')"
+        :aria-pressed="bookmarksOpen"
+        @click="$emit('toggle-bookmarks')"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M4 2.5h8v11l-4-3-4 3z" />
         </svg>
       </button>
       <button
