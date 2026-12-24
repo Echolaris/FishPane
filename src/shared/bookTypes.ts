@@ -12,6 +12,11 @@ export interface BookDescriptor {
   missing?: boolean
 }
 
+export interface BookshelfEntry {
+  book: BookDescriptor
+  fraction: number
+}
+
 export interface TocItem {
   label: string
   href: string

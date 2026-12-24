@@ -12,24 +12,24 @@ export function activate(context: vscode.ExtensionContext): void {
   const settings = new SettingsStore(context)
   const state = new StateStore(context)
   const progress = new ProgressStore(context)
-  const bookshelf = new BookshelfProvider(settings, state, progress)
-  const manager = new SessionManager(context.extensionUri, settings, progress, state, output)
+  const bookshelf = new BookshelfProvider(settings, state)
+  const manager = new SessionManager(context.extensionUri, settings, progress, state, bookshelf, output)
   const sidebarProvider = new SidebarReaderProvider(context.extensionUri, manager)
   const controller = new CommandController(manager, bookshelf, settings, state, progress, output)
-
-  manager.onProgressChanged = () => bookshelf.refresh(false)
 
   const webviewOptions = { webviewOptions: { retainContextWhenHidden: true } }
   context.subscriptions.push(
     output,
     { dispose: () => manager.dispose() },
     vscode.window.registerWebviewViewProvider('fishpane.reader', sidebarProvider, webviewOptions),
-    vscode.window.createTreeView('fishpane.books', { treeDataProvider: bookshelf }),
     ...controller.bind(),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration('fishpane')) return
       manager.refreshFromConfiguration()
-      if (event.affectsConfiguration('fishpane.libraryFolders')) bookshelf.refresh(true)
+      if (event.affectsConfiguration('fishpane.libraryFolders')) {
+        bookshelf.refresh(true)
+        void manager.broadcastBooks()
+      }
     }),
   )
 }

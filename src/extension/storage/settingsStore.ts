@@ -25,6 +25,12 @@ export class SettingsStore {
     return normalizeAppearance(this.configuration.get('appearance'))
   }
 
+  async setGlobalAppearance(appearance: unknown): Promise<AppearanceSettings> {
+    const normalized = normalizeAppearance(appearance)
+    await this.configuration.update('appearance', normalized, vscode.ConfigurationTarget.Global)
+    return normalized
+  }
+
   getNavigation(): NavigationSettings {
     return normalizeNavigation(this.configuration.get('navigation'))
   }

@@ -1,6 +1,5 @@
 {
   "container.title": "FishPane",
-  "view.books": "书架",
   "view.reader": "阅读",
   "command.openFile": "FishPane: 打开文件...",
   "command.addFile": "FishPane: 添加书籍...",

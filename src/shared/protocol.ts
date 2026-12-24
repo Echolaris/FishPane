@@ -1,5 +1,5 @@
 import type { AppearanceSettings, FlowMode, NavigationSettings } from './configuration'
-import type { BookDescriptor, BookLocation, TocItem } from './bookTypes'
+import type { BookDescriptor, BookshelfEntry, BookLocation, TocItem } from './bookTypes'
 
 export const PROTOCOL_VERSION = 1
 
@@ -44,6 +44,7 @@ export type HostToWebview =
   | { type: 'navigation-updated'; navigation: NavigationSettings }
   | { type: 'locale-updated'; language: UiLanguage }
   | { type: 'local-fonts'; fonts: string[] }
+  | { type: 'books'; books: BookshelfEntry[] }
   | { type: 'command'; command: HostCommand }
 
 export type WebviewToHost =
@@ -56,6 +57,12 @@ export type WebviewToHost =
   | { type: 'invoke-command'; command: 'openFile' | 'addFile' | 'addLibraryFolder' }
   | { type: 'open-external'; url: string }
   | { type: 'list-local-fonts' }
+  | { type: 'set-global-appearance'; appearance: AppearanceSettings }
+  | { type: 'list-books' }
+  | { type: 'refresh-books' }
+  | { type: 'open-book-request'; bookId: string }
+  | { type: 'remove-book'; bookId: string }
+  | { type: 'relocate-book'; bookId: string }
 
 export interface OpenBookData {
   book: BookDescriptor

@@ -30,7 +30,7 @@ describe('FishPane extension', () => {
     }
   })
 
-  it('contributes bookshelf and reader views', () => {
+  it('contributes the reader view', () => {
     const extension = vscode.extensions.getExtension('fishpane.fishpane')
     assert.ok(extension)
     const pkg = extension.packageJSON as {
@@ -42,7 +42,7 @@ describe('FishPane extension', () => {
     const views = pkg.contributes?.views?.fishpane ?? []
     assert.deepStrictEqual(
       views.map((view) => view.id),
-      ['fishpane.books', 'fishpane.reader'],
+      ['fishpane.reader'],
     )
     assert.strictEqual(pkg.contributes?.customEditors, undefined)
   })

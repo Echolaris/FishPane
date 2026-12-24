@@ -8,7 +8,7 @@ FishPane 是一个在 VS Code 侧边栏阅读 **EPUB、TXT 和 Markdown** 书籍
 
 主要功能：
 
-- **书架**：扫描书库目录、手动添加书籍、显示阅读进度、检测并重新定位缺失文件。
+- **书架**：阅读工具栏里的书架抽屉，可扫描书库目录、手动添加书籍、查看进度、移除书籍，以及检测并重新定位缺失文件。
 - **TXT**：UTF-8/UTF-16/GB18030/Big5/Shift_JIS 编码自动识别与手动切换，内置或自定义章节正则；解析在 Web Worker 中后台进行，首屏优先显示，长文本按需分块加载，超长文本默认使用滚动阅读。
 - **Markdown**：GFM 渲染并做安全净化，标题生成目录，支持表格、任务列表、代码块、本地图片和灯箱。
 - **EPUB**：foliate-js 渲染，CFI 位置恢复，目录、内部链接、图片灯箱、外观覆盖和 DRM/加密错误提示。
@@ -25,7 +25,7 @@ It scans local library folders, manages your books, remembers reading progress a
 
 Key features:
 
-- **Bookshelf**: scan library folders, add individual books, show reading progress, and detect/relocate missing files.
+- **Bookshelf**: a drawer in the reader toolbar for scanning library folders, adding books, viewing progress, removing books, and detecting/relocating missing files.
 - **TXT**: UTF-8/UTF-16/GB18030/Big5/Shift_JIS decoding with auto-detection and manual override, built-in or custom chapter regex; decoding and parsing run in a Web Worker, the first page appears immediately, and long texts load in chunks on demand with a scrolled default for very large files.
 - **Markdown**: GFM rendering with sanitization, heading table of contents, tables, task lists, code blocks, local images and lightbox.
 - **EPUB**: foliate-js rendering, CFI position restore, table of contents, internal links, image lightbox, appearance overrides and explicit DRM/encrypted-book errors.
@@ -40,16 +40,17 @@ Key features:
 
 **入口与进度**
 
-- 活动栏提供 FishPane 容器，包含“书架”（TreeView）和“阅读”（WebviewView）两个视图。
-- 打开书籍：点击书架条目、在资源管理器右键支持的文件选择“在侧边栏打开”，或使用命令 `FishPane: Open in Sidebar` / `Open File...`。
+- 活动栏的 FishPane 容器只有“阅读”一个视图，占满侧边栏高度；书架不再作为常驻视图，而是从阅读工具栏的书架按钮（或空状态里的“书架”按钮）打开抽屉，选中书籍后自动关闭。
+- 打开书籍：在书架抽屉中点击条目、在资源管理器右键支持的文件选择“在侧边栏打开”，或使用命令 `FishPane: Open in Sidebar` / `Open File...`。
 - 每本书的阅读位置、外观覆盖、TXT 编码和分页/滚动模式保存在 VS Code `globalState`，重新打开自动恢复。
 - 支持 EPUB、TXT 和 Markdown 三种格式；文件仍可照常在 VS Code 编辑器中打开和编辑。
 
 **书架**
 
+- 书架抽屉提供刷新、添加书籍、添加目录三个按钮。
 - 递归扫描 `fishpane.libraryFolders`（最大深度 6，最多 2000 本，跳过隐藏目录、`node_modules` 和 `__pycache__`）。
-- 支持手动添加单个书籍；显示书名、格式和阅读进度百分比；提供刷新按钮。
-- 所有书架条目都可以通过右键“从书架移除”隐藏，同时清理该书的阅读进度和按书设置；被移除的书可通过“添加书籍”重新加入。
+- 支持手动添加单个书籍；显示书名、格式和阅读进度百分比。
+- 书架抽屉中每个条目都有“移除”按钮：隐藏该书并清理其阅读进度和按书设置；被移除的书可通过“添加书籍”重新加入。
 - 手动导入的文件被移动或删除后标记为“文件缺失”，可“重新定位书籍”（保留进度和设置）或移除。
 
 **TXT**
@@ -83,6 +84,7 @@ Key features:
 - 主题：跟随 VS Code、纸色、米黄、护眼绿、夜间、自定义前景/背景色。
 - 排版：内置默认、宋体（衬线）、黑体（无衬线）、楷体、仿宋、等宽六种字体预设，另有“本机已安装字体”选项：点击“读取本机字体”后可按名称筛选并选择当前电脑已安装的字体，也支持直接输入字体名；字号 10–48，行高 1.2–2.6，字距 -0.05–0.3em，段距 0–3em，阅读宽度 320–1400，页边距 0–120，对齐方式 start/justify/center/left/right。
 - 每项可设为按书覆盖或跟随全局；覆盖值防抖写入并跨重开保留；提供恢复默认。
+- 面板底部“设为全局默认”会把当前外观写入 VS Code 用户设置 `fishpane.appearance`，并清除当前书的按书覆盖，之后所有没有覆盖的书都会使用这套设置。
 
 **推荐开源字体**
 
@@ -141,16 +143,17 @@ Key features:
 
 **Entry points & progress**
 
-- Adds a FishPane container to the Activity Bar with "Bookshelf" (TreeView) and "Reader" (WebviewView) views.
-- Open a book by clicking a bookshelf item, right-clicking a supported file in Explorer and choosing "Open in Sidebar", or via `FishPane: Open in Sidebar` / `Open File...`.
+- The FishPane container in the Activity Bar contains only the "Reader" view and uses the full sidebar height. The bookshelf is a drawer opened from the reader toolbar (or the "Bookshelf" button in the empty state) and closes after a book is picked.
+- Open a book from the bookshelf drawer, by right-clicking a supported file in Explorer and choosing "Open in Sidebar", or via `FishPane: Open in Sidebar` / `Open File...`.
 - Reading position, appearance overrides, TXT encoding and flow mode are stored per book in VS Code `globalState` and restored on reopen.
 - Supports EPUB, TXT and Markdown; files remain available to open and edit in VS Code's normal editors.
 
 **Bookshelf**
 
+- The bookshelf drawer offers Refresh, Add book and Add folder actions.
 - Recursively scans `fishpane.libraryFolders` (max depth 6, max 2000 books; skips hidden folders, `node_modules` and `__pycache__`).
-- Supports manually added books; shows title, format and progress percentage; has a refresh action.
-- Every bookshelf item can be hidden with "Remove from Bookshelf", which also clears that book's progress and per-book settings; add it again with "Add Book..." to restore it.
+- Supports manually added books and shows title, format and progress percentage.
+- Every bookshelf item has a "Remove" button that hides it and clears its reading progress and per-book settings; add it again with "Add book" to restore it.
 - Missing imported files are marked as missing and can be relocated (keeping progress and settings) or removed.
 
 **TXT**
@@ -184,6 +187,7 @@ Key features:
 - Themes: follow VS Code, Paper, Sepia, Eye-care, Night, or custom foreground/background.
 - Typography: six built-in presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus an "Installed font" option that loads fonts installed on your computer for search and selection (or type a family name directly); size 10–48, line height 1.2–2.6, letter spacing -0.05–0.3em, paragraph spacing 0–3em, reading width 320–1400, page margin 0–120, alignment start/justify/center/left/right.
 - Each field can follow the global setting or override per book; overrides are debounced, persisted and survive restarts; reset-to-default is available.
+- "Set as global default" at the bottom of the panel saves the current appearance to the VS Code user setting `fishpane.appearance` and clears the current book's overrides, so every book without overrides follows it.
 
 **Recommended open-source fonts**
 

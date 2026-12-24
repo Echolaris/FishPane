@@ -21,6 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: 'update-overrides', overrides: Partial<AppearanceSettings>): void
   (event: 'set-flow', flow: FlowMode): void
+  (event: 'save-global'): void
   (event: 'close'): void
 }>()
 
@@ -539,6 +540,13 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
             {{ t('appearance.scrolled') }}
           </button>
         </div>
+      </section>
+
+      <section class="fp-field fp-appearance-footer">
+        <button class="fp-global-button" type="button" @click="$emit('save-global')">
+          {{ t('appearance.saveGlobal') }}
+        </button>
+        <p class="fp-font-hint">{{ t('appearance.saveGlobalHint') }}</p>
       </section>
     </aside>
   </template>

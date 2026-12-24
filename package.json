@@ -35,11 +35,6 @@
     "views": {
       "fishpane": [
         {
-          "id": "fishpane.books",
-          "name": "%view.books%",
-          "type": "tree"
-        },
-        {
           "id": "fishpane.reader",
           "name": "%view.reader%",
           "type": "webview"
@@ -112,60 +107,11 @@
       }
     ],
     "menus": {
-      "view/title": [
-        {
-          "command": "fishpane.refreshBooks",
-          "when": "view == fishpane.books",
-          "group": "navigation@1"
-        },
-        {
-          "command": "fishpane.addFile",
-          "when": "view == fishpane.books",
-          "group": "navigation@2"
-        },
-        {
-          "command": "fishpane.addLibraryFolder",
-          "when": "view == fishpane.books",
-          "group": "navigation@3"
-        }
-      ],
       "explorer/context": [
         {
           "command": "fishpane.openInSidebar",
           "when": "resourceScheme == file && resourceExtname =~ /^\\.(epub|txt|md|markdown)$/i",
           "group": "navigation@1"
-        }
-      ],
-      "view/item/context": [
-        {
-          "command": "fishpane.openInSidebar",
-          "when": "view == fishpane.books && viewItem == fishpane.book",
-          "group": "inline@1"
-        },
-        {
-          "command": "fishpane.openInSidebar",
-          "when": "view == fishpane.books && viewItem == fishpane.book",
-          "group": "1_open@0"
-        },
-        {
-          "command": "fishpane.relocateBook",
-          "when": "view == fishpane.books && viewItem == fishpane.book.missing",
-          "group": "inline@1"
-        },
-        {
-          "command": "fishpane.relocateBook",
-          "when": "view == fishpane.books && viewItem == fishpane.book.missing",
-          "group": "1_open@0"
-        },
-        {
-          "command": "fishpane.removeBook",
-          "when": "view == fishpane.books && viewItem == fishpane.book",
-          "group": "3_books@1"
-        },
-        {
-          "command": "fishpane.removeBook",
-          "when": "view == fishpane.books && viewItem == fishpane.book.missing",
-          "group": "3_books@1"
         }
       ]
     },

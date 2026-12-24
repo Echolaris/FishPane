@@ -17,10 +17,12 @@ const props = defineProps<{
   canForward: boolean
   isText: boolean
   encoding: string
+  bookshelfOpen: boolean
 }>()
 
 const emit = defineEmits<{
   (event: 'toggle-toc'): void
+  (event: 'toggle-bookshelf'): void
   (event: 'toggle-appearance'): void
   (event: 'toggle-flow'): void
   (event: 'toggle-dive'): void
@@ -73,6 +75,19 @@ function onEncodingChange(event: Event): void {
     </div>
 
     <div class="fp-toolbar-group fp-toolbar-group--end">
+      <button
+        class="fp-toolbar-btn"
+        :class="{ 'is-active': bookshelfOpen }"
+        type="button"
+        :title="t('toolbar.bookshelf')"
+        :aria-label="t('toolbar.bookshelf')"
+        :aria-pressed="bookshelfOpen"
+        @click="$emit('toggle-bookshelf')"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 3h4v10H3zM9 4.5h4M9 7.5h4M9 10.5h4" />
+        </svg>
+      </button>
       <button
         class="fp-toolbar-btn"
         :class="{ 'is-active': tocOpen }"

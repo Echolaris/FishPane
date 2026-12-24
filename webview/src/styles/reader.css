@@ -866,6 +866,26 @@
   background: rgba(128, 128, 128, 0.16);
 }
 
+.fp-appearance-footer {
+  padding-top: 2px;
+  border-top: 1px solid var(--fp-border);
+}
+
+.fp-global-button {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--vscode-button-foreground, #fff);
+  background: var(--vscode-button-background, #0e639c);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fp-global-button:hover {
+  background: var(--vscode-button-hoverBackground, #1177bb);
+}
+
 .fp-font-item.is-active {
   color: var(--fp-accent);
   background: color-mix(in srgb, currentColor 12%, transparent);
@@ -990,6 +1010,126 @@
   margin: 20px 10px;
   color: var(--fp-muted);
   text-align: center;
+}
+
+/* Bookshelf drawer */
+
+.fp-bookshelf-drawer {
+  position: absolute;
+  top: 38px;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 86%);
+  padding: 10px 0;
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: 12px;
+  color: var(--fp-fg);
+  background: var(--fp-surface);
+  border-right: 1px solid var(--fp-border);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
+}
+
+.fp-bookshelf-drawer .fp-popover-header {
+  padding: 0 10px;
+}
+
+.fp-bookshelf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 10px 8px;
+}
+
+.fp-bookshelf-actions button {
+  flex: 1 1 auto;
+  padding: 4px 6px;
+  font-size: 11px;
+  color: var(--fp-fg);
+  background: transparent;
+  border: 1px solid var(--fp-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fp-bookshelf-actions button:hover {
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.fp-bookshelf-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  padding: 0 6px;
+  overflow-y: auto;
+}
+
+.fp-book-row {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 4px;
+}
+
+.fp-book-row:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.fp-book-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.fp-book-title {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fp-book-meta {
+  font-size: 11px;
+  color: var(--fp-muted);
+}
+
+.fp-book-row.is-missing .fp-book-meta {
+  color: var(--vscode-editorWarning-foreground, #c98a00);
+}
+
+.fp-book-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.fp-book-action {
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--fp-muted);
+  background: transparent;
+  border: 1px solid var(--fp-border);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.fp-book-action:hover {
+  color: var(--fp-fg);
+  background: rgba(128, 128, 128, 0.14);
 }
 
 /* Modals */

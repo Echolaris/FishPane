@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import type { BookDescriptor, BookLocation, TocItem } from '../../src/shared/bookTypes'
+import type { BookDescriptor, BookshelfEntry, BookLocation, TocItem } from '../../src/shared/bookTypes'
 import { flattenToc } from '../../src/shared/bookTypes'
 import type { AppearanceSettings, FlowMode, NavigationSettings } from '../../src/shared/configuration'
 import {
@@ -14,6 +14,7 @@ import type { FishPaneErrorCode } from '../../src/shared/errors'
 import type { HostCommand, HostToWebview, UiLanguage } from '../../src/shared/protocol'
 import AboutDialog from './components/AboutDialog.vue'
 import AppearancePopover from './components/AppearancePopover.vue'
+import BookshelfDrawer from './components/BookshelfDrawer.vue'
 import ImageLightbox from './components/ImageLightbox.vue'
 import ProgressBar from './components/ProgressBar.vue'
 import ReaderToolbar from './components/ReaderToolbar.vue'
@@ -65,6 +66,9 @@ const status = reactive<{
 }>({ fraction: 0 })
 
 const tocOpen = ref(false)
+const bookshelfOpen = ref(false)
+const bookshelfLoading = ref(false)
+const bookshelfEntries = ref<BookshelfEntry[]>([])
 const appearanceOpen = ref(false)
 const moreOpen = ref(false)
 const shortcutsOpen = ref(false)
@@ -95,6 +99,7 @@ const hasReader = computed(
 )
 const overlayOpen = computed(
   () =>
+    bookshelfOpen.value ||
     tocOpen.value ||
     appearanceOpen.value ||
     moreOpen.value ||
@@ -207,12 +212,42 @@ function flushProgressSave(): void {
 }
 
 function closeAllPanels(): void {
+  bookshelfOpen.value = false
   appearanceOpen.value = false
   tocOpen.value = false
   moreOpen.value = false
   shortcutsOpen.value = false
   aboutOpen.value = false
   lightbox.value = null
+}
+
+function requestBooks(rescan: boolean): void {
+  bookshelfLoading.value = true
+  postToHost({ type: rescan ? 'refresh-books' : 'list-books' })
+}
+
+function toggleBookshelf(): void {
+  const next = !bookshelfOpen.value
+  closeAllPanels()
+  bookshelfOpen.value = next
+  if (next) requestBooks(false)
+}
+
+function onBookshelfSelect(entry: BookshelfEntry): void {
+  if (entry.book.missing) {
+    postToHost({ type: 'relocate-book', bookId: entry.book.id })
+    return
+  }
+  postToHost({ type: 'open-book-request', bookId: entry.book.id })
+  bookshelfOpen.value = false
+}
+
+function onBookshelfRemove(book: BookDescriptor): void {
+  postToHost({ type: 'remove-book', bookId: book.id })
+}
+
+function onBookshelfRelocate(book: BookDescriptor): void {
+  postToHost({ type: 'relocate-book', bookId: book.id })
 }
 
 function toggleToc(): void {
@@ -520,6 +555,10 @@ function handleMessage(message: HostToWebview): void {
     case 'locale-updated':
       language.value = message.language
       return
+    case 'books':
+      bookshelfEntries.value = message.books
+      bookshelfLoading.value = false
+      return
     case 'command':
       handleHostCommand(message.command)
       return
@@ -531,6 +570,10 @@ function handleMessage(message: HostToWebview): void {
 function onTocSelect(href: string): void {
   tocOpen.value = false
   void flowRef.value?.goToHref(href)
+}
+
+function onSaveGlobalAppearance(): void {
+  postToHost({ type: 'set-global-appearance', appearance: { ...appearance.value } })
 }
 
 function onSeek(fraction: number): void {
@@ -671,6 +714,8 @@ onBeforeUnmount(() => {
       :can-forward="canForward"
       :is-text="isText"
       :encoding="encoding"
+      :bookshelf-open="bookshelfOpen"
+      @toggle-bookshelf="toggleBookshelf"
       @toggle-toc="toggleToc"
       @toggle-appearance="toggleAppearance"
       @toggle-flow="toggleFlow"
@@ -697,6 +742,9 @@ onBeforeUnmount(() => {
           </button>
           <button class="fp-button" type="button" @click="invokeHostCommand('addLibraryFolder')">
             {{ t('welcome.addLibraryFolder') }}
+          </button>
+          <button class="fp-button" type="button" @click="toggleBookshelf">
+            {{ t('welcome.bookshelf') }}
           </button>
         </div>
         <p class="fp-empty-hint">{{ t('welcome.shortcutHint') }}</p>
@@ -780,6 +828,20 @@ onBeforeUnmount(() => {
       @close="tocOpen = false"
     />
 
+    <BookshelfDrawer
+      :open="bookshelfOpen"
+      :books="bookshelfEntries"
+      :loading="bookshelfLoading"
+      :language="language"
+      @select="onBookshelfSelect"
+      @remove="onBookshelfRemove"
+      @relocate="onBookshelfRelocate"
+      @refresh="requestBooks(true)"
+      @add-file="invokeHostCommand('addFile')"
+      @add-folder="invokeHostCommand('addLibraryFolder')"
+      @close="bookshelfOpen = false"
+    />
+
     <AppearancePopover
       v-if="book"
       :open="appearanceOpen"
@@ -789,6 +851,7 @@ onBeforeUnmount(() => {
       :flow="flow"
       @update-overrides="updateOverrides"
       @set-flow="setFlow"
+      @save-global="onSaveGlobalAppearance"
       @close="appearanceOpen = false"
     />
 

@@ -1,6 +1,6 @@
 import * as path from 'node:path'
 import * as vscode from 'vscode'
-import type { BookDescriptor, BookLocation } from '../shared/bookTypes'
+import type { BookDescriptor, BookshelfEntry, BookLocation } from '../shared/bookTypes'
 import { isValidLocation } from '../shared/bookTypes'
 import type { HostCommand, HostToWebview, Surface } from '../shared/protocol'
 import { PROTOCOL_VERSION } from '../shared/protocol'
@@ -8,8 +8,9 @@ import { describeBook } from './books/scan'
 import { listInstalledFonts } from './fonts'
 import { ProgressStore } from './storage/progressStore'
 import { SettingsStore } from './storage/settingsStore'
-import { normalizeProgress } from '../shared/progress'
+import { normalizeProgress, progressFraction } from '../shared/progress'
 import { StateStore } from './storage/stateStore'
+import type { BookshelfProvider } from './providers/bookshelfProvider'
 import { webviewRoot } from './webviewHtml'
 
 export interface ReaderSession {
@@ -42,14 +43,13 @@ export class SessionManager {
   private pendingSidebarBook: BookDescriptor | undefined
   private nextSessionId = 1
 
-  onBooksChanged?: () => void
-  onProgressChanged?: () => void
 
   constructor(
     private readonly extensionUri: vscode.Uri,
     private readonly settings: SettingsStore,
     private readonly progress: ProgressStore,
     private readonly state: StateStore,
+    private readonly bookshelf: BookshelfProvider,
     private readonly output: vscode.OutputChannel,
   ) {}
 
@@ -146,7 +146,6 @@ export class SessionManager {
           if (!location) return
           const changed = await this.progress.set(book.id, location)
           if (!changed) return
-          this.onProgressChanged?.()
           return
         }
         case 'set-appearance-overrides': {
@@ -154,6 +153,14 @@ export class SessionManager {
           if (!book || message.bookId !== book.id) return
           await this.settings.setOverrides(book.id, message.overrides)
           this.broadcastAppearance(book.id)
+          return
+        }
+        case 'set-global-appearance': {
+          await this.settings.setGlobalAppearance(message.appearance)
+          const book = managed.book
+          if (book) await this.settings.setOverrides(book.id, {})
+          this.refreshFromConfiguration()
+          if (book) this.broadcastAppearance(book.id)
           return
         }
         case 'set-encoding': {
@@ -172,7 +179,43 @@ export class SessionManager {
         case 'invoke-command': {
           if (typeof message.command !== 'string') return
           const command = INVOKABLE_COMMANDS[message.command]
-          if (command) await vscode.commands.executeCommand(command)
+          if (command) {
+            await vscode.commands.executeCommand(command)
+            await this.sendBooks(managed)
+          }
+          return
+        }
+        case 'list-books': {
+          await this.sendBooks(managed)
+          return
+        }
+        case 'refresh-books': {
+          this.bookshelf.refresh(true)
+          await this.sendBooks(managed)
+          return
+        }
+        case 'open-book-request': {
+          if (typeof message.bookId !== 'string') return
+          const book = await this.findBookshelfBook(message.bookId)
+          if (!book || book.missing) return
+          this.setBook(managed, book)
+          this.activeSessionId = managed.id
+          return
+        }
+        case 'remove-book': {
+          if (typeof message.bookId !== 'string') return
+          const book = await this.findBookshelfBook(message.bookId)
+          if (!book) return
+          await vscode.commands.executeCommand('fishpane.removeBook', { type: 'book', book })
+          await this.sendBooks(managed)
+          return
+        }
+        case 'relocate-book': {
+          if (typeof message.bookId !== 'string') return
+          const book = await this.findBookshelfBook(message.bookId)
+          if (!book) return
+          await vscode.commands.executeCommand('fishpane.relocateBook', { type: 'book', book })
+          await this.sendBooks(managed)
           return
         }
         case 'list-local-fonts': {
@@ -296,6 +339,33 @@ export class SessionManager {
       if (bookId && session.book?.id !== bookId) continue
       this.sendAppearance(session)
     }
+  }
+
+  private async bookshelfEntries(): Promise<BookshelfEntry[]> {
+    const books = await this.bookshelf.getBooks()
+    return books.map((book) => ({
+      book,
+      fraction: progressFraction(this.progress.get(book.id)),
+    }))
+  }
+
+  private async sendBooks(session: ManagedSession): Promise<void> {
+    const books = await this.bookshelfEntries()
+    if (session.disposed) return
+    this.post(session, { type: 'books', books })
+  }
+
+  async broadcastBooks(): Promise<void> {
+    const books = await this.bookshelfEntries()
+    for (const session of this.sessions.values()) {
+      if (session.disposed) continue
+      this.post(session, { type: 'books', books })
+    }
+  }
+
+  private async findBookshelfBook(bookId: string): Promise<BookDescriptor | undefined> {
+    const books = await this.bookshelf.getBooks()
+    return books.find((book) => book.id === bookId)
   }
 
   refreshFromConfiguration(): void {

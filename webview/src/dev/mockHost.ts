@@ -151,6 +151,17 @@ export function installMockHost(): void {
       case 'invoke-command':
         console.info('[FishPane dev host]', raw)
         return
+      case 'list-books':
+      case 'refresh-books':
+        postToWebview({ type: 'books', books: [{ book, fraction: 0 }] })
+        return
+      case 'open-book-request':
+        sendOpenBook()
+        return
+      case 'remove-book':
+      case 'relocate-book':
+        postToWebview({ type: 'books', books: [] })
+        return
       case 'list-local-fonts':
         postToWebview({
           type: 'local-fonts',

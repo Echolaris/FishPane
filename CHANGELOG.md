@@ -11,6 +11,11 @@
   appearance overrides, image lightbox, DRM detection and safe content sanitizing.
 - Appearance controls, per-book overrides, wheel/click-zone/keyboard navigation,
   jump history, dive mode, shortcut help and localized English/Chinese UI.
+- Appearance: added a "Set as global default" button that saves the current appearance to
+  `fishpane.appearance` and clears the current book's overrides.
+- Sidebar: the Reader view now fills the sidebar; the Bookshelf moved from a permanent
+  tree view into a drawer opened from the reader toolbar or empty state, with refresh,
+  add book/folder, open, remove and relocate actions.
 - Appearance: added open-source font names (LXGW WenKai, Source Han/Noto Serif & Sans SC,
   Sarasa Mono SC, JetBrains Mono, Fira Code) to the preset fallback stacks and documented them
   in the README as recommended fonts.
