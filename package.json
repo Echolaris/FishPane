@@ -8,12 +8,12 @@
   "icon": "resources/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/logic3body/FishPane.git"
+    "url": "https://github.com/Echolaris/FishPane.git"
   },
   "bugs": {
-    "url": "https://github.com/logic3body/FishPane/issues"
+    "url": "https://github.com/Echolaris/FishPane/issues"
   },
-  "homepage": "https://github.com/logic3body/FishPane#readme",
+  "homepage": "https://github.com/Echolaris/FishPane#readme",
   "engines": {
     "vscode": "^1.88.0"
   },
