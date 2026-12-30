@@ -121,29 +121,13 @@ export class SettingsStore {
     await this.context.globalState.update(KEY_BOOKMARKS, bookmarks)
   }
 
-  async removeBook(bookId: string): Promise<void> {
-    const overrides = { ...this.overrideMap() }
-    if (bookId in overrides) {
-      delete overrides[bookId]
-      await this.context.globalState.update(KEY_OVERRIDES, overrides)
-    }
-
-    const encodings = { ...this.context.globalState.get<EncodingMap>(KEY_ENCODINGS, {}) }
-    if (bookId in encodings) {
-      delete encodings[bookId]
-      await this.context.globalState.update(KEY_ENCODINGS, encodings)
-    }
-
-    const flows = { ...this.context.globalState.get<FlowMap>(KEY_FLOWS, {}) }
-    if (bookId in flows) {
-      delete flows[bookId]
-      await this.context.globalState.update(KEY_FLOWS, flows)
-    }
-
-    const bookmarks = { ...this.context.globalState.get<BookmarkMap>(KEY_BOOKMARKS, {}) }
-    if (bookId in bookmarks) {
-      delete bookmarks[bookId]
-      await this.context.globalState.update(KEY_BOOKMARKS, bookmarks)
+  async removeBook(input: string | string[]): Promise<void> {
+    const ids = typeof input === 'string' ? [input] : input
+    for (const key of [KEY_OVERRIDES, KEY_ENCODINGS, KEY_FLOWS, KEY_BOOKMARKS]) {
+      const records = { ...this.context.globalState.get<Record<string, unknown>>(key, {}) }
+      if (!ids.some(id => id in records)) continue
+      for (const id of ids) delete records[id]
+      await this.context.globalState.update(key, records)
     }
   }
 

@@ -9,8 +9,7 @@ export interface BookNode {
 }
 
 export class BookshelfProvider {
-  private cache: BookDescriptor[] | undefined
-  private loading: Promise<void> | undefined
+  private cache: Promise<BookDescriptor[]> | undefined
 
   constructor(
     private readonly settings: SettingsStore,
@@ -21,25 +20,25 @@ export class BookshelfProvider {
     if (rescan) this.cache = undefined
   }
 
-  private async load(): Promise<void> {
-    if (this.cache) return
-    if (this.loading) return this.loading
-    this.loading = (async () => {
-      try {
-        this.cache = await scanLibraryAndImported(
-          this.settings.getLibraryFolders(),
-          this.state.getImportedBooks(),
-        )
-      } finally {
-        this.loading = undefined
-      }
-    })()
-    return this.loading
-  }
-
   async getBooks(): Promise<BookDescriptor[]> {
-    await this.load()
-    const hidden = new Set(this.state.getHiddenBooks())
-    return (this.cache ?? []).filter((book) => !hidden.has(book.uri))
+    // 同一轮请求共享扫描，刷新后旧请求也只返回最新一轮的结果。
+    while (true) {
+      this.cache ??= scanLibraryAndImported(
+        this.settings.getLibraryFolders(),
+        this.state.getImportedBooks(),
+      )
+      const scan = this.cache
+      let books: BookDescriptor[]
+      try {
+        books = await scan
+      } catch (error) {
+        if (scan !== this.cache) continue
+        this.cache = undefined
+        throw error
+      }
+      if (scan !== this.cache) continue
+      const hidden = new Set(this.state.getHiddenBooks())
+      return books.filter((book) => !hidden.has(book.uri))
+    }
   }
 }

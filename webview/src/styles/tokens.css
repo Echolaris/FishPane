@@ -21,10 +21,10 @@
   --fp-radius: 6px;
   --fp-radius-lg: 10px;
   --fp-hover: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.14));
-  --fp-active: color-mix(in srgb, var(--fp-accent) 14%, transparent);
+  --fp-active: var(--vscode-list-inactiveSelectionBackground, color-mix(in srgb, var(--fp-accent) 14%, transparent));
   --fp-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.28);
   --fp-shadow-drawer: 8px 0 24px rgba(0, 0, 0, 0.22);
-  --fp-transition: 140ms ease;
+  --fp-transition: 80ms ease;
 }
 
 * {

@@ -19,6 +19,7 @@ const props = defineProps<{
   document: FlowDocument
   flow: FlowMode
   appearance: AppearanceSettings
+  useDefaultMargin: boolean
   navigation: NavigationSettings
   language: UiLanguage
   initialLocation?: BookLocation
@@ -86,13 +87,19 @@ function initialMountedCount(): number {
   const block = initial?.block ?? 0
   return Math.min(total, Math.max(CHUNK_SIZE, Math.ceil((block + 1) / CHUNK_SIZE) * CHUNK_SIZE))
 }
-const mountedCount = ref(initialMountedCount())
-const blocks = computed(() => allBlocks.value.slice(0, mountedCount.value))
+const mountedCount = ref(Math.min(initialMountedCount(), allBlocks.value.length))
+// 保留绝对段号和锚点，只让长 TXT 的三个相邻分块进入布局。
+const windowStart = computed(() => props.document.format === 'txt'
+  ? Math.max(0, mountedCount.value - 3 * CHUNK_SIZE)
+  : 0)
+const blocks = computed(() => allBlocks.value.slice(windowStart.value, mountedCount.value))
+let navigationId = 0
 const hasMoreBlocks = computed(() => mountedCount.value < totalBlocks.value)
 
 let resizeObserver: ResizeObserver | undefined
 let resizeRaf = 0
 let scrollRaf = 0
+let restoredScrollTop: number | undefined
 let imageRelayoutTimer: number | undefined
 let wheelAccum = 0
 let wheelDir = 0
@@ -113,7 +120,8 @@ function measureLayout(): void {
   const width = viewport.clientWidth || 320
   const height = viewport.clientHeight || 480
   const settings = props.appearance
-  const marginX = Math.min(settings.pageMargin, Math.max(6, Math.floor(width * 0.055)))
+  const ratio = props.useDefaultMargin && width < 300 ? 0.04 : 0.055
+  const marginX = Math.min(settings.pageMargin, Math.max(6, Math.floor(width * ratio)))
   const marginY = Math.min(settings.pageMargin, Math.max(8, Math.floor(height * 0.055)))
   const availableWidth = Math.max(80, width - marginX * 2)
   const availableHeight = Math.max(80, height - marginY * 2)
@@ -203,7 +211,8 @@ function anchorFromViewPoint(): BookLocation | undefined {
     props.flow === 'paginated'
       ? currentPage.value / Math.max(1, pageCount.value)
       : viewport.scrollTop / Math.max(1, viewport.scrollHeight - viewport.clientHeight)
-  return anchorFromFraction(fraction, allBlocks.value, totalBlocks.value)
+  const absolute = (windowStart.value + fraction * blocks.value.length) / Math.max(1, totalBlocks.value)
+  return anchorFromFraction(absolute, allBlocks.value, totalBlocks.value)
 }
 
 function currentChapter(anchor: BookLocation): string | undefined {
@@ -240,10 +249,10 @@ function chapterFractionFor(anchor: BookLocation): number | undefined {
 function emitStatus(anchor: BookLocation): void {
   const location = normalizeTextAnchor(anchor, allBlocks.value, totalBlocks.value) ?? anchor
   const viewport = viewportRef.value
-  const atStart =
+  const atStart = windowStart.value === 0 && (
     props.flow === 'paginated'
       ? currentPage.value <= 0
-      : !viewport || viewport.scrollTop <= 1
+      : !viewport || viewport.scrollTop <= 1)
   const atEnd =
     props.flow === 'paginated'
       ? currentPage.value >= pageCount.value - 1 && !hasMoreBlocks.value
@@ -309,7 +318,7 @@ async function appendMoreBlocks(): Promise<boolean> {
   if (appendPromise) return appendPromise
   if (disposed || !hasMoreBlocks.value) return false
   appendPromise = (async () => {
-    const anchor = lastLocation.value
+    const id = navigationId
     const loadedBefore = allBlocks.value.length
     const desired = Math.min(totalBlocks.value, mountedCount.value + CHUNK_SIZE)
     if (desired > loadedBefore) {
@@ -317,6 +326,8 @@ async function appendMoreBlocks(): Promise<boolean> {
       await ensureLoaded(desired - 1)
       if (disposed) return false
     }
+    if (id !== navigationId) return false
+    const anchor = lastLocation.value
     const loaded = allBlocks.value.length
     const nextMounted = Math.min(totalBlocks.value, mountedCount.value + CHUNK_SIZE, loaded)
     if (nextMounted <= mountedCount.value) return false
@@ -332,8 +343,22 @@ async function appendMoreBlocks(): Promise<boolean> {
   return appendPromise
 }
 
+function prependBlocks(): void {
+  if (!windowStart.value || appendPromise || disposed) return
+  const anchor = lastLocation.value
+  mountedCount.value = Math.max(3 * CHUNK_SIZE, mountedCount.value - CHUNK_SIZE)
+  appendPromise = relayout(anchor).then(() => true).finally(() => {
+    appendPromise = undefined
+  })
+}
+
 function maybePreloadBlocks(): void {
-  if (disposed || appendPromise || !hasMoreBlocks.value) return
+  if (disposed || appendPromise) return
+  const nearStart = props.flow === 'paginated'
+    ? currentPage.value <= 1
+    : (viewportRef.value?.scrollTop ?? Infinity) < layout.availableHeight
+  if (windowStart.value && nearStart) return prependBlocks()
+  if (!hasMoreBlocks.value) return
   if (props.flow === 'paginated') {
     if (currentPage.value >= pageCount.value - 2) void appendMoreBlocks()
     return
@@ -352,9 +377,10 @@ async function relayout(target?: BookLocation): Promise<void> {
   if (!viewport || !flow) return
   const desired =
     target && target.type === 'text' ? normalizeTextAnchor(target, allBlocks.value, totalBlocks.value) : lastLocation.value
-  if (desired && desired.block >= mountedCount.value && hasMoreBlocks.value) {
+  if (desired?.type === 'text' && (desired.block < windowStart.value || desired.block >= mountedCount.value)) {
     mountedCount.value = Math.min(
       totalBlocks.value,
+      allBlocks.value.length,
       Math.max(CHUNK_SIZE, Math.ceil((desired.block + 1) / CHUNK_SIZE) * CHUNK_SIZE),
     )
   }
@@ -370,7 +396,7 @@ async function relayout(target?: BookLocation): Promise<void> {
         const rangeRect = range.getBoundingClientRect()
         const flowRect = flow.getBoundingClientRect()
         const step = Math.max(1, layout.availableWidth)
-        page = Math.round((rangeRect.left - flowRect.left) / step)
+        page = Math.floor((rangeRect.left - flowRect.left + 0.5) / step)
       } else {
         page = Math.floor(clampFraction(desired.fraction) * pageCount.value)
       }
@@ -396,6 +422,7 @@ async function relayout(target?: BookLocation): Promise<void> {
       const viewportRect = viewport.getBoundingClientRect()
       const top = viewport.scrollTop + (rect.top - viewportRect.top) - layout.marginY - 4
       viewport.scrollTop = Math.max(0, top)
+      restoredScrollTop = viewport.scrollTop
     }
     lastLocation.value = desired
     emitStatus(desired)
@@ -470,8 +497,9 @@ async function applyLocation(location: BookLocation): Promise<void> {
 
 async function jumpToAnchor(raw: BookLocation, addHistory: boolean): Promise<void> {
   if (raw.type !== 'text') return
+  const id = ++navigationId
   await ensureLoaded(raw.block)
-  if (disposed) return
+  if (disposed || id !== navigationId) return
   const normalized = normalizeTextAnchor(raw, allBlocks.value, totalBlocks.value)
   if (!normalized) return
   if (addHistory) pushHistoryPoint(lastLocation.value)
@@ -495,6 +523,7 @@ async function seekFraction(fraction: number): Promise<void> {
 
 async function goBack(): Promise<void> {
   if (historyPos <= 0) return
+  navigationId += 1
   historyPos -= 1
   const target = history[historyPos]
   if (!target) return
@@ -505,6 +534,7 @@ async function goBack(): Promise<void> {
 
 async function goForward(): Promise<void> {
   if (historyPos < 0 || historyPos >= history.length - 1) return
+  navigationId += 1
   historyPos += 1
   const target = history[historyPos]
   if (!target) return
@@ -553,6 +583,12 @@ function onContentClick(event: MouseEvent): void {
 }
 
 function onScroll(): void {
+  // 程序定位产生的滚动事件不能用浮层下的光标位置覆盖精确锚点。
+  if (restoredScrollTop !== undefined) {
+    const expected = restoredScrollTop
+    restoredScrollTop = undefined
+    if (viewportRef.value?.scrollTop === expected) return
+  }
   if (props.flow !== 'scrolled' || scrollRaf) return
   scrollRaf = requestAnimationFrame(() => {
     scrollRaf = 0

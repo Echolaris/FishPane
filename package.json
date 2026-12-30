@@ -3,7 +3,7 @@
   "displayName": "FishPane Reader",
   "description": "A lightweight VS Code extension for reading EPUB, TXT and Markdown in the sidebar.",
   "publisher": "fishpane",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "license": "MIT",
   "icon": "resources/icon.png",
   "repository": {
@@ -300,7 +300,7 @@
     "watch:extension": "node esbuild.mjs --watch",
     "watch:webview": "vite build --watch",
     "dev:webview": "vite --open /dev.html",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.webview.json --noEmit",
+    "typecheck": "tsc --noEmit && vue-tsc -p tsconfig.webview.json --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:integration": "node scripts/build.mjs && node scripts/build-integration-tests.mjs && vscode-test --config .vscode-test.mjs",
@@ -325,7 +325,8 @@
     "jsdom": "^31.3.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.5"
   },
   "packageManager": "pnpm@12.18.0"
 }

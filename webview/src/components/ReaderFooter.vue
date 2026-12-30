@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Codicon from './Codicon.vue'
 import { computed, ref, watch } from 'vue'
 import type { UiLanguage } from '../../../src/shared/protocol'
 import { createTranslator } from '../i18n'
@@ -74,7 +75,7 @@ function onChange(event: Event): void {
         :disabled="!canBack"
         @click="$emit('back')"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+        <Codicon name="chevron-left" />
       </button>
       <button
         class="fp-icon-btn"
@@ -84,7 +85,7 @@ function onChange(event: Event): void {
         :disabled="!canForward"
         @click="$emit('forward')"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+        <Codicon name="chevron-right" />
       </button>
 
       <span class="fp-footer-status">
@@ -105,9 +106,7 @@ function onChange(event: Event): void {
         :aria-pressed="bookshelfOpen"
         @click="$emit('toggle-bookshelf')"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 3h4v10H3zM9 4.5h4M9 7.5h4M9 10.5h4" />
-        </svg>
+        <Codicon name="library" />
       </button>
       <button
         class="fp-icon-btn"
@@ -118,9 +117,7 @@ function onChange(event: Event): void {
         :aria-pressed="bookmarksOpen"
         @click="$emit('toggle-bookmarks')"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4 2.5h8v11l-4-3-4 3z" />
-        </svg>
+        <Codicon name="bookmark" />
       </button>
       <button
         class="fp-icon-btn"
@@ -129,10 +126,7 @@ function onChange(event: Event): void {
         :aria-label="t('toolbar.dive')"
         @click="$emit('dive')"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" />
-          <circle cx="8" cy="8" r="1.6" />
-        </svg>
+        <Codicon name="eye-closed" />
       </button>
     </div>
   </footer>

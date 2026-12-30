@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.3
+
+- Limit the TXT reading view to 720 mounted blocks and keep absolute positions across jumps and layout changes.
+- Select multiple books, filter titles and review the selection count before removing records. Original files stay on disk.
+- Ignore stale book requests, recover from unresponsive switches and offer retries for failed text loads.
+- Restore bookmark drawer navigation and keep search positions when changing TXT encoding.
+
+## 0.1.2
+
+- Use VS Code theme colors and local Codicons for sidebar controls.
+- Resume the latest available book from the welcome screen, including files opened outside the bookshelf.
+- Cover the sidebar with the bookshelf or table of contents and return focus on close. Long chapter names wrap.
+- Show books in two compact lines with progress and a keyboard-accessible More menu.
+- Improve narrow-column Chinese text layout and label chapter and book progress separately.
+- Keep the reading viewport steady when hovering over the footer and guard EPUB navigation during loading.
+
+## 0.1.1
+
+- Save pending reading progress and per-book appearance changes before switching books.
+- Discard outdated library scans and update the open bookshelf when refreshed from the command palette.
+- Check Vue components and templates with `vue-tsc` and add regression tests for book switching and library refreshes.
+
 ## 0.1.0
 
 Initial release of FishPane Reader — a lightweight, sidebar-only ebook reader for VS Code.

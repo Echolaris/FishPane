@@ -44,7 +44,7 @@ function toEngineError(message: ErrorMessage): Error {
 
 async function readBytes(resourceUri: string): Promise<ArrayBuffer> {
   try {
-    const response = await fetch(resourceUri)
+    const response = await fetch(resourceUri, { signal: AbortSignal.timeout(30000) })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     return await response.arrayBuffer()
   } catch (error) {
@@ -127,6 +127,25 @@ function openWorkerSession(
       pending.clear()
     }
 
+    // 超时后终止此解析会话，避免迟到的分块造成段号错位。
+    const track = (id: number, entry: { resolve: (reply: WorkerReply) => void; reject: (error: unknown) => void }): void => {
+      const timer = setTimeout(() => {
+        disposed = true
+        worker.terminate()
+        rejectAll(new EngineError('FILE_UNREADABLE'))
+      }, 30000)
+      pending.set(id, {
+        resolve(reply) {
+          clearTimeout(timer)
+          entry.resolve(reply)
+        },
+        reject(error) {
+          clearTimeout(timer)
+          entry.reject(error)
+        },
+      })
+    }
+
     const sendLoad = (upTo: number): Promise<BlocksMessage> =>
       new Promise<BlocksMessage>((resolveRequest, rejectRequest) => {
         if (disposed) {
@@ -134,7 +153,7 @@ function openWorkerSession(
           return
         }
         const id = nextId++
-        pending.set(id, { resolve: (message) => resolveRequest(message as BlocksMessage), reject: rejectRequest })
+        track(id, { resolve: (message) => resolveRequest(message as BlocksMessage), reject: rejectRequest })
         worker.postMessage({ type: 'load', id, upTo })
       })
 
@@ -155,6 +174,8 @@ function openWorkerSession(
     }
 
     worker.onerror = (event: ErrorEvent): void => {
+      disposed = true
+      worker.terminate()
       rejectAll(new Error(event.message || 'Text worker error'))
     }
 
@@ -188,7 +209,7 @@ function openWorkerSession(
             return
           }
           const id = nextId++
-          pending.set(id, {
+          track(id, {
             resolve: (message) => {
               if ('matches' in message) resolveSearch(message.matches)
               else resolveSearch([])
@@ -207,7 +228,7 @@ function openWorkerSession(
 
     const openId = nextId++
     const initialBlocks = Math.max(FIRST_CHUNK, (options.initialBlock ?? 0) + 1)
-    pending.set(openId, {
+    track(openId, {
       resolve: (reply) => {
         if (disposed || !('blocks' in reply)) return
         const message = reply
@@ -253,15 +274,7 @@ export async function openFlowDocument(
 }
 
 export async function loadFlowDocument(input: FlowLoadInput): Promise<FlowDocument> {
-  let buffer: ArrayBuffer
-  try {
-    const response = await fetch(input.resourceUri)
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    buffer = await response.arrayBuffer()
-  } catch (error) {
-    throw new EngineError('FILE_UNREADABLE', error)
-  }
-
+  const buffer = await readBytes(input.resourceUri)
   const decoded = decodeText(buffer, input.encoding)
   const document =
     input.format === 'md'

@@ -61,6 +61,7 @@ const props = defineProps<{
   resourceUri: string
   flow: FlowMode
   appearance: AppearanceSettings
+  useDefaultMargin: boolean
   navigation: NavigationSettings
   language: UiLanguage
   initialLocation?: BookLocation
@@ -228,7 +229,8 @@ function applyLayout(): void {
   const width = host.clientWidth || 320
   const height = host.clientHeight || 480
   const settings = props.appearance
-  const margin = Math.min(settings.pageMargin, Math.max(6, Math.floor(Math.min(width, height) * 0.055)))
+  const ratio = props.useDefaultMargin && width < 300 ? 0.04 : 0.055
+  const margin = Math.min(settings.pageMargin, Math.max(6, Math.floor(Math.min(width, height) * ratio)))
   const maxInline = Math.max(120, Math.min(settings.readingWidth, width - margin * 2))
   const maxBlock = Math.max(200, height - margin * 2)
   renderer.setAttribute('flow', props.flow)
@@ -382,12 +384,12 @@ async function initView(): Promise<void> {
 }
 
 async function nextPage(): Promise<void> {
-  if (!view) return
+  if (!view || loading.value) return
   await view.next()
 }
 
 async function prevPage(): Promise<void> {
-  if (!view) return
+  if (!view || loading.value) return
   await view.prev()
 }
 
@@ -537,7 +539,7 @@ defineExpose({
 
 <template>
   <div class="fp-reader fp-reader--epub" :class="[`fp-reader--${flow}`]">
-    <div ref="hostRef" class="fp-epub-host"></div>
+    <div ref="hostRef" class="fp-epub-host" tabindex="-1"></div>
     <div v-if="loading" class="fp-state fp-epub-loading">
       <div class="fp-spinner" aria-hidden="true"></div>
       <p>{{ t('loading') }}</p>

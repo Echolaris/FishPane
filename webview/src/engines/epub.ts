@@ -134,7 +134,7 @@ export function installEpubSanitizer(book: EPUB): void {
 export async function openEpubFile(resourceUri: string): Promise<OpenedEpub> {
   let response: Response
   try {
-    response = await fetch(resourceUri)
+    response = await fetch(resourceUri, { signal: AbortSignal.timeout(30000) })
   } catch (error) {
     throw new EngineError('FILE_UNREADABLE', error)
   }
@@ -219,7 +219,7 @@ export function buildEpubStyles(
   return [
     '@namespace epub "http://www.idpf.org/2007/ops";',
     `html, body { background: ${colors.background} !important; color: ${colors.foreground} !important; }`,
-    `body { font-family: ${fontFamily} !important; font-size: ${settings.fontSize}px !important; line-height: ${settings.lineHeight} !important; letter-spacing: ${settings.letterSpacing}em !important; text-align: ${align} !important; overflow-wrap: break-word; }`,
+    `body { font-family: ${fontFamily} !important; font-size: ${settings.fontSize}px !important; line-height: ${settings.lineHeight} !important; letter-spacing: ${settings.letterSpacing}em !important; text-align: ${align} !important; overflow-wrap: break-word; line-break: strict; }`,
     `p, li, blockquote, dd, dt, figcaption { line-height: ${settings.lineHeight} !important; letter-spacing: ${settings.letterSpacing}em !important; text-align: ${align} !important; }`,
     `p { margin-bottom: ${settings.paragraphSpacing}em !important; }`,
     `a { color: ${colors.link} !important; }`,

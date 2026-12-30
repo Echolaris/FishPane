@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Codicon from './Codicon.vue'
 import { computed } from 'vue'
 import type { UiLanguage } from '../../../src/shared/protocol'
 import { ENCODING_OPTIONS } from '../engines/decode'
@@ -59,10 +60,7 @@ function onEncodingChange(event: Event): void {
         :aria-label="t('toolbar.search')"
         @click="$emit('search')"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="7" cy="7" r="4" />
-          <path d="m10.2 10.2 3.3 3.3" />
-        </svg>
+        <Codicon name="search" />
       </button>
       <button
         class="fp-icon-btn"
@@ -73,9 +71,7 @@ function onEncodingChange(event: Event): void {
         :aria-pressed="tocOpen"
         @click="$emit('toggle-toc')"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 4h10M3 8h10M3 12h6" />
-        </svg>
+        <Codicon name="list-flat" />
       </button>
       <button
         class="fp-icon-btn fp-icon-btn--text"
@@ -97,11 +93,7 @@ function onEncodingChange(event: Event): void {
         :aria-expanded="moreOpen"
         @click="$emit('update:moreOpen', !moreOpen)"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="3" cy="8" r="1" fill="currentColor" stroke="none" />
-          <circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" />
-          <circle cx="13" cy="8" r="1" fill="currentColor" stroke="none" />
-        </svg>
+        <Codicon name="ellipsis" />
       </button>
     </div>
 

@@ -133,10 +133,7 @@ export class CommandController {
       if (!picked) return
       book = picked.book
     }
-    await this.state.removeBookReferences(book.uri)
-    await this.progress.remove(book.id)
-    await this.settings.removeBook(book.id)
-    this.bookshelf.refresh(true)
+    await this.manager.removeBooks([book])
   }
 
   async relocateBook(arg?: unknown): Promise<void> {
@@ -195,8 +192,9 @@ export class CommandController {
     this.bookshelf.refresh(true)
   }
 
-  refreshBooks(): void {
+  async refreshBooks(): Promise<void> {
     this.bookshelf.refresh(true)
+    await this.manager.broadcastBooks()
   }
 
   bind(): vscode.Disposable[] {

@@ -41,7 +41,7 @@ export function normalizeTextAnchor(
   anchor: BookLocation,
   blocks: FlowBlock[],
   totalBlocks: number = blocks.length,
-): BookLocation | undefined {
+): Extract<BookLocation, { type: 'text' }> | undefined {
   const total = Math.max(blocks.length, totalBlocks)
   if (anchor.type !== 'text' || total === 0) return undefined
   const blockIndex = Math.min(total - 1, Math.max(0, Math.floor(anchor.block)))

@@ -9,6 +9,7 @@ FishPane bundles the following third-party packages in its Webview build:
 - **DOMPurify** — Mozilla Public License 2.0 or Apache License 2.0.
   This distribution uses the Apache License 2.0 text in
   [licenses/dompurify.LICENSE](licenses/dompurify.LICENSE).
+- **[VS Code Codicons](https://github.com/microsoft/vscode-codicons)** by Microsoft. Selected icons converted from font glyphs to SVG under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Vue** — MIT License. Copyright (c) 2018-present, Yuxi (Evan) You.
   See [licenses/vue.LICENSE](licenses/vue.LICENSE).
 

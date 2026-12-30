@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowReactive, shallowRef, watch } from 'vue'
 import type { BookDescriptor, BookmarkEntry, BookshelfEntry, BookLocation, TocItem } from '../../src/shared/bookTypes'
 import { flattenToc } from '../../src/shared/bookTypes'
 import type { AppearanceSettings, FlowMode, NavigationSettings } from '../../src/shared/configuration'
@@ -55,7 +55,7 @@ const initialLocation = ref<BookLocation | undefined>(undefined)
 const encoding = ref('auto')
 const chapterPattern = ref('')
 const flow = ref<FlowMode>('paginated')
-const documentModel = ref<FlowDocument | undefined>(undefined)
+const documentModel = shallowRef<FlowDocument | undefined>(undefined)
 const documentKey = ref(0)
 const engineKey = ref(0)
 const engineToc = ref<TocItem[]>([])
@@ -70,6 +70,25 @@ const status = reactive<{
 }>({ fraction: 0 })
 
 const tocOpen = ref(false)
+const removing = ref(false)
+const removalFailed = ref(false)
+let removalId = 0
+let removalTimer: number | undefined
+
+function removeSelected(bookIds: string[]): void {
+  if (removing.value || !bookIds.length) return
+  removing.value = true
+  removalFailed.value = false
+  const requestId = ++removalId
+  removalTimer = window.setTimeout(() => {
+    removalId++
+    removing.value = false
+    removalFailed.value = true
+    requestBooks(true)
+  }, 10000)
+  postToHost({ type: 'remove-books', bookIds, requestId })
+}
+
 const bookshelfOpen = ref(false)
 const bookshelfLoading = ref(false)
 const bookshelfEntries = ref<BookshelfEntry[]>([])
@@ -102,7 +121,11 @@ let appearanceSaveTimer: number | undefined
 let pendingAppearanceSave: { bookId: string; overrides: Partial<AppearanceSettings> } | undefined
 
 const t = computed(() => createTranslator(language.value))
+const resumeEntry = computed(() => recentEntries.value[0])
 const appearance = computed(() => mergeAppearance(globalAppearance.value, overrides.value))
+const useDefaultMargin = computed(
+  () => overrides.value.pageMargin === undefined && globalAppearance.value.pageMargin === DEFAULT_APPEARANCE.pageMargin,
+)
 const isText = computed(() => book.value?.format === 'txt')
 const toc = computed<TocItem[]>(() =>
   book.value?.format === 'epub' ? engineToc.value : documentModel.value?.toc ?? [],
@@ -174,7 +197,9 @@ function disposeFlowSession(): void {
 function loadMoreBlocks(upToCount: number): Promise<void> {
   const session = flowSession
   if (!session) return Promise.resolve()
-  return session.loadBlocks(upToCount)
+  return session.loadBlocks(upToCount).catch(() => {
+    if (session === flowSession) onEngineError({ code: 'FILE_UNREADABLE' })
+  })
 }
 
 function clearTimers(): void {
@@ -273,7 +298,7 @@ function focusReader(): void {
 }
 
 function closeAllPanels(restoreFocus = false): void {
-  const hadOverlay = overlayOpen.value
+  const hadOverlay = overlayOpen.value && !bookshelfOpen.value && !tocOpen.value && !bookmarksOpen.value
   clearSearchState()
   bookshelfOpen.value = false
   bookmarksOpen.value = false
@@ -307,12 +332,12 @@ function toggleBookshelf(): void {
   if (next) requestBooks(false)
 }
 
-function onBookshelfSelect(entry: BookshelfEntry): void {
+function onBookshelfSelect(entry: BookshelfEntry, recent = false): void {
   if (entry.book.missing) {
     postToHost({ type: 'relocate-book', bookId: entry.book.id })
     return
   }
-  postToHost({ type: 'open-book-request', bookId: entry.book.id })
+  postToHost({ type: 'open-book-request', bookId: entry.book.id, recent })
   bookshelfOpen.value = false
 }
 
@@ -473,15 +498,6 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
     engineKey.value += 1
     return
   }
-  if (currentBook.format !== 'txt' && currentBook.format !== 'md') {
-    loading.value = false
-    documentModel.value = undefined
-    engineToc.value = []
-    error.value = {
-      message: `${currentBook.format.toUpperCase()} support is coming in the next update for this build.`,
-    }
-    return
-  }
   const token = ++loadToken
   disposeFlowSession()
   loading.value = true
@@ -504,7 +520,7 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
             if (token !== loadToken) return
             const doc = documentModel.value
             if (!doc) return
-            doc.blocks.push(...blocks)
+            for (const block of blocks) doc.blocks.push(block)
             doc.totalBlocks = totalBlocks
           },
           onToc: (nextToc: TocItem[]) => {
@@ -520,7 +536,7 @@ async function loadBookDocument(preserveLocation?: BookLocation): Promise<void> 
       }
       flowSession = session
       const loaded = session.document
-      documentModel.value = loaded
+      documentModel.value = shallowReactive(loaded)
       documentKey.value += 1
       loading.value = false
       return
@@ -573,7 +589,6 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   status.tocHref = undefined
   canBack.value = false
   canForward.value = false
-  await nextTick()
   await loadBookDocument(message.initialLocation)
 }
 
@@ -637,6 +652,11 @@ function handleMessage(message: HostToWebview): void {
       navigation.value = { ...message.navigation }
       applyAppearance()
       return
+    case 'flush-book':
+      flushProgressSave()
+      flushAppearanceSave()
+      postToHost({ type: 'book-flushed', requestId: message.requestId })
+      return
     case 'open-book':
       void handleOpenBook(message)
       return
@@ -655,6 +675,12 @@ function handleMessage(message: HostToWebview): void {
       return
     case 'locale-updated':
       language.value = message.language
+      return
+    case 'remove-result':
+      if (message.requestId !== removalId || !removing.value) return
+      window.clearTimeout(removalTimer)
+      removing.value = false
+      removalFailed.value = !message.ok
       return
     case 'books':
       bookshelfEntries.value = message.books
@@ -699,6 +725,10 @@ async function runSearch(query: string, token: number): Promise<void> {
   } catch (error) {
     if (token !== searchToken) return
     searchSearching.value = false
+    if (currentBook.format === 'txt') {
+      closeSearch()
+      onEngineError({ code: 'FILE_UNREADABLE' })
+    }
     console.error('FishPane: search failed', error)
   }
 }
@@ -800,6 +830,13 @@ function onKeyDown(event: KeyboardEvent): void {
   if (event.defaultPrevented) return
   const key = event.key
   const editable = isTextInputTarget(event.target)
+  if (bookshelfOpen.value || tocOpen.value || bookmarksOpen.value) {
+    if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'f') {
+      event.preventDefault()
+      document.querySelector<HTMLInputElement>('.fp-toc-search input')?.focus()
+    }
+    return
+  }
   if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'f' && book.value) {
     event.preventDefault()
     openSearch()
@@ -878,6 +915,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.clearTimeout(removalTimer)
   disposeMessageListener?.()
   window.removeEventListener('keydown', onKeyDown)
   window.removeEventListener('pagehide', onPageHide)
@@ -912,18 +950,17 @@ onBeforeUnmount(() => {
 
     <main class="fp-stage">
       <div v-if="!book" class="fp-empty">
-        <div class="fp-empty-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M3.5 12.5c2.4-3.1 5.6-4.6 8.5-4.6s6.1 1.5 8.5 4.6c-2.4 3.1-5.6 4.6-8.5 4.6s-6.1-1.5-8.5-4.6Z" />
-            <path d="M3.5 12.5 1.8 10.2M20.5 12.5l1.7-2.3" />
-            <circle cx="16.2" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
-            <path d="M7.2 13.3c1.6.6 3.3.9 4.8.9" />
-          </svg>
-        </div>
-        <h1>{{ t('welcome.title') }}</h1>
-        <p>{{ t('welcome.description') }}</p>
+        <template v-if="!resumeEntry">
+          <h1>{{ t('welcome.title') }}</h1>
+          <p>{{ t('welcome.description') }}</p>
+        </template>
+        <button v-else class="fp-resume" type="button" @click="onBookshelfSelect(resumeEntry, true)">
+          <strong>{{ t('welcome.continue') }}</strong>
+          <span>{{ resumeEntry.book.title }}</span>
+          <small>{{ resumeEntry.book.format.toUpperCase() }} · {{ percentOf(resumeEntry.fraction) }}%</small>
+        </button>
         <div class="fp-empty-actions">
-          <button class="fp-button fp-button--primary" type="button" @click="invokeHostCommand('openFile')">
+          <button class="fp-button" :class="{ 'fp-button--primary': !resumeEntry }" type="button" @click="invokeHostCommand('openFile')">
             {{ t('welcome.openFile') }}
           </button>
           <button class="fp-link-button" type="button" @click="toggleBookshelf">
@@ -931,14 +968,14 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <p class="fp-empty-hint">{{ t('welcome.shortcutHint') }}</p>
-        <div v-if="recentEntries.length > 0" class="fp-recent">
-          <h2 class="fp-recent-title">{{ t('welcome.continue') }}</h2>
+        <div v-if="recentEntries.length > 1" class="fp-recent">
+          <h2 class="fp-recent-title">{{ t('welcome.recent') }}</h2>
           <button
-            v-for="entry in recentEntries"
+            v-for="entry in recentEntries.slice(1)"
             :key="entry.book.id"
             class="fp-recent-item"
             type="button"
-            @click="onBookshelfSelect(entry)"
+            @click="onBookshelfSelect(entry, true)"
           >
             <span class="fp-recent-book">{{ entry.book.title }}</span>
             <span class="fp-recent-meta">{{ entry.book.format.toUpperCase() }} · {{ percentOf(entry.fraction) }}%</span>
@@ -967,6 +1004,7 @@ onBeforeUnmount(() => {
         :resource-uri="resourceUri"
         :flow="flow"
         :appearance="appearance"
+        :use-default-margin="useDefaultMargin"
         :navigation="navigation"
         :language="language"
         :initial-location="initialLocation"
@@ -987,6 +1025,7 @@ onBeforeUnmount(() => {
         :document="documentModel"
         :flow="flow"
         :appearance="appearance"
+        :use-default-margin="useDefaultMargin"
         :navigation="navigation"
         :language="language"
         :initial-location="initialLocation"
@@ -1035,6 +1074,9 @@ onBeforeUnmount(() => {
       :open="bookshelfOpen"
       :books="bookshelfEntries"
       :loading="bookshelfLoading"
+      :removing="removing"
+      :failed="removalFailed"
+      @remove-selected="removeSelected"
       :current-book-id="book?.id"
       :language="language"
       @select="onBookshelfSelect"

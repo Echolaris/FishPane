@@ -48,10 +48,9 @@ export class ProgressStore {
     await this.context.globalState.update(KEY_PROGRESS, this.progressMap)
   }
 
-  async remove(bookId: string): Promise<void> {
-    if (!(bookId in this.progressMap)) return
+  async remove(input: string | string[]): Promise<void> {
     const next = { ...this.progressMap }
-    delete next[bookId]
+    for (const id of typeof input === 'string' ? [input] : input) delete next[id]
     this.progressMap = next
     await this.context.globalState.update(KEY_PROGRESS, this.progressMap)
   }

@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { openEpubFile } from '../../webview/src/engines/epub'
 import { EngineError } from '../../webview/src/engines/errors'
 
-const fixture = resolve(process.cwd(), 'tests/fixtures/minimal.epub')
+const fixture = readFileSync('tests/fixtures/dawn.epub')
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -12,13 +11,13 @@ afterEach(() => {
 
 describe('EPUB loading', () => {
   it('loads a minimal EPUB, its metadata, TOC and sections', async () => {
-    const bytes = readFileSync(fixture)
+    const bytes = fixture
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(bytes)))
     const opened = await openEpubFile('https://example.test/book.epub')
     try {
       expect(opened.book.sections).toHaveLength(2)
-      expect(opened.book.toc?.map((item) => item.label)).toEqual(['Chapter One', 'Chapter Two'])
-      expect(opened.book.metadata?.title).toBe('Fixture Book')
+      expect(opened.book.toc?.map((item) => item.label)).toEqual(['Low tide', 'High tide'])
+      expect(opened.book.metadata?.title).toBe('Harbor at Dawn')
     } finally {
       await opened.close()
     }

@@ -136,7 +136,7 @@
 .fp-menu-item:focus-visible,
 .fp-book-main:focus-visible,
 .fp-bookmark-main:focus-visible,
-.fp-book-action:focus-visible,
+.fp-app :is(button, summary):focus-visible,
 .fp-search-item:focus-visible,
 .fp-search-nav button:focus-visible,
 .fp-recent-item:focus-visible,
@@ -229,26 +229,29 @@
   color: var(--fp-muted);
 }
 
-.fp-empty-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 2px;
-  color: var(--fp-accent);
-  background: var(--fp-active);
-  border-radius: 16px;
+.fp-empty {
+  justify-content: safe center;
+  gap: 8px;
+  padding: 14px;
+  overflow-y: auto;
 }
 
-.fp-empty-mark svg {
-  width: 30px;
-  height: 30px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.fp-resume {
+  display: grid;
+  width: min(320px, 100%);
+  gap: 5px;
+  padding: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--vscode-button-foreground, white);
+  background: var(--vscode-button-background, #0067b8);
+  border: 0;
+  border-radius: var(--fp-radius-sm);
+  cursor: pointer;
+}
+
+.fp-resume:hover {
+  background: var(--vscode-button-hoverBackground, #005a9e);
 }
 
 .fp-empty h1,
@@ -394,7 +397,8 @@
   text-align: var(--fp-text-align);
   color: var(--fp-fg);
   overflow-wrap: anywhere;
-  word-break: break-word;
+  word-break: normal;
+  line-break: strict;
 }
 
 .fp-block {
@@ -583,12 +587,12 @@
   margin: 0 6px 4px;
   background: color-mix(in srgb, currentColor 14%, transparent);
   border-radius: 2px;
-  transition: height var(--fp-transition);
+  transition: background-color var(--fp-transition);
 }
 
 .fp-footer:hover .fp-footer-progress,
 .fp-footer-progress:focus-within {
-  height: 4px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
 }
 
 .fp-footer-progress:focus-within {
@@ -853,7 +857,7 @@
 }
 
 .fp-local-font-load:hover {
-  background: rgba(128, 128, 128, 0.14);
+  background: var(--fp-hover);
 }
 
 .fp-font-search {
@@ -896,7 +900,7 @@
 }
 
 .fp-font-item:hover {
-  background: rgba(128, 128, 128, 0.16);
+  background: var(--fp-hover);
 }
 
 .fp-font-grid {
@@ -1084,7 +1088,7 @@
 }
 
 .fp-segment:hover {
-  background: rgba(128, 128, 128, 0.14);
+  background: var(--fp-hover);
 }
 
 .fp-segment.is-active {
@@ -1095,25 +1099,36 @@
 
 /* TOC drawer */
 
-.fp-toc-drawer {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 45;
-  display: flex;
-  flex-direction: column;
-  width: min(320px, 86%);
+.fp-drawer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   padding: 10px 0;
-  font-family: var(--vscode-font-family, system-ui, sans-serif);
-  font-size: 12px;
+  border: 0;
+  overflow: hidden;
+  font: 13px var(--fp-ui-font);
+  --fp-fg: var(--vscode-sideBar-foreground, var(--vscode-foreground, var(--vscode-editor-foreground)));
+  --fp-muted: var(--vscode-descriptionForeground, var(--fp-fg));
+  --fp-accent: var(--vscode-textLink-foreground, var(--fp-fg));
+  --fp-bg: var(--vscode-editor-background);
   color: var(--fp-fg);
-  background: var(--fp-surface);
-  border-right: 1px solid var(--fp-border);
-  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
+  background: var(--vscode-sideBar-background, var(--fp-surface));
 }
 
-.fp-toc-drawer .fp-popover-header {
+.fp-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.fp-drawer::backdrop {
+  background: var(--fp-bg);
+}
+
+.fp-drawer .fp-popover-header {
   padding: 0 10px;
 }
 
@@ -1155,8 +1170,8 @@
   line-height: 1.4;
   color: var(--fp-fg);
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   background: transparent;
   border: none;
   border-radius: 4px;
@@ -1164,7 +1179,7 @@
 }
 
 .fp-toc-item:hover {
-  background: rgba(128, 128, 128, 0.16);
+  background: var(--fp-hover);
 }
 
 .fp-toc-item.is-current {
@@ -1208,13 +1223,13 @@
   color: var(--fp-fg);
   text-align: left;
   background: transparent;
-  border: 1px solid var(--fp-border);
+  border: none;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .fp-recent-item:hover {
-  background: rgba(128, 128, 128, 0.14);
+  background: var(--fp-hover);
 }
 
 .fp-recent-book {
@@ -1316,7 +1331,7 @@
 }
 
 .fp-search-item:hover {
-  background: rgba(128, 128, 128, 0.14);
+  background: var(--fp-hover);
 }
 
 .fp-search-item.is-active {
@@ -1348,28 +1363,6 @@
 
 /* Bookshelf drawer */
 
-.fp-bookshelf-drawer {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 45;
-  display: flex;
-  flex-direction: column;
-  width: min(320px, 86%);
-  padding: 10px 0;
-  font-family: var(--vscode-font-family, system-ui, sans-serif);
-  font-size: 12px;
-  color: var(--fp-fg);
-  background: var(--fp-surface);
-  border-right: 1px solid var(--fp-border);
-  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
-}
-
-.fp-bookshelf-drawer .fp-popover-header {
-  padding: 0 10px;
-}
-
 .fp-bookshelf-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1378,18 +1371,25 @@
 }
 
 .fp-bookshelf-actions button {
-  flex: 1 1 auto;
-  padding: 4px 6px;
-  font-size: 11px;
-  color: var(--fp-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 4px;
+  font-size: 12px;
   background: transparent;
-  border: 1px solid var(--fp-border);
-  border-radius: 4px;
+  border: none;
+  border-radius: var(--fp-radius-sm);
   cursor: pointer;
 }
 
-.fp-bookshelf-actions button:hover {
-  background: rgba(128, 128, 128, 0.14);
+.fp-bookshelf-actions button:last-child {
+  margin-left: auto;
+}
+
+.fp-bookshelf-actions button:hover,
+.fp-book-options button:hover {
+  background: var(--fp-hover);
 }
 
 .fp-bookshelf-list {
@@ -1445,7 +1445,7 @@
 .fp-book-row {
   flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 2px;
   padding: 5px 6px;
   border-radius: 4px;
@@ -1456,8 +1456,10 @@
 }
 
 .fp-book-main {
-  display: flex;
-  flex-direction: column;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
   gap: 2px;
   width: 100%;
   padding: 0;
@@ -1470,6 +1472,7 @@
 }
 
 .fp-book-title {
+  grid-column: 1 / -1;
   overflow: hidden;
   font-size: 12px;
   text-overflow: ellipsis;
@@ -1477,6 +1480,7 @@
 }
 
 .fp-book-meta {
+  margin-right: 6px;
   font-size: 11px;
   color: var(--fp-muted);
 }
@@ -1503,33 +1507,36 @@
 }
 
 .fp-book-row.is-current .fp-book-title {
+  grid-column: 1 / -1;
   font-weight: 600;
   color: var(--fp-accent);
 }
 
 .fp-book-row.is-missing .fp-book-meta {
+  margin-right: 6px;
   color: var(--vscode-editorWarning-foreground, #c98a00);
 }
 
-.fp-book-actions {
+.fp-book-actions summary {
+  list-style: none;
+}
+
+.fp-book-actions[open] {
   display: flex;
-  gap: 4px;
-  justify-content: flex-end;
+  flex-direction: column;
 }
 
-.fp-book-action {
-  padding: 2px 6px;
-  font-size: 11px;
-  color: var(--fp-muted);
+.fp-book-options {
+  display: grid;
+  gap: 2px;
+}
+
+.fp-book-options button {
+  padding: 4px;
+  font-size: 12px;
+  border: none;
   background: transparent;
-  border: 1px solid var(--fp-border);
-  border-radius: 3px;
   cursor: pointer;
-}
-
-.fp-book-action:hover {
-  color: var(--fp-fg);
-  background: rgba(128, 128, 128, 0.14);
 }
 
 /* Modals */
@@ -1689,33 +1696,30 @@
     width: calc(100% - 12px);
     max-height: calc(100% - 12px);
   }
-
-  .fp-toc-drawer {
-    width: min(300px, 92%);
-  }
 }
 
-.fp-toc-drawer,
-.fp-bookshelf-drawer {
-  animation: fp-drawer-in 160ms ease;
+@media (max-width: 299px) {
+  .fp-footer-row {
+    flex-wrap: wrap;
+  }
+
+  .fp-footer-status:not(:empty) {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: space-between;
+    padding: 4px 2px;
+    margin: 0;
+  }
+
+  .fp-icon-btn {
+    flex-shrink: 0;
+  }
 }
 
 .fp-appearance-popover,
 .fp-search-panel,
 .fp-menu {
   animation: fp-pop-in 140ms ease;
-}
-
-@keyframes fp-drawer-in {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @keyframes fp-pop-in {
@@ -1763,4 +1767,58 @@
   .fp-toc-item.is-current {
     border: 1px solid Highlight;
   }
+}
+
+.fp-app :is(button, summary):active:not(:disabled) {
+  background-color: var(--vscode-toolbar-activeBackground, var(--fp-active));
+}
+
+.fp-codicon {
+  flex-shrink: 0;
+}
+
+.fp-batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px 6px;
+  font-size: 12px;
+}
+
+.fp-batch button {
+  border: 0;
+  padding: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fp-batch button:hover {
+  background: var(--fp-hover);
+}
+
+.fp-batch button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fp-batch input {
+  width: 100%;
+  padding: 4px;
+  color: var(--vscode-input-foreground, var(--fp-fg));
+  background: var(--vscode-input-background, var(--fp-bg));
+  border: 1px solid var(--vscode-input-border, var(--fp-border));
+}
+
+.fp-batch p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.fp-batch .fp-confirm {
+  color: var(--vscode-errorForeground, var(--fp-accent));
+}
+
+.fp-book-row:has(:checked) {
+  background: var(--fp-active);
 }

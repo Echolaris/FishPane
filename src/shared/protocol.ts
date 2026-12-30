@@ -33,6 +33,8 @@ export type HostToWebview =
       flow: FlowMode
       bookmarks?: BookmarkEntry[]
     }
+  | { type: 'flush-book'; requestId: number }
+  | { type: 'remove-result'; requestId: number; ok: boolean }
   | { type: 'close-book' }
   | {
       type: 'appearance-updated'
@@ -49,6 +51,7 @@ export type HostToWebview =
 
 export type WebviewToHost =
   | { type: 'ready' }
+  | { type: 'book-flushed'; requestId: number }
   | { type: 'focus' }
   | { type: 'save-progress'; bookId: string; location: BookLocation }
   | { type: 'set-appearance-overrides'; bookId: string; overrides: Partial<AppearanceSettings> }
@@ -63,7 +66,8 @@ export type WebviewToHost =
   | { type: 'list-books' }
   | { type: 'list-recent' }
   | { type: 'refresh-books' }
-  | { type: 'open-book-request'; bookId: string }
+  | { type: 'open-book-request'; bookId: string; recent?: boolean }
+  | { type: 'remove-books'; requestId: number; bookIds: string[] }
   | { type: 'remove-book'; bookId: string }
   | { type: 'relocate-book'; bookId: string }
 

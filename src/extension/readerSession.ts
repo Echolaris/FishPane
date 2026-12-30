@@ -28,6 +28,9 @@ interface ManagedSession {
   ready: boolean
   book?: BookDescriptor
   disposed: boolean
+  lookup: number
+  switchTimer?: NodeJS.Timeout
+  pendingSwitch?: { requestId: number; book: BookDescriptor }
   roots: Map<string, vscode.Uri>
 }
 
@@ -42,6 +45,7 @@ export class SessionManager {
   private activeSessionId: string | undefined
   private pendingSidebarBook: BookDescriptor | undefined
   private nextSessionId = 1
+  private nextSwitchId = 1
   private readerVisible = false
 
 
@@ -70,6 +74,7 @@ export class SessionManager {
       surface,
       webview,
       ready: false,
+      lookup: 0,
       disposed: false,
       roots: new Map(this.getInitialResourceRoots().map((uri) => [uri.toString(), uri])),
     }
@@ -80,13 +85,17 @@ export class SessionManager {
   unregisterSession(session: ReaderSession): void {
     const managed = this.sessions.get(session.id)
     if (!managed) return
+    clearTimeout(managed.switchTimer)
     managed.disposed = true
     this.sessions.delete(session.id)
     if (this.activeSessionId === session.id) this.activeSessionId = undefined
   }
 
   dispose(): void {
-    for (const session of this.sessions.values()) session.disposed = true
+    for (const session of this.sessions.values()) {
+      clearTimeout(session.switchTimer)
+      session.disposed = true
+    }
     this.sessions.clear()
     this.pendingSidebarBook = undefined
     this.activeSessionId = undefined
@@ -148,6 +157,11 @@ export class SessionManager {
         case 'ready':
           await this.handleReady(managed)
           return
+        case 'book-flushed': {
+          const pending = managed.pendingSwitch
+          if (pending && pending.requestId === message.requestId) this.activateBook(managed, pending.book)
+          return
+        }
         case 'focus':
           this.activeSessionId = managed.id
           return
@@ -223,10 +237,32 @@ export class SessionManager {
         }
         case 'open-book-request': {
           if (typeof message.bookId !== 'string') return
-          const book = await this.findBookshelfBook(message.bookId)
-          if (!book || book.missing) return
+          const lookup = ++managed.lookup
+          this.cancelSwitch(managed)
+          const book = message.recent === true
+            ? (await this.recentEntries()).find((entry) => entry.book.id === message.bookId)?.book
+            : await this.findBookshelfBook(message.bookId)
+          if (lookup !== managed.lookup || !book || book.missing) return
           this.setBook(managed, book)
           this.activeSessionId = managed.id
+          return
+        }
+        case 'remove-books': {
+          const { requestId, bookIds } = message
+          if (typeof requestId !== 'number' || !Array.isArray(bookIds)) return
+          let ok = false
+          try {
+            const ids = new Set(bookIds)
+            const selected = (await this.bookshelf.getBooks()).filter(book => ids.has(book.id))
+            if (selected.length && selected.length === ids.size && !managed.disposed) {
+              await this.removeBooks(selected)
+              ok = true
+            }
+          } finally {
+            this.post(managed, { type: 'remove-result', requestId, ok })
+            await this.sendBooks(managed)
+            await this.sendRecent(managed)
+          }
           return
         }
         case 'remove-book': {
@@ -290,6 +326,10 @@ export class SessionManager {
   }
 
   private async restoreBook(session: ManagedSession): Promise<void> {
+    if (session.pendingSwitch) {
+      this.activateBook(session, session.pendingSwitch.book)
+      return
+    }
     if (session.book) {
       this.sendOpenBook(session, session.book)
       return
@@ -316,9 +356,53 @@ export class SessionManager {
     this.setBook(session, book)
   }
 
+  async removeBooks(books: BookDescriptor[]): Promise<void> {
+    const ids = books.map(book => book.id)
+    for (const session of this.sessions.values()) {
+      session.lookup++
+      if (session.pendingSwitch && ids.includes(session.pendingSwitch.book.id)) this.cancelSwitch(session)
+      if (session.book && ids.includes(session.book.id)) {
+        this.cancelSwitch(session)
+        session.book = undefined
+        this.post(session, { type: 'close-book' })
+      }
+    }
+    // 每类记录只写一次。清理完成后再隐藏条目，失败可重试。
+    await this.progress.remove(ids)
+    await this.settings.removeBook(ids)
+    await this.state.removeBookReferences(books.map(book => book.uri))
+    this.bookshelf.refresh(true)
+  }
+
+  private cancelSwitch(session: ManagedSession): void {
+    clearTimeout(session.switchTimer)
+    session.pendingSwitch = undefined
+  }
+
   setBook(session: ReaderSession, book: BookDescriptor): void {
     const managed = this.sessions.get(session.id)
     if (!managed || managed.disposed) return
+    managed.lookup++
+    this.cancelSwitch(managed)
+    // 保留旧书身份直到收到保存消息，连续切书只响应最后一次请求。
+    if (managed.ready && managed.book) {
+      const requestId = this.nextSwitchId++
+      managed.pendingSwitch = { requestId, book }
+      managed.switchTimer = setTimeout(() => {
+        if (managed.disposed || managed.pendingSwitch?.requestId !== requestId) return
+        this.cancelSwitch(managed)
+        void vscode.window.showWarningMessage(this.settings.getLanguage() === 'zh-CN'
+          ? '切书超时，已保留当前书籍。请重试。'
+          : 'Book switch timed out. The current book is still open. Try again.')
+      }, 5000)
+      this.post(managed, { type: 'flush-book', requestId })
+      return
+    }
+    this.activateBook(managed, book)
+  }
+
+  private activateBook(managed: ManagedSession, book: BookDescriptor): void {
+    this.cancelSwitch(managed)
     managed.book = book
     this.extendRoots(managed, [
       vscode.Uri.file(path.dirname(book.path)),
@@ -383,12 +467,20 @@ export class SessionManager {
   }
 
   private async recentEntries(): Promise<BookshelfEntry[]> {
-    const books = await this.bookshelf.getBooks()
-    const byUri = new Map(books.map((book) => [book.uri, book]))
+    // 直接打开过的文件也能继续阅读，首页无需等待整座书库扫描。
+    const { recentBooks, hiddenBooks } = this.state.get()
     const entries: BookshelfEntry[] = []
-    for (const uri of this.state.get().recentBooks) {
-      const book = byUri.get(uri)
-      if (!book || book.missing) continue
+    for (const uri of recentBooks) {
+      if (hiddenBooks.includes(uri)) continue
+      let book: BookDescriptor | undefined
+      try {
+        const file = vscode.Uri.parse(uri)
+        if (file.scheme !== 'file') continue
+        book = await describeBook(file.fsPath)
+      } catch {
+        continue
+      }
+      if (!book) continue
       entries.push({ book, fraction: progressFraction(this.progress.get(book.id)) })
       if (entries.length >= 6) break
     }

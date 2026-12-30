@@ -55,15 +55,16 @@ export class StateStore {
     await this.persist()
   }
 
-  async removeBookReferences(uri: string): Promise<void> {
+  async removeBookReferences(input: string | string[]): Promise<void> {
+    const removed = new Set(typeof input === 'string' ? [input] : input)
+    const keep = (uri: string) => !removed.has(uri)
+    const last = this.state.lastSidebarBook
     this.state = {
       ...this.state,
-      importedBooks: this.state.importedBooks.filter((item) => item !== uri),
-      recentBooks: this.state.recentBooks.filter((item) => item !== uri),
-      hiddenBooks: this.state.hiddenBooks.includes(uri)
-        ? this.state.hiddenBooks
-        : [...this.state.hiddenBooks, uri],
-      lastSidebarBook: this.state.lastSidebarBook === uri ? undefined : this.state.lastSidebarBook,
+      importedBooks: this.state.importedBooks.filter(keep),
+      recentBooks: this.state.recentBooks.filter(keep),
+      hiddenBooks: [...new Set([...this.state.hiddenBooks, ...removed])],
+      lastSidebarBook: last && removed.has(last) ? undefined : last,
     }
     await this.persist()
   }
