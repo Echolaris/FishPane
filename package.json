@@ -1,11 +1,15 @@
 {
   "name": "fishpane",
   "displayName": "FishPane Reader",
-  "description": "A lightweight VS Code extension for reading EPUB, TXT and Markdown in the sidebar.",
+  "description": "Read EPUB, TXT and Markdown offline in the VS Code sidebar. Search, bookmark and resume each book. 支持中文小说、自动分章和阅读进度恢复。",
   "publisher": "fishpane",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "MIT",
-  "icon": "resources/icon.png",
+  "icon": "resources/fishpane.png",
+  "galleryBanner": {
+    "color": "#073B58",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/Echolaris/FishPane.git"
@@ -26,7 +30,12 @@
     "epub",
     "markdown",
     "sidebar",
-    "moyu"
+    "txt",
+    "offline",
+    "bookshelf",
+    "小说",
+    "阅读器",
+    "摸鱼"
   ],
   "activationEvents": [],
   "main": "./dist/extension.js",
@@ -36,7 +45,7 @@
         {
           "id": "fishpane",
           "title": "%container.title%",
-          "icon": "resources/icon.svg"
+          "icon": "resources/reader.svg"
         }
       ]
     },
@@ -304,7 +313,7 @@
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:integration": "node scripts/build.mjs && node scripts/build-integration-tests.mjs && vscode-test --config .vscode-test.mjs",
-    "package": "node scripts/build.mjs && vsce package --no-dependencies --no-rewrite-relative-links"
+    "package": "node scripts/build.mjs && vsce package --no-dependencies --githubBranch main"
   },
   "dependencies": {
     "dompurify": "^3.5.2",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Give FishPane a new Marketplace icon and a matching monochrome Activity Bar icon.
+- Show the reader in action with a short demo and screenshots in English and Chinese.
+- Add quick starts in both languages and move detailed settings and shortcuts to the user guides.
+
 ## 0.1.3
 
 - Limit the TXT reading view to 720 mounted blocks and keep absolute positions across jumps and layout changes.
