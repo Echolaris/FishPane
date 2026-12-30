@@ -1,40 +1,41 @@
 # FishPane Reader
 
-**在 VS Code 侧边栏读小说和笔记，代码留在原来的编辑器里。** 支持 EPUB、TXT 和 Markdown，每本书都能单独记住阅读进度、字体和配色。
+工作间隙，随手翻两页书，去别处逛一会儿。
 
-[从插件市场安装](https://marketplace.visualstudio.com/items?itemName=fishpane.fishpane) · [下载离线安装包](https://github.com/Echolaris/FishPane/releases/latest) · [使用指南](docs/GUIDE.zh-CN.md) · [English](README.md)
+[从插件市场安装](https://marketplace.visualstudio.com/items?itemName=fishpane.fishpane) · [下载 VSIX](https://github.com/Echolaris/FishPane/releases/latest) · [使用指南](docs/GUIDE.zh-CN.md) · [English](README.md)
 
-![深色主题下，左侧阅读《潮汐来信》，右侧编辑 TypeScript 文件](docs/media/reading.png)
+![在 VS Code 侧边栏读《潮汐来信》，右侧是正在编辑的 TypeScript 文件](docs/media/reading.png)
 
-## 打开第一本书
+## 怎么打开一本书？
 
-1. 在 VS Code 1.88 或更高版本的扩展面板搜索 `@id:fishpane.fishpane`，点击「安装」。已下载 VSIX 的用户也可以从扩展面板的「…」菜单选择「从 VSIX 安装」。
-2. 在资源管理器里右键点击书籍，选择「FishPane: 在侧边栏打开」。书在工作区外时，从命令面板运行「FishPane: 打开文件...」。
-3. 按空格翻页。需要查看项目文件时，按 `Alt+Shift+H` 切换到资源管理器，再按一次回到刚才读的位置。
+在 VS Code 里按 `Ctrl+Shift+P`，输入 `FishPane: 打开文件...`，选一本书就能读。如果文件就在左边的资源管理器里，右键选「FishPane: 在侧边栏打开」也行。
 
-**完全离线。** 无需登录，插件不发起网络请求、不采集遥测，也不会改写原书。
+喜欢一页一页读就按空格翻页，习惯滚动阅读就点右上角的 **Aa**，在「布局」里选「滚动」。想换本书，点底部的书架图标。
 
-## 看一遍实际操作
-
-从书架打开《潮汐来信》，翻页、查看目录、切换纸张主题，再搜索「海图」，最后用潜水模式切回资源管理器。
-
-![FishPane 侧边栏实录，从打开书架到切回资源管理器](docs/media/demo.gif)
+![从书架打开《潮汐来信》，换成纸张主题，搜索「海图」，再切回资源管理器](docs/media/demo.gif)
 
 | 书架 | 目录 |
 | --- | --- |
-| ![书架显示书名、格式和阅读进度](docs/media/shelf.png) | ![目录高亮当前章节，顶部可搜索章名](docs/media/contents.png) |
-| 添加单本书或整个目录，按书名筛选，批量移除书架记录时保留磁盘原书。 | TXT 自动分章，EPUB 使用书内目录，Markdown 按标题层级导航。 |
-| **每本书的外观** | **全文搜索** |
-| ![打开外观菜单，选择主题和字体](docs/media/appearance.png) | ![纸张主题下搜索海图，列出四处匹配](docs/media/search.png) |
-| 给小说选宋体和纸张主题，让技术笔记跟随编辑器配色。分页和滚动可以切换。 | 按 `Ctrl+F` 搜索正文，点选结果跳到原文。想重读的段落可以加书签。 |
+| ![书架里的书名、格式和阅读进度](docs/media/shelf.png) | ![高亮当前章的目录和章名搜索框](docs/media/contents.png) |
+| 可以一次把整个文件夹加到书架，再按书名筛选。批量移除书籍时，原文件还在。 | TXT 小说会按章名自动分章。EPUB 用书里的目录，Markdown 则按标题层级列出。 |
+| **排版** | **全文搜索** |
+| ![为当前这本书选择主题和字体](docs/media/appearance.png) | ![搜索「海图」找到四处原文](docs/media/search.png) |
+| 小说用宋体、米白底，笔记跟着编辑器用深色。每本书的字号、配色和翻页方式都可以单独设。 | 比如想找书里第一次提到海图的地方，按 `Ctrl+F` 搜「海图」，点第一条结果就能跳过去。想留个记号，可以加书签。 |
 
-## 阅读小技巧
+## 常见问题
 
-- **TXT** 遇到乱码时可手动切换 GB18030、Big5、Shift_JIS 等编码。章名格式特殊时可以自定义分章规则。
-- **EPUB** 支持书内链接和图片放大，暂不支持受 DRM 保护的书籍。
-- **Markdown** 支持表格、任务列表、代码块和本地图片。
-- **为什么不支持 PDF？** PDF 的固定版面在窄栏中通常需要来回缩放，FishPane 专注于能随栏宽重新排版的格式。
+**TXT 打开全是乱码，怎么办？** 试试手动切换编码，比如 GB18030、Big5 或 Shift_JIS。如果文字正常但分章不对，可以[自定义分章规则](docs/GUIDE.zh-CN.md#txt)。
 
-阅读时按 `?` 查看快捷键。更多设置、分章规则和开发说明见[中文使用指南](docs/GUIDE.zh-CN.md)。
+**能看带图的书吗？** EPUB 里的插图可以点开放大，书内链接也能跳转。带 DRM 保护的 EPUB 暂时打不开。Markdown 支持本地图片、表格、任务列表和代码块。
+
+**为什么不支持 PDF？** PDF 的版面通常是固定的。把一整页缩到侧边栏那么宽，字就太小了，放大后又得左右拖着读。
+
+**书会上传吗？** 不会。FishPane 在本地读书，不需要账号，不联网，也不收集使用数据。进度和书签另存，不改原文件。
+
+## 安装
+
+需要 VS Code 1.88 或更高版本。在扩展面板搜索 `@id:fishpane.fishpane`，点击「安装」。如果已经下载了 VSIX，打开扩展面板右上角的「…」菜单，选择「从 VSIX 安装」。
+
+阅读时按 `?` 查看快捷键。完整设置和开发说明见[中文使用指南](docs/GUIDE.zh-CN.md)。
 
 [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/Echolaris/FishPane/issues) · [MIT 许可证](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md)
