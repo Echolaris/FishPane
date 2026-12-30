@@ -12,6 +12,7 @@ const paragraph = '岸边的小船摇晃着，灯塔亮了吗？（测试中文�
 const txt = [chapter, ...Array(60).fill(paragraph), '第二章 归途', ...Array(60).fill(paragraph)].join('\n')
 const epub = execFileSync('python3', ['tests/library.py'])
 const files = { '/a.txt': txt, '/a.epub': epub, '/a.md': '# Hello\n\n**FishPane**\n\n|A|B|\n|---|---|\n|1|2|\n\n<script>bad()</script>' }
+files['/broken.epub'] = 'not an EPUB'
 const reader = await chromium.launch()
 const errors = []
 try {
@@ -58,6 +59,43 @@ try {
         assert.deepEqual(await el('dialog[open]').boundingBox(), { x: 0, y: 0, width, height: 580 })
         assert.equal(await el('dialog').evaluate(n => getComputedStyle(n).backgroundColor), dark ? 'rgb(34, 34, 34)' : 'rgb(255, 255, 255)')
       }
+      console.log(width, dark ? 'dark' : 'light', 'broken epub recovery')
+      const broken = {
+        type: 'open-book', book: { id: 'broken', title: '坏书', format: 'epub', path: '/broken.epub' },
+        resourceUri: origin + '/broken.epub', flow: 'paginated',
+      }
+      await send(broken)
+      const failure = el('.fp-state--error')
+      await failure.waitFor()
+      assert.match(await failure.innerText(), /无法解析这个 EPUB/)
+      assert.equal(await failure.getByRole('button', { name: '书架' }).count(), 1)
+      await failure.getByRole('button', { name: '重试' }).click()
+      await failure.waitFor()
+      await checkWidth('.fp-state--error, .fp-error-actions')
+      const recoverShelf = failure.getByRole('button', { name: '书架' })
+      await recoverShelf.click()
+      assert.equal(await page.evaluate(() => window.sent.at(-1).type), 'list-books')
+      await send({ type: 'books', books: [entry] })
+      await checkDrawer()
+      await key('Escape')
+      await el('dialog').waitFor({ state: 'hidden' })
+      assert.ok(await recoverShelf.evaluate(n => n === document.activeElement))
+      await key('Enter')
+      await send({ type: 'books', books: [entry] })
+      await el('.fp-book-main').click()
+      assert.deepEqual(await page.evaluate(() => window.sent.at(-1)), {
+        type: 'open-book-request', bookId: 'a', recent: false,
+      })
+      await send({ type: 'open-book', book, resourceUri: origin + '/a.txt', flow: 'paginated' })
+      await el('.fp-reader--txt .fp-viewport').waitFor()
+      await send(broken)
+      await failure.getByRole('button', { name: '打开文件' }).click()
+      assert.deepEqual(await page.evaluate(() => window.sent.at(-1)), {
+        type: 'invoke-command', command: 'openFile',
+      })
+      await send({ type: 'open-book', book: { ...book, format: 'epub' }, resourceUri: origin + '/a.epub', flow: 'paginated' })
+      await el('.fp-footer-chapter-percent').waitFor()
+      assert.equal(await failure.count(), 0)
       for (const format of ['txt', 'epub', 'md']) {
         for (const flow of format === 'md' ? ['scrolled'] : ['paginated', 'scrolled']) {
           console.log(width, dark ? 'dark' : 'light', format, flow)

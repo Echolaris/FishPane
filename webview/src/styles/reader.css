@@ -338,7 +338,16 @@
 }
 
 .fp-state--error {
+  justify-content: safe center;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   color: var(--vscode-errorForeground, #e06c75);
+}
+
+.fp-error-actions {
+  display: grid;
+  width: min(100%, 200px);
+  gap: 8px;
 }
 
 .fp-state--error p {

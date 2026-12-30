@@ -990,10 +990,18 @@ onBeforeUnmount(() => {
 
       <div v-else-if="error" class="fp-state fp-state--error">
         <h2>{{ t('error.title') }}</h2>
-        <p>{{ errorMessage }}</p>
-        <button class="fp-button fp-button--primary" type="button" @click="onRetry">
-          {{ t('error.retry') }}
-        </button>
+        <p role="alert">{{ errorMessage }}</p>
+        <div class="fp-error-actions">
+          <button class="fp-button fp-button--primary" type="button" @click="toggleBookshelf">
+            {{ t('welcome.bookshelf') }}
+          </button>
+          <button class="fp-button" type="button" @click="invokeHostCommand('openFile')">
+            {{ t('welcome.openFile') }}
+          </button>
+          <button class="fp-link-button" type="button" @click="onRetry">
+            {{ t('error.retry') }}
+          </button>
+        </div>
       </div>
 
       <EpubReader

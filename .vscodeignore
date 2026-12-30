@@ -1,6 +1,7 @@
 resources/icon.png
 resources/icon.svg
 README.zh-CN.md
+AGENTS.md
 node_modules/**
 src/**
 webview/**

@@ -3,7 +3,7 @@
   "displayName": "FishPane Reader",
   "description": "Read EPUB, TXT and Markdown offline in the VS Code sidebar. Search, bookmark and resume each book. 支持中文小说、自动分章和阅读进度恢复。",
   "publisher": "fishpane",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "license": "MIT",
   "icon": "resources/fishpane.png",
   "galleryBanner": {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Open the bookshelf or choose another file directly from the error screen when a book fails to load. Retry remains available.
+
 ## 0.1.4
 
 - Give FishPane a new Marketplace icon and a matching monochrome Activity Bar icon.
