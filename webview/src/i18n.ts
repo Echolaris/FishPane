@@ -144,7 +144,7 @@ const en: Messages = {
   'lightbox.close': 'Close image',
   'about.title': 'About FishPane',
   'about.description': 'A lightweight VS Code reader for EPUB, TXT and Markdown in the sidebar.',
-  'about.version': 'Version 0.1.5',
+  'about.version': 'Version 0.1.6',
   'about.license': 'MIT License',
   'encoding.auto': 'Auto detect',
 }
@@ -289,7 +289,7 @@ const zhCN: Messages = {
   'lightbox.close': '关闭图片',
   'about.title': '关于 FishPane',
   'about.description': '一个在 VS Code 侧边栏阅读 EPUB、TXT 与 Markdown 的轻量阅读器。',
-  'about.version': '版本 0.1.5',
+  'about.version': '版本 0.1.6',
   'about.license': 'MIT 许可',
   'encoding.auto': '自动检测',
 }

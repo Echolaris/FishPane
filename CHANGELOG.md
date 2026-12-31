@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- Update the Marketplace and Activity Bar icons with the Tide design.
+- Refresh the screenshots and demo, and revise the English and Chinese guides with examples for TXT chapter headings and instructions for switching books after a load error.
+
 ## 0.1.5
 
 - Open the bookshelf or choose another file directly from the error screen when a book fails to load. Retry remains available.

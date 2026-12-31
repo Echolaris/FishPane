@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sea" x1=".25" y1="0" x2=".62" y2="1">
+      <stop stop-color="#0abbc9"/>
+      <stop offset=".55" stop-color="#0075cc"/>
+      <stop offset="1" stop-color="#112d91"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".12" cy="0" r=".91">
+      <stop stop-color="#61ffdb" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#1addff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".5"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#5acaff" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".15" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".55" stop-color="#f9ffff"/>
+      <stop offset="1" stop-color="#bcefff"/>
+    </linearGradient>
+    <linearGradient id="wave" x2=".93" y2=".3">
+      <stop stop-color="#83fff2"/>
+      <stop offset=".55" stop-color="#3de0f7"/>
+      <stop offset="1" stop-color="#9bfff4"/>
+    </linearGradient>
+    <filter id="depth" x="-30%" y="-40%" width="160%" height="190%" color-interpolation-filters="sRGB">
+      <feDropShadow dy="6" stdDeviation="6" flood-color="#002870" flood-opacity=".32"/>
+    </filter>
+    <path id="tile" d="M128 1C183 1 211 1 233 23S255 73 255 128 255 211 233 233 183 255 128 255 45 255 23 233 1 183 1 128 1 45 23 23 73 1 128 1Z"/>
+  </defs>
+  <use href="#tile" fill="url(#sea)"/>
+  <use href="#tile" fill="url(#light)" stroke="url(#edge)" stroke-width="2"/>
+  <g filter="url(#depth)">
+    <path fill="url(#wave)" d="M35 149Q35 143 42 144C78 149 102 163 128 187C154 163 178 149 214 144Q221 143 221 149V165Q221 171 214 172C178 175 154 186 134 201Q128 206 122 201C102 186 78 175 42 172Q35 171 35 165Z"/>
+    <path fill="url(#paper)" d="M128 175C113 151 96 140 73 127C52 115 42 95 36 63Q35 56 42 59C68 70 102 59 119 99Q125 112 128 134Q131 112 137 99C154 59 188 70 214 59Q221 56 220 63C214 95 204 115 183 127C160 140 143 151 128 175Z"/>
+  </g>
+</svg>

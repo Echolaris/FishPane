@@ -2,102 +2,131 @@
 
 [Overview](../README.md) · [中文](GUIDE.zh-CN.md)
 
-## Entry points & progress
+## Open a book or pick up where you left off
 
-- The FishPane container in the Activity Bar contains a single reader view (titled "FishPane") and uses the full sidebar height. The bookshelf is a drawer opened from the footer bar (or the "Bookshelf" link in the empty state) and closes after a book is picked.
-- Open a book from the bookshelf drawer, by right-clicking a supported file in Explorer and choosing "Open in Sidebar", or via `FishPane: Open in Sidebar` / `Open File...`.
-- Reading position, appearance overrides, TXT encoding and flow mode are stored per book in VS Code `globalState` and restored on reopen.
-- Supports EPUB, TXT and Markdown. Files remain available to open and edit in VS Code's normal editors.
+Right-click an EPUB, TXT or Markdown file in Explorer and choose **FishPane: Open in Sidebar**. For files outside the workspace, run **FishPane: Open File...** from the Command Palette.
+
+Click the fish tail in the Activity Bar to return to FishPane. On the welcome screen, **Continue reading** opens the most recent book that’s still available, even if you never added it to the bookshelf.
+
+If a book won’t open, choose **Bookshelf** or **Open file** on the error screen to read something else. Once you’ve fixed the file, choose **Try again**.
 
 ## Bookshelf
 
-- The bookshelf drawer offers Refresh, Add book and Add folder actions.
-- Recursively scans `fishpane.libraryFolders` (max depth 6, max 2000 books). Skips hidden folders, `node_modules` and `__pycache__`.
-- Supports manually added books and shows title, format and progress percentage.
-- Choose Manage to select multiple books. Select visible and Clear visible affect only the filtered list. Check the total before confirming. Removal clears the selected books’ progress, bookmarks and settings and keeps the original files on disk.
-- Choose More → Remove to hide a book and clear its reading progress and per-book settings. Use Add book to add it again.
-- Missing imported files are marked as missing and can be relocated (keeping progress and settings) or removed.
+Open **Bookshelf** from the welcome screen or click the bookshelf icon at the bottom of the reader. Choose **Add book** for a single file or **Add folder** for a collection. After adding files to a folder on disk, click **Refresh** to scan it again.
 
-## TXT
+FishPane scans up to six levels deep and lists up to 2,000 books. It skips hidden folders, `node_modules` and `__pycache__`.
 
-- Auto-detects UTF-8 (with BOM), UTF-16 LE/BE and GB18030 with fallback. Manual switch to UTF-8, GB18030, UTF-16, Big5 or Shift_JIS.
-- Built-in Chinese/English chapter-heading rules. Override with `fishpane.txtChapterPattern`.
-- Decoding and chapter parsing run in a Web Worker. The first view renders up to 240 blocks from the start of a book, with at most 720 blocks mounted during reading and further blocks load on demand as you approach the end. All TXT files default to paginated mode and can be switched to scrolled under Appearance → Layout.
+### Move a book
 
-## Markdown
+If you move a book you added by hand, it may appear as **Missing**. Choose **Relocate** and select the file in its new location to keep your place, bookmarks and settings.
 
-- Renders GFM with `markdown-it` and sanitizes with `DOMPurify`. Forbidden tags/attributes include scripts, styles, iframes and forms.
-- Heading hierarchy builds the table of contents. Supports tables, task lists, code blocks, quotes, inline code, external links and local images.
-- Click an image to open the lightbox. External links open through the system.
+### Remove books
 
-## EPUB
+For one book, open the **…** menu next to its title and choose **Remove**. For several, choose **Manage** and filter by title.
 
-- Rendered with `foliate-js`. Table of contents comes from the book's navigation document.
-- Restores position with CFI. Supports internal links/footnotes and history.
-- Appearance settings override book styles. Damaged files and DRM/encrypted books show explicit error messages.
+**Select visible** and **Clear visible** apply only to titles that match the current filter. Changing the filter keeps earlier selections. Refreshing clears the selection for any book that’s no longer on the shelf.
 
-## Reading UX
+Check the total before you confirm. **Removal clears progress, bookmarks and settings for every selected book**, including those hidden by the filter. The files stay on disk. You can add them again with **Add book**.
 
-- Paginated (CSS columns + transform) and scrolled layouts, switchable under Appearance → Layout and remembered per book.
-- TOC drawer with filtering, current-chapter highlight and click-to-jump. Closes with `Esc` or backdrop click. Closing any overlay returns focus to the reading area so keyboard paging works immediately.
-- Full-text search: `Ctrl+F` or the header search button opens a search panel for TXT, Markdown and EPUB (up to 200 results), with highlighted excerpts and ↑/↓ or Enter/Shift+Enter navigation that jumps to the match. EPUB search marks are cleared on close.
-- The footer progress area shows the current chapter, overall percentage and chapter percentage. The two percentages can be toggled under Appearance → Progress display (with per-book overrides), and dragging seeks across chapters. EPUB chapter percentage is calculated from the chapter's TOC position in the book.
-- Bookmarks: a bookmarks drawer adds the current position, shows chapter/percentage labels, jumps to and deletes bookmarks. Bookmarks are stored per book in VS Code global state and migrate when a book is relocated.
-- Jump history back/forward. Image lightbox closes via backdrop or `Esc`.
-- Resume the latest available book from the welcome screen, including a directly opened file. The bookshelf and table of contents fill the sidebar. Press Esc to return focus to the original control.
-- Dive mode switches the whole sidebar to Explorer while keeping the reader state alive. Press `Alt+Shift+H` again or click the FishPane activity-bar icon to return to the same position. Shortcut help lists all keys.
+## Find a passage
+
+- **Contents** highlights the current chapter. Type part of a title to narrow the list. Press `Esc` to close the contents or bookshelf and return to the button that opened it.
+- **Search** the text with `Ctrl+F`. Press `↓` or `Enter` for the next match and `↑` or `Shift+Enter` for the previous one. The panel lists up to 200 matches. Closing it clears the search highlights in EPUB books.
+- **Bookmarks** mark places you want to revisit. Click the bookmark icon at the bottom to save your place. Each entry shows the chapter and reading progress. Select an entry to jump back or remove it from the list.
+- **Progress** shows how far you’ve read in the chapter and the book. Drag the bar to jump across chapters. Under **Aa → Layout → Progress display**, you can hide either percentage. For EPUB, FishPane estimates chapter progress from the positions in the table of contents.
 
 ## Appearance
 
-- Themes: follow VS Code, Paper, Sepia, Eye-care, Night, or custom foreground/background.
-- Typography: six built-in presets (default, serif/Song, sans/Hei, Kai, FangSong, monospace) plus an "Installed font" option that loads fonts installed on your computer for search and selection (or type a family name directly). Size 10–48, line height 1.2–2.6, letter spacing -0.05–0.3em, paragraph spacing 0–3em, reading width 320–1400, page margin 0–120, alignment start/justify/center/left/right.
-- Font selection uses segmented buttons. Size, line height, letter spacing, paragraph spacing, reading width and page margin use “− / slider / +” steppers. Progress indicators use switches instead of native selects, sliders and checkboxes.
-- Each field can follow the global setting or override per book. Overrides are debounced, persisted and survive restarts. Reset-to-default is available.
-- Progress display: overall percentage and chapter percentage can be toggled individually.
-- "Set as global default" at the bottom of the panel saves the current appearance to the VS Code user setting `fishpane.appearance` and clears the current book's overrides, so every book without overrides follows it.
+Click **Aa** at the top of the reader. Changes apply to the current book. Use the reset button beside a setting to restore its default, or choose **Use global settings** to reset the whole book.
 
-## Recommended open-source fonts
+Choose **Set as global default** to use the current appearance for other books. This updates `fishpane.appearance` in VS Code’s user settings. The current book now follows those defaults. Other books keep any settings you’ve changed individually.
 
-- The default setting uses the VS Code interface font (`--vscode-font-family`, normally the system UI font), with PingFang, Microsoft YaHei and Noto Sans CJK SC as CJK fallbacks.
-- The built-in presets already list these open-source fonts in their fallback stacks: LXGW WenKai (Kai, OFL 1.1), Source Han Serif / Noto Serif SC (serif, OFL 1.1), Source Han Sans / Noto Sans SC (sans, OFL 1.1), Sarasa Mono SC (monospace, OFL 1.1), JetBrains Mono / Fira Code (Latin monospace, OFL 1.1).
-- None of these font files are bundled. Install them from their project pages, then load and choose them under "Appearance → Font → Installed font", or let the matching preset pick them up automatically.
+| Setting | Options |
+| --- | --- |
+| Theme | VS Code, Paper, Sepia, Eye care, Night or custom text and background colors |
+| Font | Default, serif, sans serif, Kai, FangSong, monospace or an installed font |
+| Font size and line height | 10–48 px and 1.2–2.6 times the font size |
+| Letter and paragraph spacing | −0.05–0.3 em and 0–3 em |
+| Reading width and page margin | 320–1400 px and 0–120 px |
+| Alignment | Start, justified, centered, left or right |
 
-## Navigation & keyboard
+Switch between **Paginated** and **Scrolled** under **Layout**. FishPane saves this choice for each book.
 
-- Arrow keys / `Space` / `PageUp` / `PageDown` page in paginated mode. `Backspace` / `Shift+Backspace` navigate history.
-- `Esc` activates dive mode when no overlay is open. `Alt+Shift+H` toggles the sidebar between the reader and Explorer. `?` opens shortcut help.
-- Wheel paging in paginated mode with configurable direction, threshold, cooldown and on/off switch.
-- Click the left/right third of the reading area to flip pages (configurable).
-- Paging keys are ignored in inputs, when text is selected, while an overlay is open, or with `Ctrl`/`Meta`/`Alt`.
+### Use an installed font
 
-## Commands (under `FishPane:` in the Command Palette)
+The default font follows the VS Code interface. To pick another, open **Aa → Theme → Installed font** and choose **Load installed fonts**. If the list is unavailable, type the font family name directly.
 
-- `Open File...`, `Add Book...`, `Add Library Folder...`, `Refresh Bookshelf`, `Remove from Bookshelf`, `Relocate Book`
-- `Open in Sidebar`, `Focus Reader`
-- `Next Page`, `Previous Page`, `Toggle Paginated / Scrolled`, `Toggle Dive`, `Go Back`, `Go Forward`
+FishPane doesn’t bundle fonts. For Chinese text, try LXGW WenKai, Noto Serif SC or Noto Sans SC. For a fixed-width font, try Sarasa Mono SC, JetBrains Mono or Fira Code.
+
+## TXT
+
+Plain text opens in pages by default. FishPane detects UTF-8, UTF-16 LE/BE and GB18030. If the text looks garbled, open **… → Text encoding** and choose an encoding manually. Big5 and Shift_JIS are also available.
+
+FishPane recognizes headings such as “Chapter 1”, “Part II” and “第一章”. If your book uses titles like “001 North of the Lighthouse”, try this rule in VS Code’s `settings.json`.
+
+```json
+{
+  "fishpane.txtChapterPattern": "^[0-9]{3} +.+$"
+}
+```
+
+This treats a line starting with three digits, one or more spaces and a title as a chapter heading. It replaces the built-in rules for all TXT files. Clear the setting to bring them back.
+
+## EPUB
+
+FishPane uses the book’s own table of contents and saves your place with an EPUB Canonical Fragment Identifier (CFI). After following a footnote or internal link, press `Backspace` to return. Click an illustration to enlarge it, then press `Esc` or click outside it to close.
+
+You can change the book’s styling in **Aa**. FishPane can’t open DRM-protected books.
+
+## Markdown
+
+Headings form the table of contents. FishPane displays tables, task lists, quotes, inline code, code blocks and local images. Click an image to enlarge it. External links open in your system’s default application.
+
+## Shortcuts
+
+| Action | Keys |
+| --- | --- |
+| Next page | `→`, `↓`, `Space`, `PageDown` |
+| Previous page | `←`, `↑`, `Shift+Space`, `PageUp` |
+| Go back / forward | `Backspace` / `Shift+Backspace` |
+| Search the book | `Ctrl+F` |
+| Switch between FishPane and Explorer (Dive mode) | `Alt+Shift+H` |
+| Close a panel or image, or switch to Explorer if none is open | `Esc` |
+| Show shortcuts | `?` |
+
+In paginated mode, you can also turn pages with the mouse wheel or click the left or right third of the page. Paging keys pause while you’re typing in a field, selecting text, using a panel or holding `Ctrl`, `Meta` or `Alt`.
+
+Search for `FishPane:` in the Command Palette to find commands for the bookshelf, reader focus, page turns and navigation history. Search for the same prefix in Keyboard Shortcuts to assign your own keys.
 
 ## Settings
 
-- `fishpane.libraryFolders`: folders scanned for books.
-- `fishpane.appearance`: default theme and typography.
-- `fishpane.navigation`: wheel and click-zone preferences.
-- `fishpane.txtChapterPattern`: optional TXT chapter heading regex.
-- `fishpane.language`: `auto`, `zh-CN` or `en`.
+| VS Code setting | What it controls |
+| --- | --- |
+| `fishpane.libraryFolders` | Folders to scan for books |
+| `fishpane.appearance` | Default colors, fonts and layout |
+| `fishpane.navigation` | Wheel direction, sensitivity and delay, plus switches for wheel and click navigation |
+| `fishpane.txtChapterPattern` | [Custom heading rule for TXT files](#txt) |
+| `fishpane.language` | `auto` follows VS Code. Choose `zh-CN` or `en` to set the language yourself. |
 
-## Format note
+## Files and privacy
 
-- Supports EPUB, TXT and Markdown, which reflow to any pane width.
-- PDF is fixed-layout and reads poorly in a narrow sidebar. VS Code's built-in PDF viewer covers PDF reading, which also keeps the extension lightweight.
+FishPane reads local files you open and books in your library folders. VS Code stores your place, bookmarks, appearance, TXT encoding and layout locally. FishPane leaves the originals untouched, makes no network requests and collects no telemetry.
 
-## Development & testing
+## Development and testing
 
-- Node 24 (`.nvmrc`), pnpm 12 (`corepack pnpm` recommended).
-- For the optional headless sidebar checks, build first and run `node tests/browser/sidebar.mjs` with Python 3 and Playwright Chromium available. Set `PLAYWRIGHT_PATH` to an existing Playwright module directory if it is outside the project. The checks use local fixtures and a simulated VS Code message bridge.
-- Scripts: `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build`, `corepack pnpm package`, `corepack pnpm test:integration` (requires a graphical VS Code).
-- Browser preview: `corepack pnpm dev:webview` opens `webview/dev.html`. Use `?lang=en` or `?format=md` to test UI and Markdown rendering.
-- Layout: `src/extension` (host, providers, storage, session), `src/shared` (protocol, types, config), `webview/src` (Vue reader and format engines), `tests/unit`, `tests/integration`.
+Use Node 24 and pnpm 12. Run these commands from the project root.
 
-## Privacy
+```sh
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm build
+corepack pnpm package
+```
 
-- Reads only local files you open or that live in configured library folders.
-- Makes no network requests, collects no telemetry and never modifies book files. Temporary object URLs are cleaned up when a book closes.
+- Run `corepack pnpm dev:webview` and open `webview/dev.html`. Append `?lang=en` for English or `?format=md` for Markdown.
+- After building, run `node tests/browser/sidebar.mjs` with Python 3 and Playwright Chromium. If Playwright is outside the project, set `PLAYWRIGHT_PATH` to its module directory. The tests use local books and simulate the VS Code message bridge.
+- Run `corepack pnpm test:integration` in an environment with a graphical VS Code session.
+
+The extension host lives in `src/extension`, the message protocol and configuration in `src/shared`, and the reader and format engines in `webview/src`. Tests live in `tests/unit` and `tests/integration`.
+
+A Web Worker decodes TXT files and detects chapters. Opening a book at the beginning renders up to 240 blocks. As you read, FishPane loads more on demand and keeps at most 720 blocks in the DOM. EPUB uses `foliate-js`. For Markdown, `markdown-it` renders the text and `DOMPurify` strips scripts, styles, iframes and forms.

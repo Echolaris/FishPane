@@ -26,8 +26,8 @@ pnpm-workspace.yaml
 **/*.map
 **/*.ts
 !dist/**
-!resources/fishpane.png
-!resources/reader.svg
+resources/fishpane.png
+resources/reader.svg
 !package.json
 !README.md
 !LICENSE

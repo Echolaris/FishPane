@@ -3,9 +3,9 @@
   "displayName": "FishPane Reader",
   "description": "A quiet corner for reading in VS Code. 工作间隙，随手翻两页书，去别处逛一会儿。",
   "publisher": "fishpane",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
-  "icon": "resources/fishpane.png",
+  "icon": "resources/tide.png",
   "galleryBanner": {
     "color": "#073B58",
     "theme": "dark"
@@ -45,7 +45,7 @@
         {
           "id": "fishpane",
           "title": "%container.title%",
-          "icon": "resources/reader.svg"
+          "icon": "resources/tide.svg"
         }
       ]
     },
