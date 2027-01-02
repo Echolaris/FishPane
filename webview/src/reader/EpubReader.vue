@@ -47,7 +47,6 @@ interface FoliateViewElement extends HTMLElement {
   prev(distance?: number): Promise<void>
   goTo(target: unknown): Promise<unknown>
   goToFraction(fraction: number): Promise<void>
-  resolveNavigation(target: unknown): unknown
   search?(options: { query: string }): AsyncIterable<unknown>
   clearSearch?(): void
   close(): void
@@ -469,9 +468,7 @@ function clearSearch(): void {
 
 async function applyLocation(location: BookLocation): Promise<void> {
   if (!view || location.type !== 'epub' || !location.cfi) return
-  const resolved = view.resolveNavigation(location.cfi)
-  if (!resolved) return
-  await view.goTo(resolved)
+  await view.goTo(location.cfi)
 }
 
 async function goBack(): Promise<void> {

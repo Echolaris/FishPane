@@ -29,6 +29,7 @@ interface ManagedSession {
   book?: BookDescriptor
   disposed: boolean
   lookup: number
+  awaitingOpen?: number
   switchTimer?: NodeJS.Timeout
   pendingSwitch?: { requestId: number; book: BookDescriptor }
   roots: Map<string, vscode.Uri>
@@ -165,6 +166,14 @@ export class SessionManager {
         case 'focus':
           this.activeSessionId = managed.id
           return
+        case 'book-opened': {
+          const book = managed.book
+          if (!book || book.id !== message.bookId || managed.awaitingOpen === undefined
+            || message.openId !== managed.awaitingOpen || managed.pendingSwitch) return
+          managed.awaitingOpen = undefined
+          await this.state.recordOpenedBook(book.uri)
+          return
+        }
         case 'save-progress': {
           const book = managed.book
           if (!book || message.bookId !== book.id) return
@@ -189,8 +198,8 @@ export class SessionManager {
           return
         }
         case 'set-global-appearance': {
-          await this.settings.setGlobalAppearance(message.appearance)
           const book = managed.book
+          await this.settings.setGlobalAppearance(message.appearance)
           if (book) await this.settings.setOverrides(book.id, {})
           this.refreshFromConfiguration()
           if (book) this.broadcastAppearance(book.id)
@@ -408,10 +417,6 @@ export class SessionManager {
       vscode.Uri.file(path.dirname(book.path)),
       ...this.settings.getLibraryFolders().map((folder) => vscode.Uri.file(folder)),
     ])
-    void this.state.addRecent(book.uri).catch((error: unknown) => this.log('addRecent failed', error))
-    if (managed.surface === 'sidebar') {
-      void this.state.setLastSidebarBook(book.uri).catch((error: unknown) => this.log('save last book failed', error))
-    }
     if (managed.ready) this.sendOpenBook(managed, book)
   }
 
@@ -421,8 +426,11 @@ export class SessionManager {
       ...this.settings.getLibraryFolders().map((folder) => vscode.Uri.file(folder)),
     ])
     const resourceUri = session.webview.asWebviewUri(vscode.Uri.file(book.path)).toString()
+    // 同一本书也可能连续重开，忽略旧阅读器迟到的确认。
+    session.awaitingOpen = this.nextSwitchId++
     this.post(session, {
       type: 'open-book',
+      openId: session.awaitingOpen,
       book,
       resourceUri,
       initialLocation: this.progress.getLocation(book.id),

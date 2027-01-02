@@ -3,7 +3,7 @@
   "displayName": "FishPane Reader",
   "description": "A quiet corner for reading in VS Code. 工作间隙，随手翻两页书，去别处逛一会儿。",
   "publisher": "fishpane",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "license": "MIT",
   "icon": "resources/tide.png",
   "galleryBanner": {
@@ -32,6 +32,7 @@
     "sidebar",
     "txt",
     "offline",
+    "阅读",
     "bookshelf",
     "小说",
     "阅读器",
@@ -88,6 +89,10 @@
         "command": "fishpane.relocateBook",
         "title": "%command.relocateBook%",
         "icon": "$(folder-opened)"
+      },
+      {
+        "command": "fishpane.find",
+        "title": "%command.find%"
       },
       {
         "command": "fishpane.nextPage",
@@ -295,6 +300,12 @@
       }
     },
     "keybindings": [
+      {
+        "command": "fishpane.find",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "focusedView == fishpane.reader && !editorTextFocus && !terminalFocus"
+      },
       {
         "command": "fishpane.toggleDive",
         "key": "alt+shift+h",

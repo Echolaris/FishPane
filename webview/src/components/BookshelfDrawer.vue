@@ -35,7 +35,10 @@ const query = ref('')
 const selected = ref(new Set<string>())
 const visible = computed(() => {
   const text = query.value.trim().toLowerCase()
-  return text ? props.books.filter(({ book }) => book.title.toLowerCase().includes(text)) : props.books
+  const filtered = text ? props.books.filter(({ book }) => book.title.toLowerCase().includes(text)) : props.books
+  if (managing.value) return filtered
+  const current = filtered.find(entry => entry.book.id === props.currentBookId)
+  return current ? [current, ...filtered.filter(entry => entry !== current)] : filtered
 })
 const allVisible = computed(() => visible.value.length > 0 && visible.value.every(e => selected.value.has(e.book.id)))
 
@@ -108,17 +111,26 @@ function percent(value: number): string {
     :close-label="t('toolbar.close')"
     @close="$emit('close')"
   >
+    <div v-if="!managing && books.length" class="fp-toc-search">
+      <input
+        v-model="query"
+        type="search"
+        :aria-label="t('batch.filter')"
+        :placeholder="t('batch.filter')"
+        @keydown.enter.prevent="visible[0] && !$event.isComposing && !loading && $emit('select', visible[0])"
+      />
+    </div>
     <div v-if="!managing" class="fp-bookshelf-actions">
       <button type="button" @click="$emit('add-file')"><Codicon name="new-file" />{{ t('bookshelf.addFile') }}</button>
       <button type="button" @click="$emit('add-folder')"><Codicon name="new-folder" />{{ t('bookshelf.addFolder') }}</button>
+      <button v-if="books.length" class="fp-manage" :disabled="loading || removing" @click="managing = true">
+        {{ t('batch.manage') }}
+      </button>
       <button type="button" :title="t('bookshelf.refresh')" :aria-label="t('bookshelf.refresh')" @click="$emit('refresh')">
         <Codicon name="refresh" />
       </button>
     </div>
-    <div class="fp-batch">
-      <button v-if="!managing && books.length" :disabled="loading || removing" @click="managing = true">
-        {{ t('batch.manage') }}
-      </button>
+    <div v-if="managing || removing || failed" class="fp-batch">
       <template v-if="managing && !removing">
         <template v-if="confirming">
           <p role="alert">{{ t('batch.confirm', { count: selected.size }) }}</p>
@@ -162,12 +174,13 @@ function percent(value: number): string {
           :title="entry.book.path"
           @click="managing ? toggle(entry.book.id) : $emit('select', entry)"
         >
+          <span v-if="!managing && entry.book.id === currentBookId" class="fp-reading-label">{{ t('bookshelf.current') }}</span>
           <span class="fp-book-title">{{ entry.book.title }}</span>
           <span class="fp-book-meta">
             {{ entry.book.format.toUpperCase() }} ·
             {{ entry.book.missing ? t('bookshelf.missing') : percent(entry.fraction) }}
           </span>
-          <span v-if="!entry.book.missing" class="fp-book-progress" aria-hidden="true">
+          <span v-if="!entry.book.missing && (entry.fraction > 0 || entry.book.id === currentBookId)" class="fp-book-progress" aria-hidden="true">
             <span class="fp-book-progress-fill" :style="{ width: percent(entry.fraction) }"></span>
           </span>
         </button>

@@ -8,6 +8,7 @@ import { createTranslator } from '../i18n'
 const props = defineProps<{
   open: boolean
   bookmarks: BookmarkEntry[]
+  alreadyBookmarked: boolean
   language: UiLanguage
 }>()
 
@@ -39,7 +40,9 @@ function formatTime(value: number): string {
     @close="$emit('close')"
   >
     <div class="fp-bookshelf-actions">
-      <button type="button" @click="$emit('add')">{{ t('bookmarks.add') }}</button>
+      <button type="button" :disabled="alreadyBookmarked" @click="$emit('add')">
+        {{ t(alreadyBookmarked ? 'bookmarks.added' : 'bookmarks.add') }}
+      </button>
     </div>
     <div class="fp-toc-list">
       <p v-if="bookmarks.length === 0" class="fp-toc-empty">{{ t('bookmarks.empty') }}</p>

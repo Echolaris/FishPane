@@ -10,10 +10,10 @@ const origin = 'https://fishpane.test'
 const chapter = '第一章 ' + '春日里的一场漫长旅行'.repeat(4)
 const paragraph = '岸边的小船摇晃着，灯塔亮了吗？（测试中文排版）'
 const txt = [chapter, ...Array(60).fill(paragraph), '第二章 归途', ...Array(60).fill(paragraph)].join('\n')
-const epub = execFileSync('python3', ['tests/library.py'])
+const epub = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['tests/library.py'])
 const files = { '/a.txt': txt, '/a.epub': epub, '/a.md': '# Hello\n\n**FishPane**\n\n|A|B|\n|---|---|\n|1|2|\n\n<script>bad()</script>' }
 files['/broken.epub'] = 'not an EPUB'
-const reader = await chromium.launch()
+const reader = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
 const errors = []
 try {
   console.log('Chromium', reader.version())
@@ -32,6 +32,13 @@ try {
       })
       await page.addInitScript(() => {
         window.sent = []
+        // 模拟 VS Code Webview 先注册的冒泡监听器。
+        window.addEventListener('keydown', event => {
+          if (event.ctrlKey && event.key.toLowerCase() === 'f') {
+            event.preventDefault()
+            window.forwardedFind = true
+          }
+        })
         window.acquireVsCodeApi = () => ({ postMessage: message => window.sent.push(message) })
       })
       await page.goto(origin + '/index.html')
@@ -61,12 +68,15 @@ try {
       }
       console.log(width, dark ? 'dark' : 'light', 'broken epub recovery')
       const broken = {
-        type: 'open-book', book: { id: 'broken', title: '坏书', format: 'epub', path: '/broken.epub' },
+        type: 'open-book', openId: 41, book: { id: 'broken', title: '坏书', format: 'epub', path: '/broken.epub' },
         resourceUri: origin + '/broken.epub', flow: 'paginated',
       }
       await send(broken)
       const failure = el('.fp-state--error')
       await failure.waitFor()
+      assert.equal(await el('.fp-header-actions').count(), 0)
+      await send({ type: 'command', command: 'find' })
+      assert.equal(await el('.fp-search-panel').count(), 0)
       assert.match(await failure.innerText(), /无法解析这个 EPUB/)
       assert.equal(await failure.getByRole('button', { name: '书架' }).count(), 1)
       await failure.getByRole('button', { name: '重试' }).click()
@@ -86,8 +96,32 @@ try {
       assert.deepEqual(await page.evaluate(() => window.sent.at(-1)), {
         type: 'open-book-request', bookId: 'a', recent: false,
       })
-      await send({ type: 'open-book', book, resourceUri: origin + '/a.txt', flow: 'paginated' })
+      await send({ type: 'open-book', openId: 42, book, resourceUri: origin + '/a.txt', flow: 'paginated' })
       await el('.fp-reader--txt .fp-viewport').waitFor()
+      await el('.fp-footer-chapter-percent').waitFor()
+      await send({ type: 'command', command: 'find' })
+      assert.deepEqual(await page.evaluate(() => window.sent.filter(m => m.type === 'book-opened')), [
+        { type: 'book-opened', openId: 42, bookId: 'a' },
+      ])
+      await key('Escape')
+      await key('Control+f')
+      assert.equal(await page.evaluate(() => !!window.forwardedFind), false)
+      const input = el('.fp-search-panel input')
+      await input.fill('灯塔')
+      await el('.fp-search-item').first().waitFor()
+      await key('ArrowDown')
+      assert.equal(await el('.fp-search-item.is-active').count(), 1)
+      assert.ok(await el('.fp-search-item').nth(1).evaluate(n => n.classList.contains('is-active')))
+      await input.fill('第二章')
+      await el('.fp-search-item').first().waitFor()
+      assert.equal(await el('.fp-footer-progress-range').inputValue(), '0')
+      assert.match(await el('.fp-search-section').first().innerText(), /归途/)
+      await key('Escape')
+      assert.equal(await el('.fp-footer-progress-range').inputValue(), '0')
+      await el('.fp-header-actions button').nth(2).click()
+      await checkWidth('.fp-appearance-popover, .fp-theme-swatch, .fp-default-actions')
+      await el('.fp-appearance-popover select').selectOption('serif')
+      await key('Escape')
       await send(broken)
       await failure.getByRole('button', { name: '打开文件' }).click()
       assert.deepEqual(await page.evaluate(() => window.sent.at(-1)), {
@@ -139,6 +173,7 @@ try {
           await send({ type: 'books', books: [entry] })
           await checkDrawer()
           await checkWidth('.fp-book-row, .fp-bookshelf-actions')
+          assert.equal(await el('.fp-reading-label').count(), 1)
           assert.ok(await el('.fp-book-progress').evaluate(n => n.clientWidth > 20))
           await el('summary').focus()
           await key('Enter')

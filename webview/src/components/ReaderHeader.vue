@@ -43,12 +43,13 @@ function onEncodingChange(event: Event): void {
     <div class="fp-header-titles">
       <span class="fp-header-title" :title="title">{{ title }}</span>
       <button
+        v-if="chapter"
         class="fp-header-chapter"
         type="button"
         :title="chapter ? `${chapter} — ${t('toolbar.toc')}` : t('toolbar.toc')"
         @click="$emit('toggle-toc')"
       >
-        {{ chapter || ' ' }}
+        {{ chapter }}
       </button>
     </div>
 

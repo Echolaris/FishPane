@@ -6,6 +6,7 @@ export const PROTOCOL_VERSION = 1
 export type Surface = 'sidebar'
 export type UiLanguage = 'zh-CN' | 'en'
 export type HostCommand =
+  | 'find'
   | 'next'
   | 'prev'
   | 'toggle-flow'
@@ -25,6 +26,7 @@ export type HostToWebview =
     }
   | {
       type: 'open-book'
+      openId?: number
       book: BookDescriptor
       resourceUri: string
       initialLocation?: BookLocation
@@ -53,6 +55,7 @@ export type WebviewToHost =
   | { type: 'ready' }
   | { type: 'book-flushed'; requestId: number }
   | { type: 'focus' }
+  | { type: 'book-opened'; bookId: string; openId: number }
   | { type: 'save-progress'; bookId: string; location: BookLocation }
   | { type: 'set-appearance-overrides'; bookId: string; overrides: Partial<AppearanceSettings> }
   | { type: 'set-encoding'; bookId: string; encoding: string }

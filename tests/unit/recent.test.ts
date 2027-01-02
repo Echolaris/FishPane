@@ -24,8 +24,7 @@ it('resumes a directly opened book without a library scan and skips unavailable 
   const recentBooks = ['file:///missing.txt', 'file:///hidden.txt', 'file:///direct.txt']
   const state = {
     get: () => ({ recentBooks, hiddenBooks: ['file:///hidden.txt'] }),
-    addRecent: vi.fn().mockResolvedValue(undefined),
-    setLastSidebarBook: vi.fn().mockResolvedValue(undefined),
+    recordOpenedBook: vi.fn().mockResolvedValue(undefined),
   } as unknown as StateStore
   const shelf = { getBooks: vi.fn() } as unknown as BookshelfProvider
   const progress = { get: () => ({ location: { fraction: 0.4 } }) } as unknown as ProgressStore

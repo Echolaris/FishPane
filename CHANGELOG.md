@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7
+
+- Keep reading position while searching. Show chapters, navigate results with arrows and jump only on confirmation.
+- Scope Find to the reader, focus the text after opening a book, pin the current book and filter titles in the bookshelf.
+- Remember books after the first successful reading position, hide unavailable controls on errors and prevent duplicate bookmarks.
+- Fix bookmarks disappearing after reopening a book in VS Code and restore EPUB bookmark navigation.
+- Simplify font selection, theme choices and global defaults, and improve narrow layouts and chapter visibility.
+
 ## 0.1.6
 
 - Update the Marketplace and Activity Bar icons with the Tide design.

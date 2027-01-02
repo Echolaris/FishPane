@@ -12,6 +12,8 @@ If a book won’t open, choose **Bookshelf** or **Open file** on the error scree
 
 ## Bookshelf
 
+The current book is pinned first. Press `Ctrl+F` to filter titles, then `Enter` to open the first match.
+
 Open **Bookshelf** from the welcome screen or click the bookshelf icon at the bottom of the reader. Choose **Add book** for a single file or **Add folder** for a collection. After adding files to a folder on disk, click **Refresh** to scan it again.
 
 FishPane scans up to six levels deep and lists up to 2,000 books. It skips hidden folders, `node_modules` and `__pycache__`.
@@ -31,7 +33,7 @@ Check the total before you confirm. **Removal clears progress, bookmarks and set
 ## Find a passage
 
 - **Contents** highlights the current chapter. Type part of a title to narrow the list. Press `Esc` to close the contents or bookshelf and return to the button that opened it.
-- **Search** the text with `Ctrl+F`. Press `↓` or `Enter` for the next match and `↑` or `Shift+Enter` for the previous one. The panel lists up to 200 matches. Closing it clears the search highlights in EPUB books.
+- **Search** the text with `Ctrl+F`. Typing keeps your place. Select with `↑` or `↓`, then press `Enter` or click a result to jump. Press `Esc` to cancel, or `Backspace` after a jump to return. The panel lists up to 200 matches. Closing it clears the search highlights in EPUB books.
 - **Bookmarks** mark places you want to revisit. Click the bookmark icon at the bottom to save your place. Each entry shows the chapter and reading progress. Select an entry to jump back or remove it from the list.
 - **Progress** shows how far you’ve read in the chapter and the book. Drag the bar to jump across chapters. Under **Aa → Layout → Progress display**, you can hide either percentage. For EPUB, FishPane estimates chapter progress from the positions in the table of contents.
 

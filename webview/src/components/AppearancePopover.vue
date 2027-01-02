@@ -58,6 +58,12 @@ function resetFields(keys: (keyof AppearanceSettings)[]): void {
   emit('update-overrides', next)
 }
 
+function onFontChange(event: Event): void {
+  const selected = (event.target as HTMLSelectElement).value
+  const font = fonts.find(item => item === selected)
+  if (font) setField('fontFamily', font)
+}
+
 function resetAll(): void {
   emit('update-overrides', {})
 }
@@ -183,18 +189,9 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
       <div class="fp-popover-header">
         <h2>{{ t('appearance.title') }}</h2>
         <div class="fp-popover-actions">
-          <button
-            v-if="hasOverrides"
-            class="fp-link-button"
-            type="button"
-            @click="resetAll"
-          >
-            {{ t('appearance.followAll') }}
-          </button>
           <button class="fp-icon-btn fp-icon-btn--close" type="button" :aria-label="t('toolbar.close')" @click="$emit('close')">×</button>
         </div>
       </div>
-      <p class="fp-popover-hint">{{ t('appearance.bookOverride') }}</p>
 
       <div class="fp-tabs" role="tablist">
         <button
@@ -273,20 +270,14 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
             ↺
           </button>
         </div>
-        <div class="fp-segmented fp-font-grid" role="radiogroup" :aria-label="t('appearance.font')">
-          <button
-            v-for="font in fonts"
-            :key="font"
-            class="fp-segment"
-            :class="{ 'is-active': appearance.fontFamily === font }"
-            type="button"
-            role="radio"
-            :aria-checked="appearance.fontFamily === font"
-            @click="setField('fontFamily', font)"
-          >
-            {{ t(`appearance.font.${font}`) }}
-          </button>
-        </div>
+        <select
+          class="fp-input"
+          :aria-label="t('appearance.font')"
+          :value="appearance.fontFamily"
+          @change="onFontChange"
+        >
+          <option v-for="font in fonts" :key="font" :value="font">{{ t(`appearance.font.${font}`) }}</option>
+        </select>
         <input
           v-if="appearance.fontFamily === 'custom'"
           class="fp-input"
@@ -415,6 +406,7 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
         @update:model-value="setField('pageMargin', $event)"
         @reset="resetField('pageMargin')"
       />
+      <p class="fp-font-hint">{{ t('appearance.autoFit') }}</p>
       <section class="fp-field">
         <div class="fp-field-header">
           <span class="fp-field-label">{{ t('appearance.textAlign') }}</span>
@@ -490,10 +482,15 @@ const hasOverrides = computed(() => APPEARANCE_FIELDS.some((field) => props.over
       </div>
 
       <section class="fp-field fp-appearance-footer">
-        <button class="fp-global-button" type="button" @click="$emit('save-global')">
-          {{ t('appearance.saveGlobal') }}
-        </button>
-        <p class="fp-font-hint">{{ t('appearance.saveGlobalHint') }}</p>
+        <p class="fp-font-hint">{{ t('appearance.bookOverride') }}</p>
+        <div class="fp-default-actions">
+          <button class="fp-link-button" :disabled="!hasOverrides" type="button" @click="resetAll">
+            {{ t('appearance.followAll') }}
+          </button>
+          <button class="fp-link-button" type="button" :title="t('appearance.saveGlobalHint')" @click="$emit('save-global')">
+            {{ t('appearance.saveGlobal') }}
+          </button>
+        </div>
       </section>
     </aside>
   </template>

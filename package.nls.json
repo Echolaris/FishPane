@@ -7,6 +7,7 @@
   "command.refreshBooks": "FishPane: Refresh Bookshelf",
   "command.relocateBook": "FishPane: Relocate Book",
   "command.removeBook": "FishPane: Remove from Bookshelf",
+  "command.find": "FishPane: Find in Reader",
   "command.nextPage": "FishPane: Next Page",
   "command.previousPage": "FishPane: Previous Page",
   "command.toggleFlow": "FishPane: Toggle Paginated / Scrolled",

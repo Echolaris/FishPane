@@ -7,6 +7,7 @@
   "command.refreshBooks": "FishPane: 刷新书架",
   "command.relocateBook": "FishPane: 重新定位书籍",
   "command.removeBook": "FishPane: 从书架移除",
+  "command.find": "FishPane: 在阅读器中查找",
   "command.nextPage": "FishPane: 下一页",
   "command.previousPage": "FishPane: 上一页",
   "command.toggleFlow": "FishPane: 切换分页 / 滚动",

@@ -216,6 +216,7 @@ export class CommandController {
       register('fishpane.relocateBook', (arg) => this.relocateBook(arg)),
       register('fishpane.openInSidebar', (arg) => this.openInSidebar(arg)),
       register('fishpane.focusReader', () => this.manager.focusSidebarReader()),
+      register('fishpane.find', () => this.manager.handleCommand('find')),
       register('fishpane.nextPage', () => this.manager.handleCommand('next')),
       register('fishpane.previousPage', () => this.manager.handleCommand('prev')),
       register('fishpane.toggleFlow', () => this.manager.handleCommand('toggle-flow')),

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
-import type * as vscode from 'vscode'
+import * as vscode from 'vscode'
+import manifest from '../../package.json'
 import { CommandController } from '../../src/extension/commands'
 import { SessionManager } from '../../src/extension/readerSession'
 import { ProgressStore } from '../../src/extension/storage/progressStore'
@@ -14,7 +15,7 @@ vi.mock('vscode', () => ({
   workspace: { getConfiguration: () => ({ get: (_: string, value: unknown) => value }) },
   env: { language: 'en' },
   window: { showWarningMessage: vi.fn() },
-  commands: { executeCommand: vi.fn() },
+  commands: { executeCommand: vi.fn(), registerCommand: vi.fn() },
 }))
 
 function book(id: string): BookDescriptor {
@@ -44,7 +45,47 @@ function setup() {
   return { manager, session, receive, progress, settings, postMessage, commands, shelf, state }
 }
 
+it('limits Find to the FishPane view and forwards it to the ready reader', async () => {
+  const { commands, postMessage, receive } = setup()
+  const binding = manifest.contributes.keybindings.find(item => item.command === 'fishpane.find')
+  expect(binding).toMatchObject({ key: 'ctrl+f', mac: 'cmd+f' })
+  expect(binding?.when).toContain('focusedView == fishpane.reader')
+  expect(binding?.when).toContain('!editorTextFocus')
+  expect(binding?.when).toContain('!terminalFocus')
+  await receive({ type: 'ready' })
+  await receive({ type: 'focus' })
+  commands.bind()
+  const find = vi.mocked(vscode.commands.registerCommand).mock.calls.find(([id]) => id === binding?.command)
+  expect(find).toBeDefined()
+  await find![1]()
+  expect(postMessage).toHaveBeenCalledWith({ type: 'command', command: 'find' })
+})
+
 describe('switching books', () => {
+  it('records only a confirmed opening and ignores stale acknowledgements', async () => {
+    const { manager, receive, postMessage, state } = setup()
+    await receive({ type: 'ready' })
+    const open = async (id: string) => {
+      await manager.openInSidebar(book(id))
+      const request = postMessage.mock.calls.at(-1)?.[0]
+      if (request.type === 'flush-book') await receive({ type: 'book-flushed', requestId: request.requestId })
+      return postMessage.mock.calls.map(([m]) => m).filter(m => m.type === 'open-book').at(-1).openId
+    }
+    const first = await open('a')
+    expect(state.getLastSidebarBook()).toBeUndefined()
+    await receive({ type: 'book-opened', bookId: 'a', openId: first })
+    const failed = await open('b')
+    expect(state.getLastSidebarBook()).toBe(book('a').uri)
+    expect(state.get().recentBooks).toEqual([book('a').uri])
+    const current = await open('c')
+    await receive({ type: 'book-opened', bookId: 'b', openId: failed })
+    await receive({ type: 'book-opened', bookId: 'c', openId: failed })
+    expect(state.getLastSidebarBook()).toBe(book('a').uri)
+    await receive({ type: 'book-opened', bookId: 'c', openId: current })
+    expect(state.get().recentBooks).toEqual([book('c').uri, book('a').uri])
+    expect(state.getLastSidebarBook()).toBe(book('c').uri)
+  })
+
   it.each(['shelf', 'command'])('flushes pending changes before switching via %s', async source => {
     const { manager, session, receive, progress, settings, postMessage } = setup()
     await receive({ type: 'ready' })

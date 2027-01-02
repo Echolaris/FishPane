@@ -50,6 +50,8 @@ const overrides = ref<Partial<AppearanceSettings>>({})
 const navigation = ref<NavigationSettings>({ ...DEFAULT_NAVIGATION })
 
 const book = ref<BookDescriptor | undefined>(undefined)
+let pendingOpenId: number | undefined
+let focusOnReady = false
 const resourceUri = ref('')
 const initialLocation = ref<BookLocation | undefined>(undefined)
 const encoding = ref('auto')
@@ -135,6 +137,7 @@ const hasReader = computed(
 )
 const overlayOpen = computed(
   () =>
+    searchOpen.value ||
     bookshelfOpen.value ||
     bookmarksOpen.value ||
     tocOpen.value ||
@@ -364,12 +367,22 @@ function persistBookmarks(next: BookmarkEntry[]): void {
   const currentBook = book.value
   if (!currentBook) return
   bookmarks.value = next
-  postToHost({ type: 'set-bookmarks', bookId: currentBook.id, bookmarks: next })
+  // VS Code 的消息通道无法复制 Vue 代理，已有书签和当前位置都要转为普通对象。
+  const entries = next.map(entry => ({ ...entry, location: { ...entry.location } }))
+  postToHost({ type: 'set-bookmarks', bookId: currentBook.id, bookmarks: entries })
 }
+
+const alreadyBookmarked = computed(() => {
+  const current = currentLocation.value
+  if (!current) return false
+  return bookmarks.value.some(({ location }) => location.type === 'epub'
+    ? current.type === 'epub' && current.cfi === location.cfi
+    : current.type === 'text' && current.block === location.block && current.offset === location.offset)
+})
 
 function addBookmark(): void {
   const location = currentLocation.value
-  if (!location) return
+  if (!location || alreadyBookmarked.value) return
   const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
     : `bm-${Date.now()}-${bookmarks.value.length}`
@@ -448,6 +461,15 @@ function updateOverrides(next: Partial<AppearanceSettings>): void {
 }
 
 function onStatus(next: FlowStatus): void {
+  if (!book.value || error.value) return
+  if (pendingOpenId !== undefined) {
+    postToHost({ type: 'book-opened', bookId: book.value.id, openId: pendingOpenId })
+    pendingOpenId = undefined
+  }
+  if (focusOnReady) {
+    focusOnReady = false
+    if (!overlayOpen.value) void nextTick(focusReader)
+  }
   status.fraction = next.fraction
   status.chapter = next.chapter
   status.chapterFraction = next.chapterFraction
@@ -464,6 +486,7 @@ function onEngineError(payload: { code?: FishPaneErrorCode; message?: string }):
   loading.value = false
   documentModel.value = undefined
   engineToc.value = []
+  clearSearchState()
   error.value = payload.code ? { code: payload.code } : { message: payload.message }
 }
 
@@ -570,6 +593,8 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
   flushAppearanceSave()
   clearTimers()
   loadToken += 1
+  pendingOpenId = message.openId
+  focusOnReady = true
   book.value = message.book
   resourceUri.value = message.resourceUri
   initialLocation.value = message.initialLocation
@@ -593,6 +618,8 @@ async function handleOpenBook(message: Extract<HostToWebview, { type: 'open-book
 }
 
 function handleCloseBook(): void {
+  pendingOpenId = undefined
+  focusOnReady = false
   closeAllPanels()
   flushProgressSave()
   flushAppearanceSave()
@@ -619,6 +646,9 @@ function handleCloseBook(): void {
 
 function handleHostCommand(command: HostCommand): void {
   switch (command) {
+    case 'find':
+      findInReader()
+      return
     case 'next':
       void flowRef.value?.nextPage()
       return
@@ -718,10 +748,22 @@ async function runSearch(query: string, token: number): Promise<void> {
       matches = searchBlocks(documentModel.value?.blocks ?? [], query)
     }
     if (token !== searchToken) return
+    if (currentBook.format !== 'epub') {
+      // 文本结果按块顺序返回，单次扫描即可补全章节。
+      const headings = flattenToc(toc.value).flatMap(({ item }) => {
+        const block = /^#block-(\d+)$/.exec(item.href)
+        return block ? [{ index: Number(block[1]), label: item.label }] : []
+      })
+      let chapter = -1
+      for (const match of matches) {
+        if (match.block === undefined) continue
+        while ((headings[chapter + 1]?.index ?? Infinity) <= match.block) chapter++
+        match.section = headings[chapter]?.label
+      }
+    }
     searchResults.value = matches
     searchIndex.value = matches.length > 0 ? 0 : -1
     searchSearching.value = false
-    if (matches.length > 0 && matches[0]) void flowRef.value?.goToSearchMatch(matches[0])
   } catch (error) {
     if (token !== searchToken) return
     searchSearching.value = false
@@ -741,9 +783,9 @@ function onSearchQuery(query: string): void {
   }
   const token = ++searchToken
   const trimmed = query.trim()
+  searchResults.value = []
+  searchIndex.value = -1
   if (!trimmed) {
-    searchResults.value = []
-    searchIndex.value = -1
     searchSearching.value = false
     flowRef.value?.clearSearch?.()
     return
@@ -755,7 +797,14 @@ function onSearchQuery(query: string): void {
   }, 180)
 }
 
+function findInReader(): void {
+  if (bookshelfOpen.value || tocOpen.value || searchOpen.value) {
+    document.querySelector<HTMLInputElement>('.fp-drawer[open] input[type="search"], .fp-search-panel input')?.focus()
+  } else if (!overlayOpen.value) openSearch()
+}
+
 function openSearch(): void {
+  if (!hasReader.value || error.value || loading.value) return
   closeAllPanels()
   searchOpen.value = true
 }
@@ -771,18 +820,23 @@ function selectSearchResult(index: number): void {
   const normalized = ((index % total) + total) % total
   searchIndex.value = normalized
   const match = searchResults.value[normalized]
-  if (match) void flowRef.value?.goToSearchMatch(match)
+  if (match) {
+    closeSearch()
+    void flowRef.value?.goToSearchMatch(match)
+  }
 }
 
 function nextSearchResult(): void {
-  selectSearchResult(searchIndex.value + 1)
+  if (searchResults.value.length) searchIndex.value = (searchIndex.value + 1) % searchResults.value.length
 }
 
 function prevSearchResult(): void {
-  selectSearchResult(searchIndex.value - 1)
+  const count = searchResults.value.length
+  if (count) searchIndex.value = (searchIndex.value + count - 1) % count
 }
 
 function onSaveGlobalAppearance(): void {
+  flushAppearanceSave()
   postToHost({ type: 'set-global-appearance', appearance: { ...appearance.value } })
 }
 
@@ -800,6 +854,7 @@ function onEncodingChange(nextEncoding: string): void {
 }
 
 function onRetry(): void {
+  focusOnReady = true
   void loadBookDocument(currentLocation.value ?? initialLocation.value)
 }
 
@@ -826,22 +881,22 @@ function hasSelection(): boolean {
   return !!selection && !selection.isCollapsed && selection.toString().length > 0
 }
 
+// VS Code 在冒泡阶段把查找键转发给编辑器。仅在阅读视图内提前处理普通查找。
+function captureFind(event: KeyboardEvent): void {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'f') return
+  event.preventDefault()
+  event.stopPropagation()
+  findInReader()
+}
+
 function onKeyDown(event: KeyboardEvent): void {
-  if (event.defaultPrevented) return
+  // EPUB 内页有独立的 document，由阅读引擎转交按键。
+  captureFind(event)
+  if (event.defaultPrevented || event.isComposing) return
   const key = event.key
   const editable = isTextInputTarget(event.target)
-  if (bookshelfOpen.value || tocOpen.value || bookmarksOpen.value) {
-    if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'f') {
-      event.preventDefault()
-      document.querySelector<HTMLInputElement>('.fp-toc-search input')?.focus()
-    }
-    return
-  }
-  if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'f' && book.value) {
-    event.preventDefault()
-    openSearch()
-    return
-  }
+  if (bookshelfOpen.value || tocOpen.value || bookmarksOpen.value) return
   if (key === 'Escape') {
     if (searchOpen.value) {
       closeSearch()
@@ -907,6 +962,7 @@ function onPointerDown(): void {
 
 onMounted(() => {
   disposeMessageListener = onHostMessage(handleMessage)
+  window.addEventListener('keydown', captureFind, true)
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('pagehide', onPageHide)
   window.addEventListener('pointerdown', onPointerDown)
@@ -917,6 +973,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.clearTimeout(removalTimer)
   disposeMessageListener?.()
+  window.removeEventListener('keydown', captureFind, true)
   window.removeEventListener('keydown', onKeyDown)
   window.removeEventListener('pagehide', onPageHide)
   window.removeEventListener('pointerdown', onPointerDown)
@@ -930,9 +987,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="fp-app" :class="[`fp-app--${surface}`]">
     <ReaderHeader
-      v-if="book"
+      v-if="book && !error && !loading"
       :title="book.title"
-      :chapter="status.chapter"
+      :chapter="status.chapter === book.title ? undefined : status.chapter"
       :language="language"
       :toc-open="tocOpen"
       :appearance-open="appearanceOpen"
@@ -1071,6 +1128,7 @@ onBeforeUnmount(() => {
     <BookmarksDrawer
       :open="bookmarksOpen"
       :bookmarks="bookmarks"
+      :already-bookmarked="alreadyBookmarked"
       :language="language"
       @add="addBookmark"
       @select="onBookmarkSelect"
@@ -1085,7 +1143,7 @@ onBeforeUnmount(() => {
       :removing="removing"
       :failed="removalFailed"
       @remove-selected="removeSelected"
-      :current-book-id="book?.id"
+      :current-book-id="error ? undefined : book?.id"
       :language="language"
       @select="onBookshelfSelect"
       @remove="onBookshelfRemove"

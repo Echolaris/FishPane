@@ -85,15 +85,9 @@ export class StateStore {
     await this.persist()
   }
 
-  async addRecent(uri: string): Promise<void> {
+  async recordOpenedBook(uri: string): Promise<void> {
     const recentBooks = [uri, ...this.state.recentBooks.filter((item) => item !== uri)].slice(0, MAX_RECENT)
-    this.state = { ...this.state, recentBooks }
-    await this.persist()
-  }
-
-  async setLastSidebarBook(uri: string): Promise<void> {
-    if (this.state.lastSidebarBook === uri) return
-    this.state = { ...this.state, lastSidebarBook: uri }
+    this.state = { ...this.state, recentBooks, lastSidebarBook: uri }
     await this.persist()
   }
 

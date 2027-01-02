@@ -31,15 +31,23 @@ watch(
   },
 )
 
+watch(() => props.activeIndex, () => {
+  void nextTick(() => document.querySelector('.fp-search-item.is-active')?.scrollIntoView?.({ block: 'nearest' }))
+})
+
 function onInput(event: Event): void {
   emit('update:query', (event.target as HTMLInputElement).value)
 }
 
 function onKeyDown(event: KeyboardEvent): void {
-  if (event.key === 'Enter') {
+  if (event.isComposing) return
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    if (event.shiftKey) emit('prev')
-    else emit('next')
+    if (event.key === 'ArrowDown') emit('next')
+    else emit('prev')
+  } else if (event.key === 'Enter') {
+    event.preventDefault()
+    if (props.activeIndex >= 0 && !props.searching) emit('select', props.activeIndex)
   } else if (event.key === 'Escape') {
     event.preventDefault()
     emit('close')
@@ -78,6 +86,7 @@ function onKeyDown(event: KeyboardEvent): void {
       <button
         v-for="(result, index) in results"
         :key="index"
+        :aria-current="index === activeIndex ? 'true' : undefined"
         class="fp-search-item"
         :class="{ 'is-active': index === activeIndex }"
         type="button"
@@ -87,5 +96,6 @@ function onKeyDown(event: KeyboardEvent): void {
         <span class="fp-search-excerpt">{{ result.pre }}<mark>{{ result.match }}</mark>{{ result.post }}</span>
       </button>
     </div>
+    <div v-if="results.length" class="fp-search-help">{{ t('search.keys') }}</div>
   </div>
 </template>
